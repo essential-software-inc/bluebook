@@ -49066,6 +49066,7 @@ async function _chImSend(p) {
     // [2026-11-29 | tour-loading] The startup splash covers the setup (fading in, bar running) instead of fading the app to a blank screen that left only the bottom nav; it goes when the bar is full. With reduced motion the old fade stays.
     const covered = await splashCover();
     const barDone = covered ? coverStart(1800) : (await fadeApp('0', 180), Promise.resolve()); // your own notes fade out
+    let tourToast = false;
     try {
       if (_ch.open) nbMsgCloseChat();
       const notes = install();
@@ -49080,13 +49081,13 @@ async function _chImSend(p) {
       _nbMsgFetchChats(true);
       try { nbRenderStoriesStrip(); } catch (e) { _nbLog('tour stories', e); }
       try { _nbFetchPubCounts(true).catch(e => _nbLog('tour counts', e)); } catch (e) { _nbLog('tour counts', e); } // [2026-11-29 | tour-stories-count] the tab counts are known from the start, so a stories switch moves the number at once
-      showToast('Tour on. Open Messages and the Teams tab. Everything here is sample data.');
+      tourToast = true; // [2026-11-29 | tour-toast-after-boot] shown once the loading splash has gone, not under it
     } catch (e) {
       _nbLog('tour start', e);
       if (T.on) { uninstall(); } showToast('Couldn\u2019t start the tour');
     } finally {
       setTimeout(() => { try { nbMsgNavSync(); } catch (e) { _nbLog('tour messages button', e); } }, 150); // [2026-11-29 07:44 | msg-nav-anim] changed: after the setup work, while the notes fade in, so the Messages button grows in smoothly
-      barDone.then(() => { if (covered) splashUncover(); else fadeApp('1', 320).then(clearFade); }); // the tour's notes show once loading is complete
+      barDone.then(() => { if (covered) splashUncover(); else fadeApp('1', 320).then(clearFade); if (tourToast && T.on) setTimeout(() => { if (T.on) showToast('Tour on. Open Messages and the Teams tab. Everything here is sample data.'); }, covered ? 480 : 340); }); // the tour's notes show once loading is complete, then the toast
     }
   };
   // [2026-11-29 | tour-reboot] Where the page can't reload (a sandbox, a preview), leaving the tour restarts the app in place: the tour's storage and server stand-ins are removed,
@@ -49164,16 +49165,16 @@ async function _chImSend(p) {
     T.leaving = true;
     const p = document.getElementById('nb-tour-pill');
     if (p) { if (_nbMotionOff()) p.style.display = 'none'; else { p.style.transition = 'transform .25s ease, opacity .25s ease'; p.style.transform = 'translateX(100%)'; p.style.opacity = '0'; } } // slides back out
-    if (!(await splashCover())) await fadeApp('0', 240); // the startup splash fades in over the tour (a still first frame), then Bluebook reloads and the real splash plays from there, slide included
+    // [2026-11-29 | tour-exit-splash] No splash copy and no fade here: the tour stays up until the reload commits, and the app's own startup boot (splash, slide, bar) then plays once. A copy before it showed the splash twice.
     try { sessionStorage.setItem('nb_lock_ok', '1'); } catch (e) {} // an app-made reload skips the app lock once, as the backup restore does
     // The sample storage stays in place until the page reloads, so nothing from the tour can reach your real data.
     let unloading = false; const mark = () => { unloading = true; };
     window.addEventListener('beforeunload', mark); window.addEventListener('pagehide', mark); // a reload that works starts unloading at once
     try { location.reload(); } catch (e) {}
-    // [2026-11-29 | tour-exit-splash] Where the reload does nothing (a sandbox, a preview), no unload starts: the splash copy covers the in-place restart after 0.6 s, not after 3.5 s of blank screen. 3.5 s stays as the backstop.
-    const fallback = () => { if (!T.leaving) return; window.removeEventListener('beforeunload', mark); window.removeEventListener('pagehide', mark); softReboot(); };
-    setTimeout(() => { if (!T.leaving) return; coverStart(); setTimeout(() => { if (!unloading) fallback(); }, 1500); }, 600); // still here after 0.6 s: the splash starts moving, and with no unload begun the app restarts in place 1.5 s later
-    setTimeout(fallback, 3500); // a reload that works unloads the page before this runs; where it is blocked, the app restarts itself in place
+    // Only if the reload never starts (a sandbox where it does nothing): the splash copy runs its bar to the end over an in-place restart. A reload that has begun unloading is never covered, however slow.
+    const fallback = async () => { if (!T.leaving) return; window.removeEventListener('beforeunload', mark); window.removeEventListener('pagehide', mark); try { await splashCover(); } catch (e) {} coverStart(); softReboot(); };
+    setTimeout(() => { if (!unloading) fallback(); }, 600);
+    setTimeout(fallback, 8000); // a reload that works unloads the page before this runs; where it is blocked, the app restarts itself in place
   };
 })();
 
