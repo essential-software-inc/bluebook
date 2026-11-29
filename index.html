@@ -38682,6 +38682,24 @@ function _nbApplyStoryOverrides(list) {
   });
   return out;
 }
+// [2026-11-29 | story-ring-flash] The note's first image for a stand-in ring, picked like the Worker does (first .blk-img img with a src; a picture over 1.5MB is not kept there either). A saved picture becomes a small blob: URL so no megabytes of base64 sit in the strip markup.
+function _nbStoryLocalImage(note) {
+  try {
+    const tpl = document.createElement('template'); tpl.innerHTML = note.content || '';
+    for (const img of tpl.content.querySelectorAll('.blk-img img')) {
+      const ref = img.getAttribute('data-note-img-ref');
+      let src = (ref && _nbGetImage(ref)) || img.getAttribute('src') || '';
+      if (!src) continue;
+      const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src);
+      if (!m) return /^https?:/i.test(src) && src.length <= 300 * 1024 ? src : null;
+      if (!m[2] || m[3].length * 0.75 > 1.5 * 1024 * 1024) return null;
+      const bin = atob(m[3]), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([u8], { type: m[1] || 'image/jpeg' }));
+    }
+  } catch (e) { _nbLog('story local image', e); }
+  return null;
+}
 // Put this note into (or take it out of) the strip right now, from what's on the device.
 function _nbStoryOptimistic(note, show) {
   const slug = note.publishedSlug;
@@ -38694,7 +38712,8 @@ function _nbStoryOptimistic(note, show) {
     avatarMode: _nbStoryAvatarGet(),
     createdAt: Date.now(),
     seen: false,
-    imageUrl: null
+    imageUrl: (show && _nbStoryAvatarGet() === 'note') ? _nbStoryLocalImage(note) : null,
+    provisional: true // stand-in row: with no local image the ring shows the letter, never the profile picture (see _nbPaintStoriesStrip)
   };
   _nbStoryOverrides.set(slug, { show, entry, until: Date.now() + NB_STORY_OVERRIDE_MS });
   _nbStoriesCache = show ? [entry, ..._nbStoriesCache.filter(x => x.slug !== slug)] : _nbStoriesCache.filter(x => x.slug !== slug);
@@ -38703,6 +38722,16 @@ function _nbStoryOptimistic(note, show) {
 }
 // The server confirmed with its own row (real preview image, author ID, name): swap it in.
 function _nbStoryServerRow(slug, row) {
+  const cur = _nbStoriesCache.find(x => x.slug === slug);
+  const local = cur && cur.provisional && cur.imageUrl && cur.imageUrl.startsWith('blob:') ? cur.imageUrl : null;
+  if (local && row && row.imageUrl) { // same picture, new address: load it first so the ring doesn't blink when it swaps
+    const im = new Image(); let done = false;
+    const go = () => { if (done) return; done = true; _nbStoryServerRowNow(slug, row); setTimeout(() => { try { URL.revokeObjectURL(local); } catch (e) {} }, 3000); };
+    im.onload = im.onerror = go; setTimeout(go, 2500); im.src = row.imageUrl; return;
+  }
+  _nbStoryServerRowNow(slug, row);
+}
+function _nbStoryServerRowNow(slug, row) {
   const o = _nbStoryOverrides.get(slug);
   if (o && o.show) { o.entry = row; o.until = Date.now() + NB_STORY_OVERRIDE_MS; }
   if (_nbStoriesCache.some(x => x.slug === slug)) _nbStoriesCache = _nbStoriesCache.map(x => x.slug === slug ? row : x);
@@ -38827,7 +38856,10 @@ function _nbPaintStoriesStrip() {
       ? NB_PUBLISH_API.replace(/\/$/, '') + '/account/profile-image/' + encodeURIComponent(s.authorSub) + '?v=' + _nbProfileImageVersion
       : null;
     const profileImgAttr = escJs(profileImgUrl);
-    const avatarInner = (avMode === 'note' && s.imageUrl)
+    // [2026-11-29 | story-ring-flash] A stand-in row (just published, or Show in stories just switched on) has no image yet. With Note image chosen it showed the profile picture until the server's row arrived, then jumped to the note image. It now holds the letter until the real row lands.
+    const avatarInner = (avMode === 'note' && !s.imageUrl && s.provisional)
+      ? `<span class="nb-story-ring-inner">${esc(initial)}</span>`
+      : (avMode === 'note' && s.imageUrl)
       ? `<img class="nb-story-ring-img" src="${esc(s.imageUrl)}" alt="" loading="lazy" onerror="_nbStoryAvatarFallback(this,'${profileImgAttr}','${initialAttr}')">`
       : profileImgUrl
       ? `<img class="nb-story-ring-img" src="${esc(profileImgUrl)}" alt="" loading="lazy" onerror="_nbStoryAvatarFallback(this,'${storyImgAttr}','${initialAttr}')">`
@@ -49031,7 +49063,9 @@ async function _chImSend(p) {
     if (T.on || T.leaving) return;
     const ok = await _nbAskConfirm('Take a tour?', 'The tour shows sample notes, teammates and team chats so you can try things out. Nothing is saved or sent, and your own notes stay untouched. Tap Exit tour at the screen edge any time.', 'Start tour', 'Not now', undefined, false, true);
     if (!ok) return;
-    await fadeApp('0', 180); // your own notes fade out
+    // [2026-11-29 | tour-loading] The startup splash covers the setup (fading in, bar running) instead of fading the app to a blank screen that left only the bottom nav; it goes when the bar is full. With reduced motion the old fade stays.
+    const covered = await splashCover();
+    const barDone = covered ? coverStart(1800) : (await fadeApp('0', 180), Promise.resolve()); // your own notes fade out
     try {
       if (_ch.open) nbMsgCloseChat();
       const notes = install();
@@ -49052,7 +49086,7 @@ async function _chImSend(p) {
       if (T.on) { uninstall(); } showToast('Couldn\u2019t start the tour');
     } finally {
       setTimeout(() => { try { nbMsgNavSync(); } catch (e) { _nbLog('tour messages button', e); } }, 150); // [2026-11-29 07:44 | msg-nav-anim] changed: after the setup work, while the notes fade in, so the Messages button grows in smoothly
-      fadeApp('1', 320).then(clearFade); // the tour's notes fade in (with the pill sliding in beside them)
+      barDone.then(() => { if (covered) splashUncover(); else fadeApp('1', 320).then(clearFade); }); // the tour's notes show once loading is complete
     }
   };
   // [2026-11-29 | tour-reboot] Where the page can't reload (a sandbox, a preview), leaving the tour restarts the app in place: the tour's storage and server stand-ins are removed,
@@ -49065,13 +49099,21 @@ async function _chImSend(p) {
     const w = document.createElement('div'); w.innerHTML = SPLASH_HTML;
     const sp = w.firstElementChild; if (!sp) return Promise.resolve(false);
     sp.classList.add('out'); document.body.appendChild(sp); void sp.offsetWidth; sp.classList.remove('out'); // fades in
-    coverEl = sp; _setSplashBarPct(8);
-    try { coverCtl = window.nbStart3DMark ? window.nbStart3DMark(sp.querySelector('#splash-bg-3d'), sp.querySelector('#splash-icon-3d'), sp.querySelector('#splash-icon-svg')) : null; } catch (e) { coverCtl = null; } // [2026-11-29 07:18 | tour-reboot] the same 3D mark as at startup, on the copy
-    let f = 0; coverIv = setInterval(() => { f = Math.min(1, f + 0.03); _setSplashBarPct(8 + 84 * f); }, 100);
+    coverEl = sp; _setSplashBarPct(8); // [2026-11-29 | tour-exit-splash] it shows still, as the first frame of the startup splash: when the page reloads, the real splash carries on from the same picture (one splash, not two). coverStart() animates it only if the page stays.
     return new Promise(r => setTimeout(() => r(true), 440));
   }
+  // [2026-11-29 | tour-loading] The splash copy's bar runs to the end over ms (default 3.3 s, the startup splash's time) and coverDone resolves when it is full, so whoever is waiting on loading can wait for it.
+  let coverDone = null;
+  function coverStart(ms) {
+    const sp = coverEl; if (!sp) return Promise.resolve();
+    if (coverDone) return coverDone;
+    try { coverCtl = window.nbStart3DMark ? window.nbStart3DMark(sp.querySelector('#splash-bg-3d'), sp.querySelector('#splash-icon-3d'), sp.querySelector('#splash-icon-svg')) : null; } catch (e) { coverCtl = null; } // [2026-11-29 07:18 | tour-reboot] the same 3D mark as at startup, on the copy
+    const step = 100 / (ms || 3300);
+    coverDone = new Promise(res => { let f = 0; coverIv = setInterval(() => { f = Math.min(1, f + step); _setSplashBarPct(8 + 84 * f); if (f >= 1) { clearInterval(coverIv); res(); } }, 100); });
+    return coverDone;
+  }
   function splashUncover() {
-    const sp = coverEl; coverEl = null; clearInterval(coverIv);
+    const sp = coverEl; coverEl = null; clearInterval(coverIv); coverIv = 0; coverDone = null; // [2026-11-29 | tour-exit-splash] reset, or coverStart() thought the splash was already moving on the next exit
     const ctl = coverCtl; coverCtl = null;
     if (!sp) return;
     _setSplashBarPct(100); sp.classList.add('out');
@@ -49082,7 +49124,7 @@ async function _chImSend(p) {
     try { nbCloseStory(); } catch (e) {}
     try { closePublishSheet(); } catch (e) {}
     uninstall();
-    const p = document.getElementById('nb-tour-pill'); if (p) { p.style.display = 'none'; p.style.transition = p.style.transform = p.style.opacity = ''; }
+    const p = document.getElementById('nb-tour-pill'); if (p) { p.style.transition = p.style.transform = p.style.opacity = p.style.display = ''; } // [2026-11-29 | tour-exit-splash] display is left to the stylesheet (hidden unless touring): an inline 'none' used to stay and the next tour never showed the pill
     try { _nbFavorites.clear(); JSON.parse(localStorage.getItem('nb_favorites_v1') || '[]').forEach(id => _nbFavorites.add(id)); } catch (e) {}
     try { if (window._nbStReset) window._nbStReset(); } catch (e) {}
     try {
@@ -49101,6 +49143,7 @@ async function _chImSend(p) {
     run(() => { if (nbIsSignedIn()) return _nbMsgFetchChats(true); });
     try { sessionStorage.removeItem('nb_lock_ok'); } catch (e) {} // set for the reload that did not happen
     T.leaving = false;
+    if (coverDone) { try { await Promise.race([coverDone, new Promise(r => setTimeout(r, 6000))]); } catch (e) {} } // [2026-11-29 | tour-loading] the splash goes only once its bar is full
     splashUncover();
     fadeApp('1', 320).then(clearFade);
   }
@@ -49121,11 +49164,16 @@ async function _chImSend(p) {
     T.leaving = true;
     const p = document.getElementById('nb-tour-pill');
     if (p) { if (_nbMotionOff()) p.style.display = 'none'; else { p.style.transition = 'transform .25s ease, opacity .25s ease'; p.style.transform = 'translateX(100%)'; p.style.opacity = '0'; } } // slides back out
-    if (!(await splashCover())) await fadeApp('0', 240); // the startup splash fades in over the tour, then Bluebook reloads with your own notes
+    if (!(await splashCover())) await fadeApp('0', 240); // the startup splash fades in over the tour (a still first frame), then Bluebook reloads and the real splash plays from there, slide included
     try { sessionStorage.setItem('nb_lock_ok', '1'); } catch (e) {} // an app-made reload skips the app lock once, as the backup restore does
     // The sample storage stays in place until the page reloads, so nothing from the tour can reach your real data.
+    let unloading = false; const mark = () => { unloading = true; };
+    window.addEventListener('beforeunload', mark); window.addEventListener('pagehide', mark); // a reload that works starts unloading at once
     try { location.reload(); } catch (e) {}
-    setTimeout(() => { if (T.leaving) softReboot(); }, 3500); // a reload that works unloads the page before this runs; where it is blocked, the app restarts itself in place
+    // [2026-11-29 | tour-exit-splash] Where the reload does nothing (a sandbox, a preview), no unload starts: the splash copy covers the in-place restart after 0.6 s, not after 3.5 s of blank screen. 3.5 s stays as the backstop.
+    const fallback = () => { if (!T.leaving) return; window.removeEventListener('beforeunload', mark); window.removeEventListener('pagehide', mark); softReboot(); };
+    setTimeout(() => { if (!T.leaving) return; coverStart(); setTimeout(() => { if (!unloading) fallback(); }, 1500); }, 600); // still here after 0.6 s: the splash starts moving, and with no unload begun the app restarts in place 1.5 s later
+    setTimeout(fallback, 3500); // a reload that works unloads the page before this runs; where it is blocked, the app restarts itself in place
   };
 })();
 
