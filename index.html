@@ -19419,6 +19419,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          Link question: body.nb-link-dlg raises #delete-overlay to 9200 while _nbConfirmExternalLink is open. [2026-11-29 00:20]
          Liked count lag: it only refetched 500 ms after the heart, and after queued (offline) likes were sent it was not refetched at all, so it waited for the minute poll. A confirmed or queued like now moves the Liked count at once (_nbBumpPubCount('liked')), and sending the queue refetches it. [2026-11-29]
          Subscribed and Templates count lag: after queued (offline) follows were sent, their counts were not refetched, so they waited for the poll. Sending the queue now refetches both. [2026-11-29]
+         Subscribed feed: unfollowing someone (viewer, offline queue, or adopted from the server) removes that author's loaded cards at once (_nbSubFeedAuthorDrop); a refused queued unfollow reloads the feed. Cards of that author on pages not loaded yet are skipped as those pages arrive (_nbSubFeedUnfollowed, cleared on a reload of the list or when they are followed again), and the header count is set from /subscriptions/unread's total once the server has the unfollow (_nbSubFeedTotalRefresh). [2026-11-29]
+         Unpublish: on the Published tabs the card leaves at once with no full reload (_nbAfterUnpublish; _nbFeedTabDrop now also takes 'published'); from All the screen redraws as before. [2026-11-29]
+         Team leave: leaving a team, or losing editor rights, takes the card off the Published tabs at once (_nbTeamsDetach uses _nbAfterUnpublish). Templates tab: an unfollow or an unlike reloads it (_nbTemplatesReload), since what it holds depends on both. Checked and left alone: delete from All (local, redraws at once), Ad unpublish (a tab in the Publish sheet, refreshed on the server's answer), chat delete (shows 'Message deleted' for everyone by design), the Messages chat list (built from the notes on the device and redrawn whenever they are saved, no action of its own). [2026-11-29]
+         Stories tab: a page taken out of stories now leaves the Published > Stories list at once, like an unliked note leaves Liked (_nbFeedTabDrop, shared with _nbLikedTabDrop; empty state 'No stories showing' when the last one goes). It comes back if the removal fails. The tour uses the same code. A page turned on again is added back from the server once that is saved. [2026-11-29]
+         Tour sample comment that mentioned a bookmark reworded (the app has no bookmarks). [2026-11-29]
          Stories count lag (real app, not the tour): each finished Stories toggle refetched /account/counts and overwrote the optimistic number with a partial one, so a bulk switch or quick toggles made the count jump back and creep up. _nbStoriesPending counts queued toggles; while any are queued the Stories count from the server is not applied, and one fetch runs when the last is done (_nbStoriesDone). [2026-11-29]
        Fixed
          Settings jumps hidden under the search bar; the tour stories count; the story card time; Show comments in the tour; the Open link question showing under the viewer.
@@ -37626,10 +37631,11 @@ async function _nbTeamsPullPublished(note, version) {
 }
 // A note stops being published here (left, removed, or its page is gone): the copy stays as an ordinary local note.
 function _nbTeamsDetach(note, msg) {
+  const _slug = note.publishedSlug; // read now: the save below clears it
   _pubSaveNoteFields(note.id, { publishedSlug: null, publishToken: null, publishedAt: null, lastPublishedAt: null, publishedContentHash: null, publishedVersion: null, showInStories: false, showComments: false, allowComments: true, teamRole: null, teamOwner: null });
   if (msg) showToast(msg);
   if (_pubNoteId === note.id) closePublishSheet();
-  nbRenderNotesScreen();
+  _nbAfterUnpublish(_slug); // [2026-11-29 | team-leave-drop] on the Published tabs the card leaves at once
 }
 async function _nbTeamsConflict(note, res, retry) {
   let d = null; try { d = await res.json(); } catch (e) {}
@@ -38435,6 +38441,7 @@ async function _pubSendStoriesToggle(noteId, checked, quiet) { // quiet: the cal
     const story = await _pubPutStoriesFlag(note, checked);
     _pubSaveNoteFields(noteId, { showInStories: checked });
     if (checked && story) _nbStoryServerRow(slug, story); // the server's own row replaces the provisional one
+    { const ov = _nbStoryOverrides.get(slug); if (checked) { if (!ov || ov.show) _nbStoriesTabAdd(slug); } else _nbStoriesTabDrop(slug); } // [2026-11-29 | stories-tab-drop] a later tap that says otherwise wins
     return true;
   } catch (e) {
     _nbLog('stories toggle', e);
@@ -38443,6 +38450,7 @@ async function _pubSendStoriesToggle(noteId, checked, quiet) { // quiet: the cal
     const sw = document.getElementById('pub-stories-switch');
     if (sw && _pubNoteId === noteId) sw.checked = !!note.showInStories; // put the switch back to what's actually saved
     nbRenderStoriesStrip().catch(err => _nbLog('stories toggle: strip refresh', err));
+    if (!checked) _nbStoriesTabAdd(slug); // [2026-11-29 | stories-tab-drop] the removal didn't happen: the card comes back
     if (!quiet) showToast('Couldn\u2019t ' + (checked ? 'add to stories' : 'remove from stories') + _nbFailureReason(e) + '. Change undone.');
     return false;
   }
@@ -38541,6 +38549,7 @@ function _nbSaveSubscribedAuthors(set) {
   const next = JSON.stringify([...set]);
   let changed = true;
   try { changed = localStorage.getItem(key) !== next; localStorage.setItem(key, next); } catch (e) {}
+  try { _nbSubFeedUnfollowed.forEach(a => { if (set.has(a)) _nbSubFeedUnfollowed.delete(a); }); } catch (e) {} // [2026-11-29 | feed-author-drop] followed again: their pages are not skipped any more
   if (changed) { _nbCountsSoon('unread'); _nbCountsSoon('templates'); } // following or unfollowing someone changes what the Subscribed feed holds, and which pages Templates can offer
   try { _nbStAcctAt = 0; } catch (e) {} // a follow/unfollow changes Settings > Following: refetch it next time Settings opens
 }
@@ -38609,6 +38618,7 @@ function _nbStoryOptimistic(note, show) {
   _nbStoryOverrides.set(slug, { show, entry, until: Date.now() + NB_STORY_OVERRIDE_MS });
   _nbStoriesCache = show ? [entry, ..._nbStoriesCache.filter(x => x.slug !== slug)] : _nbStoriesCache.filter(x => x.slug !== slug);
   _nbPaintStoriesStrip();
+  if (!show) _nbStoriesTabDrop(slug); // [2026-11-29 | stories-tab-drop] the card leaves the Stories tab now, not after the server answers
 }
 // The server confirmed with its own row (real preview image, author ID, name): swap it in.
 function _nbStoryServerRow(slug, row) {
@@ -40091,6 +40101,7 @@ async function _nbFlushPending() {
           if (b && _nbCurrentStorySlug === p.id) _nbSetLikeBtnState(b, !p.want);
         } else {
           const set = _nbSubscribedAuthors(); if (p.want) set.delete(p.id); else set.add(p.id); _nbSaveSubscribedAuthors(set);
+          if (!p.want && _nbActiveCat === 'Subscribed' && _nbSubTab === 'feed') nbRenderNotesScreen(); // [2026-11-29 | feed-author-drop] the unfollow was refused: their cards come back
           const b = document.getElementById('story-viewer-sub-btn');
           if (b && _nbCurrentStoryAuthorSub === p.id) _nbSetSubBtnState(b, !p.want);
         }
@@ -40098,7 +40109,7 @@ async function _nbFlushPending() {
       }
     }
   } finally { _nbFlushingPending = false; }
-  if (subChanged) { buildCatBar(); _nbCountsSoon('unread'); _nbCountsSoon('templates'); } // [2026-11-29 | sub-count-lag] queued follows are sent now: the Subscribed and Templates counts follow
+  if (subChanged) { buildCatBar(); _nbCountsSoon('unread'); _nbCountsSoon('templates'); _nbSubFeedTotalRefresh(); } // [2026-11-29 | sub-count-lag] queued follows are sent now: the Subscribed and Templates counts follow
   if (likeSettled) { _nbPollLikeCounts(); _nbApPollCounts(); _nbCountsSoon('liked'); } // [2026-11-04 02:45 | author-page-like] counts after queued likes have been sent
 }
 function _nbApplyQueuedLike(slug, want) {
@@ -40123,6 +40134,7 @@ function _nbApplyQueuedSub(authorSub, want) {
   _nbQueuePending('sub', authorSub, want);
   const btn = document.getElementById('story-viewer-sub-btn');
   if (btn && _nbCurrentStoryAuthorSub === authorSub) _nbSetSubBtnState(btn, want);
+  if (!want) _nbSubFeedAuthorDrop(authorSub); // [2026-11-29 | feed-author-drop]
   buildCatBar();
   showToast((want ? 'Subscribed' : 'Unsubscribed') + '. Will sync when you\u2019re back online.');
 }
@@ -40266,6 +40278,7 @@ function _nbAdoptServerState(kind, id, on) {
     const b = document.getElementById('story-viewer-sub-btn');
     if (b && _nbCurrentStoryAuthorSub === id) _nbSetSubBtnState(b, on);
     buildCatBar();
+    if (!on) { _nbSubFeedAuthorDrop(id); _nbSubFeedTotalRefresh(); } // [2026-11-29 | feed-author-drop]
   }
 }
 // Same idea as _nbReconcileSubscriptions, for hearts: GET /likes lists every
@@ -40439,6 +40452,7 @@ async function nbToggleStorySubscribe() {
     _nbDropPending('sub', authorSub);
     _nbSubMutationSeq++;
     _nbSetSubBtnState(subBtn, nowSub);
+    if (!nowSub) { _nbSubFeedAuthorDrop(authorSub); _nbSubFeedTotalRefresh(); } // [2026-11-29 | feed-author-drop]
     showToast(nowSub === !wasSubscribed ? (wasSubscribed ? 'Unsubscribed' : 'Subscribed') : 'Kept as ' + (nowSub ? 'subscribed' : 'unsubscribed') + '. A newer change was already saved.');
     buildCatBar(); // "Subscribed" category appears/disappears with the first/last subscription
   } catch (e) {
@@ -40473,6 +40487,7 @@ let _nbSubCardCache = new Map(); // slug -> the html last drawn for that card
 function _nbSubPaintKeyNow() { return _nbActiveCat + '|' + _nbFeedKind() + '|' + ((nbAccount() || {}).sub || ''); }
 let _nbSubFeedObserver = null;
 let _nbSubFeedStories = []; // every story loaded so far, so search can filter without re-fetching
+let _nbSubFeedUnfollowed = new Set(); // [2026-11-29 | feed-author-drop] authors unfollowed while this feed is open: their cards on pages not loaded yet are skipped as those pages arrive
 let _nbSubFeedTotal = null; // size of the whole list, as the worker reports it with a list's first page (null = unknown)
 
 // Same onboarding carousel the other categories keep under their empty
@@ -40572,6 +40587,7 @@ async function nbRenderSubscribedFeed() {
   _nbSubFeedPaintKey = null;
   _nbSubFeedPages = 0;
   _nbSubCardCache = new Map();
+  _nbSubFeedUnfollowed = new Set();
   nbUpdateLibraryTitle(); // list reset: drop the previous list's count
   grid.innerHTML = '';
   // Hide whatever the previous category left on screen (its empty state,
@@ -41805,8 +41821,23 @@ function _nbSubAttachSentinel() {
 // Liked tab only: a note unliked (here, offline, or from another device) leaves the list
 // right away, and a note liked while the tab is open (e.g. re-liked) brings the list back
 // up to date. Same empty state, carousel and skeleton behaviour as the tab's own loads.
-function _nbLikedTabDrop(slug) {
-  if (_nbActiveCat !== 'Subscribed' || _nbSubTab !== 'liked') return;
+function _nbLikedTabDrop(slug) { _nbFeedTabDrop('liked', slug); _nbTemplatesReload(); }
+// [2026-11-29 | templates-reload] The Templates tab is built from who you follow and what you liked, so an unfollow or an unlike changes it in ways only the server can say: reload it (once, however many changes arrive together).
+let _nbTplReloadT = 0;
+function _nbTemplatesReload() {
+  if (_nbActiveCat !== 'Subscribed' || _nbSubTab !== 'templates') return;
+  clearTimeout(_nbTplReloadT);
+  _nbTplReloadT = setTimeout(() => { if (_nbActiveCat === 'Subscribed' && _nbSubTab === 'templates') nbRenderNotesScreen(); }, 0);
+}
+// [2026-11-29 | stories-tab-drop] The Stories tab (inside Published) works the same way: a page taken out of stories leaves the list at once.
+function _nbStoriesTabDrop(slug) { _nbFeedTabDrop('stories', slug); }
+function _nbStoriesTabAdd(slug) {
+  if (_nbActiveCat !== 'Published' || _nbPubTab !== 'stories') return;
+  if (_nbSubFeedStories.some(x => x.slug === slug)) return;
+  nbRenderNotesScreen(); // reload from the server (it has the page's full card)
+}
+function _nbFeedTabDrop(kind, slug) {
+  if (kind === 'liked' ? (_nbActiveCat !== 'Subscribed' || _nbSubTab !== 'liked') : (_nbActiveCat !== 'Published' || _nbPubTab !== kind)) return; // kind: 'liked', 'stories' or 'published'
   const i = _nbSubFeedStories.findIndex(x => x.slug === slug);
   if (i < 0) {
     // Not among the pages loaded so far (unliked from the story viewer, or on another device, while a long list is only part-loaded):
@@ -41827,14 +41858,59 @@ function _nbLikedTabDrop(slug) {
   if (grid.querySelector('.guide-card:not(.nb-skel-card)')) return;
   if (!_nbSubFeedStories.length && _nbSubFeedDone) {
     grid.style.display = 'none'; grid.innerHTML = '';
-    document.getElementById('notes-empty-title').textContent = 'No liked notes yet';
-    document.getElementById('notes-empty-sub').textContent = nbEmptyLead() + 'Tap the heart on a story, or on a note you opened from a link, and it will be kept here.';
+    const _em = kind === 'stories' ? ['No stories showing', 'Turn on \u201cShow in stories\u201d from a published note\u2019s Publish sheet and it\u2019ll show up here.']
+      : kind === 'published' ? ['No published notes yet', 'Tap the upload icon on a note to publish it. It\u2019ll show up here with how many likes it has received.']
+      : ['No liked notes yet', 'Tap the heart on a story, or on a note you opened from a link, and it will be kept here.'];
+    document.getElementById('notes-empty-title').textContent = _em[0];
+    document.getElementById('notes-empty-sub').textContent = nbEmptyLead() + _em[1];
     _nbRevealFade(document.getElementById('notes-empty-state'));
     _nbSubCarousel(true);
     return;
   }
   if (_nbSubFeedStories.length && _nbSearchQ) { _nbSubApplySearch(); return; } // what's left may not match the search
   if (!_nbSubFeedDone) _nbLoadSubFeedPage(); // more pages to fill the screen
+}
+// [2026-11-29 | feed-author-drop] Unfollowing someone: their cards leave the Subscribed feed right away (the pages still on a later page of a long feed go on the next load).
+function _nbSubFeedAuthorDrop(authorSub) {
+  _nbTemplatesReload();
+  if (!authorSub || _nbActiveCat !== 'Subscribed' || _nbSubTab !== 'feed') return;
+  _nbSubFeedUnfollowed.add(authorSub);
+  const gone = new Set();
+  for (let i = _nbSubFeedStories.length - 1; i >= 0; i--) { const x = _nbSubFeedStories[i]; if (x && x.authorSub === authorSub) { gone.add(x.slug); _nbSubFeedStories.splice(i, 1); } }
+  if (!gone.size) return;
+  if (_nbSubFeedTotal !== null) _nbSubFeedTotal = Math.max(0, _nbSubFeedTotal - gone.size);
+  const grid = document.getElementById('nb-notes-grid');
+  grid.querySelectorAll('.guide-card[data-slug]').forEach(el => { if (gone.has(el.getAttribute('data-slug'))) el.remove(); });
+  nbUpdateLibraryTitle();
+  _nbSubCarouselByCount();
+  if (grid.querySelector('.guide-card:not(.nb-skel-card)')) return;
+  if (!_nbSubFeedStories.length && _nbSubFeedDone) {
+    grid.style.display = 'none'; grid.innerHTML = '';
+    document.getElementById('notes-empty-title').textContent = 'No new stories';
+    document.getElementById('notes-empty-sub').textContent = nbEmptyLead() + 'Notes the people you subscribe to publish (from when you subscribed onward) will show up here.';
+    _nbRevealFade(document.getElementById('notes-empty-state'));
+    _nbSubCarousel(true);
+    return;
+  }
+  if (_nbSubFeedStories.length && _nbSearchQ) { _nbSubApplySearch(); return; }
+  if (!_nbSubFeedDone) _nbLoadSubFeedPage();
+}
+// [2026-11-29 | feed-author-drop] The feed's header count after an unfollow: the server knows how many cards the feed holds now, including pages not loaded yet.
+async function _nbSubFeedTotalRefresh() {
+  if (_nbActiveCat !== 'Subscribed' || _nbSubTab !== 'feed' || !nbIsSignedIn()) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  try {
+    const res = await _nbApiFetch(NB_PUBLISH_API.replace(/\/$/, '') + '/subscriptions/unread', { headers: { 'Authorization': 'Bearer ' + nbSessionToken() } });
+    if (!res.ok) return;
+    const d = await res.json();
+    if (_nbActiveCat !== 'Subscribed' || _nbSubTab !== 'feed') return;
+    if (d && typeof d.total === 'number' && d.total >= 0) { _nbSubFeedTotal = d.total; nbUpdateLibraryTitle(); _nbSubCarouselByCount(); }
+  } catch (e) { _nbLog('feed total', e); }
+}
+// [2026-11-29 | unpublish-drop] After an unpublish went through: on the Published tabs the card leaves at once (no reload, no loading flash); anywhere else the screen redraws as before.
+function _nbAfterUnpublish(slug) {
+  if (slug && _nbActiveCat === 'Published') { _nbFeedTabDrop('published', slug); _nbFeedTabDrop('stories', slug); return; }
+  nbRenderNotesScreen();
 }
 function _nbLikedTabAdd(slug) {
   if (_nbActiveCat !== 'Subscribed' || _nbSubTab !== 'liked') return;
@@ -41978,7 +42054,7 @@ async function _nbLoadSubFeedPage() {
     // Alerts come back as {alerts:[{id,...}]}; give each a slug-style key so the shared list code can track it.
     const stories = tab === 'alerts'
       ? ((data && data.alerts) || []).map(a => Object.assign({ slug: 'alert:' + a.id }, a))
-      : (data && data.stories) || [];
+      : ((data && data.stories) || []).filter(x => !(tab === 'feed' && x && _nbSubFeedUnfollowed.has(x.authorSub))); // [2026-11-29 | feed-author-drop]
     if (isFirstPage && tab === 'alerts') {
       const t = (data && typeof data.total === 'number') ? data.total : stories.length;
       if (t !== _nbAlertTotal) { _nbAlertTotal = t; buildCatBar(); } // the pill shows this total, so it redraws when it changes
@@ -42026,6 +42102,13 @@ async function _nbLoadSubFeedPage() {
     const shown = stories.filter(_nbSubStoryMatches);
     _nbSubFeedCursor = data.nextCursor || null;
     if (!_nbSubFeedCursor) _nbSubFeedDone = true;
+    if (_nbSubFeedDone && !_nbSubFeedStories.length && tab === 'feed') { // [2026-11-29 | feed-author-drop] the pages that were left held only cards of people just unfollowed
+      grid.style.display = 'none'; grid.innerHTML = '';
+      emptyTitle.textContent = 'No new stories';
+      emptySub.textContent = nbEmptyLead() + 'Notes the people you subscribe to publish (from when you subscribed onward) will show up here.';
+      _nbRevealFade(empty); _nbSubCarousel(true); nbUpdateLibraryTitle();
+      return;
+    }
     if (isFirstPage) _nbSubCarouselByCount(); // cards are on screen: the carousel stays only while the list holds one item or none
     // Keep the skeleton up while a search is still hunting for its first match.
     if (shown.length || _nbSubFeedDone) grid.querySelectorAll('.nb-skel-card').forEach(el => el.remove());
@@ -42859,20 +42942,21 @@ function nbUnpublishNote() {
     if (!(await _nbLockGate())) return; // [2026-11-01 07:19 | applock-confirm]
     const cancel = _pubCancelable(confirmBtn, { abort: true, label: 'Cancelling\u2026' });
     _pubSetBtnLoading(confirmBtn, true, 'Unpublishing…');
+    const _upSlug = note.publishedSlug; // read now: the note's own copy is cleared when it goes through
     try {
       await _pubUnpublish(note, cancel.signal);
       ov.classList.remove('open');
       showToast('Note unpublished');
       _pubSetBtnLoading(confirmBtn, false);
       if (_pubNoteId === note.id) closePublishSheet();
-      nbRenderNotesScreen();
+      _nbAfterUnpublish(_upSlug);
     } catch (e) {
       if (cancel.cancelled) {
         const st = await _pubSettleCancelledUnpublish(note);
         ov.classList.remove('open');
         _pubSetBtnLoading(confirmBtn, false);
         _pubCancelledUnpublishToast(st);
-        if (st === 'down') { if (_pubNoteId === note.id) closePublishSheet(); nbRenderNotesScreen(); }
+        if (st === 'down') { if (_pubNoteId === note.id) closePublishSheet(); _nbAfterUnpublish(_upSlug); }
         return;
       }
       _nbLog('unpublish', e);
@@ -48429,7 +48513,7 @@ async function _chImSend(p) {
   // [2026-11-29 | tour-comments] Comments on the sample pages. Each page keeps its own two switches and its list here. The count on a card is the length of the list while Show comments is on, as on the real server,
   // so a page seeded with 2 comments shows 2, and a comment added or deleted moves it. Your pages start with slug.length % 4 comments (Show comments on when there are any); the stories' pages by others have 2 to 4.
   const CMS = {};
-  const CM_SEED = [['amara', 'This is exactly what I needed. Saving it for the weekend.'], ['daniel', 'Clear and well laid out. Could you add a short section on timings?'], ['priya', 'Thank you for sharing this, it was easy to follow.'], ['tomas', 'Bookmarked. The second part is the most useful for me.'], ['sofia', 'Lovely write-up. I would love to see more like this.'], ['meilin', 'Practical and to the point. Shared it with my team.']];
+  const CM_SEED = [['amara', 'This is exactly what I needed. Saving it for the weekend.'], ['daniel', 'Clear and well laid out. Could you add a short section on timings?'], ['priya', 'Thank you for sharing this, it was easy to follow.'], ['tomas', 'Sending this to a friend. The second part is the most useful for me.'], ['sofia', 'Lovely write-up. I would love to see more like this.'], ['meilin', 'Practical and to the point. Shared it with my team.']];
   const cmOwner = sl => { if (PUBS.some(x => x.publishedSlug === sl)) return 'me'; const d = T.demos.find(x => x.slug === sl); return d ? d.who : null; };
   function cmGet(sl) {
     if (CMS[sl]) return CMS[sl];
