@@ -6,6 +6,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <script>
+// [2026-11-29 07:13 | blocked-storage] Where the browser blocks storage (a sandboxed frame, a preview), reading localStorage or sessionStorage throws, so the boot paint stopped early (no splash photo or slide), notes were never kept and the tour could not start its stories. A blocked one is swapped for a copy held in memory, which lasts until the page closes. Where storage works nothing changes. Runs first so every later script sees the copy.
+(function () {
+  function mem() {
+    var d = {};
+    var o = {
+      getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; },
+      setItem: function (k, v) { d[String(k)] = String(v); },
+      removeItem: function (k) { delete d[String(k)]; },
+      clear: function () { d = {}; },
+      key: function (i) { var ks = Object.keys(d); return i >= 0 && i < ks.length ? ks[i] : null; }
+    };
+    Object.defineProperty(o, 'length', { get: function () { return Object.keys(d).length; } });
+    return o;
+  }
+  ['localStorage', 'sessionStorage'].forEach(function (n) {
+    var bad = false, st = null;
+    try { st = window[n]; if (!st) bad = true; else st.getItem('nb_probe'); } catch (e) { bad = true; }
+    // [2026-11-29 07:27 | blocked-storage] changed: a store that reads but refuses every write and holds nothing (zero quota, old private mode) is swapped too. A full store that holds data is left alone, so nothing already saved is hidden and the save warnings still show.
+    if (!bad) { try { st.setItem('nb_probe', '1'); st.removeItem('nb_probe'); } catch (e) { try { if (st.length === 0) bad = true; } catch (e2) { bad = true; } } }
+    if (!bad) return;
+    var m = mem();
+    try { Object.defineProperty(window, n, { configurable: true, get: function () { return m; } }); if (n === 'localStorage') window.__nbMemLocal = true; } catch (e) {}
+  });
+})();
+</script>
+<script>
 // [2026-11-13 12:20 | splash-slideshow] changed: a launch starts on the photo the last launch slid to (nb_splash_i is written by the slideshow script below the #splash markup, or advanced there when no slide plays)
 // Splash photo: each launch starts on the photo the last launch ended on
 // (random start on first launch). The images live in the --splash-img-N vars.
@@ -1153,7 +1179,7 @@ body.pink #story-viewer-loading { color: #bd2856 }
 /* [2026-11-19 07:46 | tick-explicit-tap] changed: a tick's square box takes no taps, only the round icon drawn inside it does, so a tap in the empty corner next to it (the strip badge sits over the avatar's edge) opens the story or card as usual and never the About the tick box. */
 .gc-verified, .nb-story-vtick, #story-viewer-tick { pointer-events: none }
 .gc-verified circle, .gc-verified path, .nb-story-vtick circle, .nb-story-vtick path, #story-viewer-tick circle, #story-viewer-tick path { pointer-events: all }
-body.nb-tick-dlg #delete-overlay, body.nb-link-dlg #delete-overlay { z-index: 9200 } /* [2026-11-29 | link-dialog] the Open link question sits above the story viewer, right on the page that was tapped */
+body.nb-tick-dlg #delete-overlay, body.nb-link-dlg #delete-overlay, body.nb-tour-asking #delete-overlay { z-index: 9200 } /* [2026-11-29 | link-dialog] the Open link question sits above the story viewer, right on the page that was tapped */
 /* [2026-11-02 22:03 | verified-cards] verified profile on the stories strip badge (ring: page-coloured disc, accent edge) and in the story viewer header */
 .nb-story-vtick.vp circle { fill: #fff; stroke: var(--al-acc); stroke-width: 2 }
 body.night .nb-story-vtick.vp circle { fill: #111111; stroke: var(--al-acc) }
@@ -1492,7 +1518,8 @@ body.night #al-fab-del, body.pink #al-fab-del { background: #d33; border-color: 
 @media (prefers-reduced-motion: reduce) { #nb-alert-fabs, #nb-alert-fabs.on, .al-fab, .alert-card::before, .alert-card::after { transition: none } }
 
 /* [2026-11-25 09:25 | library-nudges] Library reminders: one short card above the notes, built on .guide-card so Light, Night, Pink and Glass already style it. The tint and ring copy the unread alert look (--al-acc, --al-on). */
-#nb-nudge { max-width: 760px; margin: 0 auto; padding: .6rem .9rem 0; transition: opacity .25s }
+#nb-nudge { max-width: 760px; margin: 0 auto; padding: .6rem .9rem 0; box-sizing: border-box; transition: opacity .25s, height .28s cubic-bezier(.4, 0, .2, 1), padding-top .28s cubic-bezier(.4, 0, .2, 1) } /* [2026-11-29 | nudge-out] the card fades and folds away instead of vanishing */
+#nb-nudge.nb-nudge-out { opacity: 0; padding-top: 0; overflow: hidden; pointer-events: none }
 #nb-nudge[hidden] { display: none }
 .nb-nudge-card { cursor: default }
 .nb-nudge-card::before, .nb-nudge-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none }
@@ -5001,11 +5028,12 @@ body.pink .step-chk.checked{background:#bd2856;border-color:#bd2856}
   function norm(a) { var s = String(a || ''); try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {} return s.trim().toLowerCase().replace(/\s+/g, ' '); }
   function newSalt() { return hex(crypto.getRandomValues(new Uint8Array(16))); }
   // Writes the passcode hash and/or the recovery question + answer hash, keeping whichever part isn't being replaced.
+  function saveFail(h) { return function () { h.err('Couldn\u2019t save. Storage may be full.'); }; } // [2026-11-29 07:27 | blocked-storage] what the lock sheets say when the write is refused
   function store(pw, qa) {
     var old = cfg() || {}, out = { v: 1, it: ITER, s: old.s, h: old.h, q: old.q, qs: old.qs, qh: old.qh }, jobs = [];
     if (pw != null) { var s1 = newSalt(); out.s = s1; jobs.push(derive(pw, s1, ITER).then(function (h) { out.h = h; })); }
     if (qa) { var s2 = newSalt(); out.q = qa.q; out.qs = s2; jobs.push(derive(norm(qa.a), s2, ITER).then(function (h) { out.qh = h; })); }
-    return Promise.all(jobs).then(function () { localStorage.setItem(KEY, JSON.stringify(out)); clearFail(FP); clearFail(FA); });
+    return Promise.all(jobs).then(function () { try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) { throw new Error('lock save failed'); } clearFail(FP); clearFail(FA); }); // [2026-11-29 07:27 | blocked-storage] changed: a refused write is an error the sheet shows (saveFail), not a silent success
   }
   function fails(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function clearFail(k) { try { localStorage.removeItem(k); } catch (e) {} }
@@ -5261,12 +5289,12 @@ body.pink .step-chk.checked{background:#bd2856;border-color:#bd2856}
         }
         if (st === 'cf') {
           if (v !== first) { first = null; i = stages.indexOf(mode === 'enable' ? 'nw' : 'nw2'); show(h); h.err('Those didn\u2019t match. Start again.'); return; }
-          if (mode === 'change') return store(v).then(function () { fin('PIN or password changed'); });
+          if (mode === 'change') return store(v).then(function () { fin('PIN or password changed'); }, saveFail(h));
           newPw = v; i++; show(h); return;
         }
         // 'q'
         if (!qCheck(v, h)) return;
-        return store(newPw, v).then(function () { fin(mode === 'enable' ? 'App lock on' : 'Recovery question saved'); });
+        return store(newPw, v).then(function () { fin(mode === 'enable' ? 'App lock on' : 'Recovery question saved'); }, saveFail(h));
       }
     });
     show(h);
@@ -5292,7 +5320,7 @@ body.pink .step-chk.checked{background:#bd2856;border-color:#bd2856}
         if (v !== first) { first = null; stage = 'n'; h.set.apply(h, TXT.nw.concat(['pw'])); h.err('Those didn\u2019t match. Start again.'); return; }
         return store(v).then(function () {
           h.close(); if (bootH) bootH.close(); toast('New PIN or password saved');
-        });
+        }, saveFail(h));
       }
     });
     h.question = c.q;
@@ -5827,6 +5855,12 @@ body.pink .msg-last, body.pink .msg-empty { color: #875068 }
 body.pink .msg-last-t b { color: #6b2f47 }
 body.pink .msg-empty-t { color: #3a1a26 }
 .bn-item { position: relative }
+/* [2026-11-29 07:41 | msg-nav-anim] The Messages button grows in and shrinks out (its share of the bar and its fade) instead of popping; the other buttons slide with it. */
+#bn-messages { overflow: visible; transition: color .12s, flex-grow .45s cubic-bezier(.4,0,.2,1), opacity .3s ease-out, visibility 0s }
+#bn-messages .bn-hit { transition: transform .45s cubic-bezier(.34,1.4,.64,1) }
+#bn-messages.bn-gone { flex-grow: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: color .12s, flex-grow .4s cubic-bezier(.45,0,.2,1), opacity .22s ease, visibility 0s .4s }
+#bn-messages.bn-gone .bn-hit { transform: scale(.3); transition: transform .4s cubic-bezier(.45,0,.2,1) }
+body.nb-reduce-motion #bn-messages, body.nb-reduce-motion #bn-messages.bn-gone, body.nb-reduce-motion #bn-messages .bn-hit { transition: none }
 .bn-badge { position: absolute; top: .25rem; right: calc(50% - 1.6rem); min-width: 1.05rem; height: 1.05rem; box-sizing: border-box; padding: 0 .28rem; border-radius: 999px; background: #e03050; color: #fff; font-size: .6rem; font-weight: 700; line-height: 1.05rem; text-align: center; pointer-events: none }
 body.night .bn-badge { background: #e8e8e8; color: #111 }
 body.pink .bn-badge { background: #bd2856 }
@@ -7434,7 +7468,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
       </span>
     </button>
-    <button class="bn-item" id="bn-messages" onclick="nbMessagesNavClick()" aria-label="Messages" style="display:none">
+    <button class="bn-item bn-gone" id="bn-messages" onclick="nbMessagesNavClick()" aria-label="Messages">
       <span class="bn-hit">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <span class="bn-badge" id="bn-msg-badge" style="display:none"></span>
@@ -19331,6 +19365,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        tour-blob-blocked the tour's sample story pages still open where the sandbox refuses blob: frames (this app)
+        msg-nav-anim      the Messages button in the bottom bar grows in and shrinks out, including when the tour starts (this app)
+        blocked-storage   where the browser blocks storage (a sandboxed frame, a preview) an in-memory copy stands in, so the splash slide, notes and the tour work (this app)
         tour-stand-in     the sample data and stand-in server behind Take a tour: stories, comments and counts (this app)
         link-dialog       the Open this link question when a link is tapped inside a page in the viewer (this app)
         settings-jump     a Library reminder that opens Settings scrolls to the section it is about, same method as the Ads & invites jump (this app)
@@ -19409,6 +19446,41 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          report-grip        the resize corner on the Report box and two other boxes is clear (app)
          empty-tips         seven more rotating empty state tips: publishing, Teams, text boxes, polls, payments, ads, subscribing (app)
 
+     SESSION 2026-11-29 07:41 | topics: msg-nav-anim | AI: Claude (chat) | Messages button animates in and out of the bottom bar
+       Start state
+         nbMsgNavSync set display none or empty on #bn-messages, so the button popped in and out and the other buttons jumped. The tour start never called nbMsgNavSync itself; the button showed when a later refresh ran.
+       Work done
+         #bn-messages starts with class bn-gone instead of style display:none. bn-gone is flex-grow 0, opacity 0, visibility hidden and no pointer events; removing it grows the button to its share of the bar while it fades in, and the other buttons slide with it. Hiding runs the same in reverse, with visibility delayed until the shrink ends. No animation under Reduce motion (body.nb-reduce-motion). [2026-11-29 07:41 | msg-nav-anim]
+         nbMsgNavSync toggles bn-gone (after a forced reflow so the first show animates too) instead of writing display. Nothing else read or wrote that display. [2026-11-29 07:41 | msg-nav-anim]
+         Tour start calls nbMsgNavSync 150 ms after the setup, so the button grows in beside the notes fading in. Leaving the tour is a reload (or softReboot, which already calls nbMsgNavSync), so it goes through the same code. [2026-11-29 07:41 | msg-nav-anim]
+         Smoother: longer, eased motion (about .45 s, a soft ease-out when it appears and ease-in-out when it leaves), the icon scales up from .55 as it fades in, and the fade starts a moment after the growth so the bar settles first. [2026-11-29 07:42 | msg-nav-anim]
+         Icon in step with the space: the fade starts with the growth (no delay, .25 s), the growth is a gentler ease-in-out so it is not front-loaded, and the icon scales from .8. [2026-11-29 07:47 | msg-nav-anim]
+         Icon visible from the first frame: the button no longer clips (overflow visible), so the icon sits centred in the opening space and scales up from .3 with a small spring while it fades in. [2026-11-29 07:50 | msg-nav-anim]
+         Smoother grow in: the class flips two animation frames after the call, so a busy frame (note render, tour setup) cannot make it stutter; the tour calls it 150 ms after the setup finishes, while the notes fade in. [2026-11-29 07:44 | msg-nav-anim]
+         Tour stories blank where blob: frames are blocked: the tour keeps each sample page's markup by its blob address and, on a blocked-frame report (securitypolicyviolation, frame-src), gives those frames the markup as srcdoc (BLOB_HTML, pageUrl). Reproduced in headless Chromium with a frame-src policy that leaves blob: out (frames showed the browser error page), fixed the same way. [2026-11-29 07:54 | tour-blob-blocked]
+         Tour pages no longer wait for a blocked-frame report: a MutationObserver gives any iframe whose src is a tour page the markup as srcdoc at once when the page runs in a sandbox (origin null or blocked storage); if createObjectURL fails a stand-in address is used. [2026-11-29 08:00 | tour-blob-blocked]
+         Swipe between notes in a sandbox tour: the srcdoc swap removed the frame's src, so the neighbour frames never counted as loaded and the swipe had nothing ready. src now stays on the frame; srcdoc is set beside it and removed when src moves to something that is not a tour page. [2026-11-29 08:40 | tour-swipe-srcdoc]
+       Found
+         Edited from reading the code only; not opened in a browser or on a phone. The button's badge sits inside the button, which clips overflow, so the badge is not cut off at full width.
+
+     SESSION 2026-11-29 07:13 | topics: blocked-storage | AI: Claude (chat) | Splash slide, notes and tour stories in a sandbox with storage blocked
+       Start state
+         In a sandboxed frame (no allow-same-origin) localStorage and sessionStorage throw SecurityError and IndexedDB is denied. The boot paint script reads localStorage as its first line inside one try block, so it stopped there: __nbSplashPhoto and the nb-web class were never set and the slideshow script skipped itself. nbLoadNotes returned an empty list (no sample notes) and nbSaveNotesArr failed with the storage toast.
+       Work done
+         New first script in the head: a blocked localStorage or sessionStorage is replaced on window by an in-memory copy (getItem, setItem, removeItem, clear, key, length). Sets window.__nbMemLocal when localStorage was replaced. Where storage works nothing changes. [2026-11-29 07:13 | blocked-storage]
+         Tour install(): window.__nbMemLocal counts as blocked, so the tour still brings its own storage and the original descriptor (the copy) comes back in uninstall. [2026-11-29 07:13 | blocked-storage]
+         Tour exit splash: the copy of the splash was flat (nothing started its 3D mark). splashCover now runs nbStart3DMark on the copy and splashUncover stops it once the splash has faded out. [2026-11-29 07:18 | tour-reboot]
+         Storage that reads but refuses writes: the head script also swaps it for the in-memory copy when it holds nothing (zero quota). A full store that holds data is left alone so saved notes stay visible and the save warnings still show. [2026-11-29 07:27 | blocked-storage]
+         App Lock store(): a refused write is now an error and the Lock sheets say Couldn't save. Storage may be full (saveFail), instead of looking like it worked. [2026-11-29 07:27 | blocked-storage]
+         Sign-in: a refused write of the session or account now removes both and fails the attempt, reported like any failed sign-in, instead of a signed-in app with no session. [2026-11-29 07:27 | blocked-storage]
+         Image store: where IndexedDB is refused outright (SecurityError, none at all, Firefox private mode) _idbGet and _idbSet use an in-memory map for the page, so opening the demo note no longer toasts Image didn't save, and the startup warning about images that may not have loaded is skipped. Other IndexedDB failures still warn. [2026-11-29 07:33 | blocked-storage]
+       Fixed
+         Tour exit splash shows the spinning 3D logo. Splash photo slide (class slides, then slid, data-splash moves on), notes load and save for the life of the page, tour stories open in the viewer.
+       Found
+         Checked and left alone: notes callers already stop on a failed save, the image store now keeps images in memory when IndexedDB is refused outright, Media metadata is a cache that rebuilds. Nothing is kept past a reload in such a sandbox, by nature. IndexedDB stays denied there, so note images are not cached (logged as image cache init, harmless). The tour's stand-in server answers 503 to the subscriptions and like-state checks when a story opens (console only, the page shows).
+       Final state
+         Checked in headless Chromium inside an iframe with sandbox allow-scripts: splash slid, notes saved and reloaded, tour started, a story opened and showed its page. Not run on a phone.
+
      SESSION 2026-11-29 00:20 | topics: settings-jump, tour-stand-in, link-dialog | AI: Claude (app) | Settings jumps clear the search bar; tour stories and comments; link question above the viewer
        Start state
          Lock your notes and the Ads & invites jump stopped 64px below the top, so the top of the section sat under the Settings search bar. In the tour a story you switched on showed 1 and then 0, its card had no time, the count lagged until the tab was opened, Show comments failed (no route) and the sample pages had no comments. The Open link question was drawn under the story viewer.
@@ -19424,6 +19496,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          Team leave: leaving a team, or losing editor rights, takes the card off the Published tabs at once (_nbTeamsDetach uses _nbAfterUnpublish). Templates tab: an unfollow or an unlike reloads it (_nbTemplatesReload), since what it holds depends on both. Checked and left alone: delete from All (local, redraws at once), Ad unpublish (a tab in the Publish sheet, refreshed on the server's answer), chat delete (shows 'Message deleted' for everyone by design), the Messages chat list (built from the notes on the device and redrawn whenever they are saved, no action of its own). [2026-11-29]
          Stories tab: a page taken out of stories now leaves the Published > Stories list at once, like an unliked note leaves Liked (_nbFeedTabDrop, shared with _nbLikedTabDrop; empty state 'No stories showing' when the last one goes). It comes back if the removal fails. The tour uses the same code. A page turned on again is added back from the server once that is saved. [2026-11-29]
          Tour sample comment that mentioned a bookmark reworded (the app has no bookmarks). [2026-11-29]
+         Tour: the sample stories server now remembers which ones you watched (SEEN), so pull to refresh keeps their rings grey. Exit tour box: body.nb-tour-asking raises #delete-overlay to 9200, above the Media panel (9000). [2026-11-29]
+         Nudge card: dismissing (or it going away for any reason) fades and folds it away over 0.28 s before hiding (nbNudgeRender's off(), _nbNudgeReset); a card that arrives while one is leaving stops the exit; no animation with reduced motion. Tour: starting it fades your own notes out and the tour's in, with the Exit tour pill sliding in beside them (nb-tour-in); exiting slides the pill out and fades the tour out before the reload (fadeApp in the tour module; opacity on #nb-app only; skipped with reduced motion). [2026-11-29]
+         Tour in a sandbox: with storage blocked (window.localStorage throws SecurityError) the tour failed at start (install() read it unguarded). It now supplies its own in-memory localStorage for the tour and puts the original back if it ends without a reload. [2026-11-29]
+         Tour exit: the startup splash fades in over the tour (markup kept at load in the tour module: SPLASH_HTML) and the page reloads, skipping the app lock once like other app-made reloads. Where location.reload() does nothing, 3.5 s later the app restarts itself in place under that splash, empties the stories strip (a failed refresh used to leave the tour's stories on it), and fades the splash out (softReboot in the tour module: removes the tour's storage and server stand-ins, resets the in-memory state, redraws) and says 'Tour ended', instead of the old 'Restart Bluebook to refresh' toast. window._nbStReset forgets the cached settings. [2026-11-29]
+         Tour pill: the pill hides only while the Exit question is really on screen (body.nb-tour-dlg, set by a short watch; nb-tour-asking still raises the box above the Media panel), and an Exit question that gets closed by another box no longer leaves the exit blocked. The pill is kept inside the screen when the window height changes (turning the phone, keyboard) and returns to where it was dragged. [2026-11-29]
          Stories count lag (real app, not the tour): each finished Stories toggle refetched /account/counts and overwrote the optimistic number with a partial one, so a bulk switch or quick toggles made the count jump back and creep up. _nbStoriesPending counts queued toggles; while any are queued the Stories count from the server is not applied, and one fetch runs when the last is done (_nbStoriesDone). [2026-11-29]
        Fixed
          Settings jumps hidden under the search bar; the tour stories count; the story card time; Show comments in the tour; the Open link question showing under the viewer.
@@ -31412,6 +31489,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   // [2026-11-25 09:25 | library-nudges] the raw saved value (Reduce motion is null until the person touches it, then true or false), and a setter that also applies the body classes.
   window._nbStRaw = function (k) { if (!S) load(); return S[k]; };
   window._nbStPut = function (k, v) { put(k, v); classes(); };
+  window._nbStReset = function () { S = null; try { classes(); } catch (e) {} }; // [2026-11-29 | tour-reboot] forget the cached settings: the next read comes from storage again
   // Best practice for masking: keep the first character and the domain (so the account is still recognisable),
   // replace the rest of the name with a fixed run of asterisks so its length isn't revealed. Anything that isn't an email is left alone.
   // _nbMaskedEmail always masks (used for the setting's own preview); _nbMaskEmail only masks while the setting is on.
@@ -33183,7 +33261,10 @@ async function _nbCompleteGoogleSignIn(idToken, reviewCode) { // [2026-11-07 22:
     localStorage.setItem(NB_SESSION_KEY, data.sessionToken);
     _nbSyncEtag = null; _nbSyncBaseline = null; _nbLastPushedPayload = null; _nbLastPushedEtag = null; // a new session never inherits another account's baseline
     localStorage.setItem(NB_ACCOUNT_KEY, JSON.stringify({ sub: data.sub, email: data.email, authorId: data.authorId || undefined, reviewer: data.reviewer ? true : undefined }));
-  } catch (e) {}
+  } catch (e) { // [2026-11-29 07:27 | blocked-storage] changed: a refused write used to pass as a signed-in app with no session; now the attempt fails and is reported like any failed sign-in
+    try { localStorage.removeItem(NB_SESSION_KEY); localStorage.removeItem(NB_ACCOUNT_KEY); } catch (e2) {}
+    throw new Error('sign-in could not be kept on this device');
+  }
   // Re-homes the RevenueCat identity onto this Google account (rather
   // than the anonymous per-install ID Purchases.configure() started
   // with) so a purchase made here is visible after signing into the
@@ -45997,10 +46078,21 @@ function _nbNudgeList(st, notes, now) {
   }
   return L;
 }
+let _nbNudgeOutT = 0;
+function _nbNudgeReset(host) { clearTimeout(_nbNudgeOutT); _nbNudgeOutT = 0; host.classList.remove('nb-nudge-out'); host.style.height = ''; host.style.opacity = ''; }
 function nbNudgeRender() {
   const host = document.getElementById('nb-nudge');
   if (!host) return;
-  const off = function () { if (!host.hidden) { host.hidden = true; host.innerHTML = ''; } _nbNudgeCur = null; _nbNudgeKey = ''; };
+  const off = function () {
+    _nbNudgeCur = null; _nbNudgeKey = '';
+    if (host.hidden || _nbNudgeOutT) return;
+    const hideNow = function () { _nbNudgeReset(host); host.hidden = true; host.innerHTML = ''; };
+    let dur = 0; try { dur = parseFloat(getComputedStyle(host).transitionDuration) || 0; } catch (e) {} // 0 with reduced motion: no animation then
+    if (!dur || !host.firstElementChild) return hideNow();
+    host.style.height = host.offsetHeight + 'px'; void host.offsetWidth; // [2026-11-29 | nudge-out] fade and fold the card away, then hide it
+    host.classList.add('nb-nudge-out'); host.style.height = '0px';
+    _nbNudgeOutT = setTimeout(hideNow, 320);
+  };
   if (!window._nbSt || !window._nbSt('nudges') || _nbActiveCat !== 'All' || _nbSearchQ) return off();
   const notes = nbVisibleNotes();
   if (!notes.length) return off();
@@ -46025,6 +46117,7 @@ function nbNudgeRender() {
   });
   if (!pick) return off();
   _nbNudgeCur = pick;
+  if (_nbNudgeOutT) _nbNudgeReset(host); // a card was folding away and another one came: show it
   if (_nbNudgeTapped && _nbNudgeTapped.id !== pick.id) _nbNudgeTapped = null;
   const key = [pick.id, pick.title, pick.body, pick.label].join('|');
   if (key === _nbNudgeKey && !host.hidden) return;
@@ -46405,7 +46498,14 @@ function nbMsgNavSync() {
   if (_ch.open && !signed) { nbMsgCloseChat(); return; } // signed out (or switched) with a chat open: it closes instead of polling with no account
   const _tn = signed ? _nbMsgTeamNotes() : [];
   const show = !!window._nbSt('msgAlways') || _tn.length > 0;
-  btn.style.display = show ? '' : 'none';
+  // [2026-11-29 07:41 | msg-nav-anim] changed: a class change instead of display, so the button animates in and out (CSS above)
+  // [2026-11-29 07:44 | msg-nav-anim] changed: the class flips two frames later, after the work that asked for it (a note render, the tour start) has finished, so the growth does not start in a busy frame and stutter
+  btn._want = show;
+  if (btn.classList.contains('bn-gone') === show && !btn._flip) {
+    void btn.offsetWidth; // the current state is computed first, so the change always animates (also the first show)
+    btn._flip = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => { btn._flip = false; btn.classList.toggle('bn-gone', !btn._want); }));
+  }
   // Only chats whose note is on this device count: the server total also covers a team whose note was deleted here, and nothing in the list could ever clear that.
   let n = 0; if (signed) { const _have = new Set(_tn.map(x => x.publishedSlug)); for (const k in _nbMsgChats) if (_have.has(k)) n += (_nbMsgChats[k].unread || 0); }
   const b = document.getElementById('bn-msg-badge');
@@ -47807,6 +47907,7 @@ async function _chImSend(p) {
    server is answered by a stand-in below, so nothing real is read, saved or sent. Exiting reloads the app. */
 (function () {
   const T = window._nbTour = { on: false, leaving: false, demos: [] };
+  const SPLASH_HTML = (function () { try { const sp = document.getElementById('splash'); return sp ? sp.outerHTML : ''; } catch (e) { return ''; } })(); // [2026-11-29 | tour-reboot] the startup splash's markup, kept (it is removed from the page after launch) so leaving the tour can show it again
   const API = NB_PUBLISH_API.replace(/\/$/, '');
   // The stories in the strip during the tour: two, so the swipe between notes can be tried. Each is a sample page built from the note with that slug,
   // by the person who owns it (their avatar is passed inline because the story ring loads it with a plain <img>).
@@ -48508,7 +48609,7 @@ async function _chImSend(p) {
   }
 
   // ---- the stand-in server ----
-  let CH = {}, OWNED = [], PUBS = [], OWN_STORY = new Set(), OWN_STORY_AT = new Map(); // OWN_STORY: slugs of your pages added to your story during the tour
+  let CH = {}, OWNED = [], PUBS = [], OWN_STORY = new Set(), OWN_STORY_AT = new Map(), SEEN = new Set(); // OWN_STORY: slugs of your pages added to your story during the tour
   const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json' } });
   // [2026-11-29 | tour-comments] Comments on the sample pages. Each page keeps its own two switches and its list here. The count on a card is the length of the list while Show comments is on, as on the real server,
   // so a page seeded with 2 comments shows 2, and a comment added or deleted moves it. Your pages start with slug.length % 4 comments (Show comments on when there are any); the stories' pages by others have 2 to 4.
@@ -48593,6 +48694,29 @@ async function _chImSend(p) {
     return null;
   }
   // A sample page as the Worker would serve it now: with the comments button and sheet while Show comments is on. Rebuilt only when what the page embeds (on, allowed, how many) changes.
+  // [2026-11-29 07:54 | tour-blob-blocked] A sandbox that refuses blob: frames (its policy lists no blob: for frames) left every tour story and page blank, because the sample pages are blob: addresses.
+  // Each page's markup is kept by its address, and when the browser reports a blocked blob: frame, those frames are given the same markup as srcdoc, which such a sandbox allows (notes already use it).
+  const BLOB_HTML = new Map();
+  document.addEventListener('securitypolicyviolation', ev => {
+    if (!T.on || !/^(frame|child)-src/.test(String(ev.violatedDirective || ''))) return; // the report gives no address for a blob: frame, so any blocked frame counts
+    document.querySelectorAll('iframe').forEach(f => {
+      const h = BLOB_HTML.get(String(f.getAttribute('src') || '').split(/[?#]/)[0]);
+      if (h != null && !f.hasAttribute('srcdoc')) { f._nbTourDoc = true; f.srcdoc = h; }
+    });
+  });
+  // [2026-11-29 08:00 | tour-blob-blocked] changed: no waiting for a report. In a sandbox (the page's origin is null, or storage is blocked) a frame given a tour page address gets the markup as srcdoc at once, and if a blob: address cannot be made at all, a stand-in address is used, so nothing depends on blob: frames being allowed.
+  let _blobN = 0;
+  const swapFrame = f => {
+    if (!T.on || f.tagName !== 'IFRAME') return;
+    const u = String(f.getAttribute('src') || ''), h = BLOB_HTML.has(u) ? BLOB_HTML.get(u) : BLOB_HTML.get(u.split(/[?#]/)[0]);
+    // [2026-11-29 08:40 | tour-swipe-srcdoc] The src stays on the frame (the swipe code reads it to know a neighbour page has loaded, and sets it to about:blank to clear a frame); srcdoc wins over it, and is dropped again as soon as src moves to anything that is not a tour page.
+    if (h != null && (window.__nbMemLocal || location.origin === 'null')) { f._nbTourDoc = true; f.srcdoc = h; }
+    else if (f._nbTourDoc) { f._nbTourDoc = false; f.removeAttribute('srcdoc'); }
+  };
+  try {
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'attributes') swapFrame(m.target); else m.addedNodes.forEach(n => { if (n.tagName === 'IFRAME') swapFrame(n); }); }))
+      .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+  } catch (e) {}
   function pageUrl(e, slug) {
     const st = cmGet(slug), on = !!(st && st.show), key = on ? st.list.length + ':' + st.allow : '';
     if (e.url && e.key === key) return e.url;
@@ -48602,7 +48726,8 @@ async function _chImSend(p) {
       const blk = '<style id="nb-cm-style">' + CM_PAGE_CSS + '</style>' + CM_PAGE_HTML + '<script type="application/json" id="nb-cm-data">' + data + '</' + 'script><script>' + CM_PAGE_JS + '</' + 'script>';
       const i = html.lastIndexOf('</body>'); html = i < 0 ? html + blk : html.slice(0, i) + blk + html.slice(i);
     }
-    e.url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); e.key = key;
+    try { e.url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); } catch (er) { e.url = 'about:blank#nb-tour-' + (++_blobN); }
+    e.key = key; BLOB_HTML.set(e.url, html);
     return e.url;
   }
   const nm = k => (PEOPLE[k] && PEOPLE[k].name) || null;
@@ -48755,10 +48880,10 @@ async function _chImSend(p) {
     if (p[0] === 'account' && p[1] === 'subscriber-count') return J({ count: 128, likes: 342, following: 24, createdAt: Date.now() - 200 * DAY, mlOptOut: false });
     if (p[0] === 'account' && p[1] === 'profile-name') return J({ profileName: PEOPLE.me.name, authorId: ME_ID });
     if (p[0] === 'stories' && p.length === 1 && method === 'GET') {
-      const mine = PUBS.filter(x => OWN_STORY.has(x.publishedSlug)).map(x => ({ slug: x.publishedSlug, title: x.title, authorSub: ME_ID, authorProfileName: PEOPLE.me.name, avatarMode: 'note', createdAt: OWN_STORY_AT.get(x.publishedSlug) || Date.now(), seen: false, imageUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(PEOPLE.me)) })); // pages you added to your story
-      return J({ stories: mine.concat(T.demos.map(d => { const who = PEOPLE[d.who]; return { slug: d.slug, title: d.title, authorSub: who.id, authorProfileName: who.name, avatarMode: 'note', createdAt: Date.now() - d.ago * HR, seen: false, imageUrl: who.pic ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(who)) : undefined }; })) });
+      const mine = PUBS.filter(x => OWN_STORY.has(x.publishedSlug)).map(x => ({ slug: x.publishedSlug, title: x.title, authorSub: ME_ID, authorProfileName: PEOPLE.me.name, avatarMode: 'note', createdAt: OWN_STORY_AT.get(x.publishedSlug) || Date.now(), seen: SEEN.has(x.publishedSlug), imageUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(PEOPLE.me)) })); // pages you added to your story
+      return J({ stories: mine.concat(T.demos.map(d => { const who = PEOPLE[d.who]; return { slug: d.slug, title: d.title, authorSub: who.id, authorProfileName: who.name, avatarMode: 'note', createdAt: Date.now() - d.ago * HR, seen: SEEN.has(d.slug), imageUrl: who.pic ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait(who)) : undefined }; })) });
     }
-    if (p[0] === 'stories' && p[2] === 'seen') return J({ ok: true });
+    if (p[0] === 'stories' && p[2] === 'seen') { SEEN.add(decodeURIComponent(p[1] || '')); return J({ ok: true }); } // [2026-11-29 | tour-seen] the tour remembers which stories you watched, like the server does, so a refresh keeps the ring grey
     if (p[0] === 'publish' && p[2] === 'stories' && method === 'PUT') { const sl = decodeURIComponent(p[1] || ''), on = !!(body && body.showInStories); if (on) { OWN_STORY.add(sl); if (!OWN_STORY_AT.has(sl)) OWN_STORY_AT.set(sl, Date.now()); } else { OWN_STORY.delete(sl); OWN_STORY_AT.delete(sl); } return J({ ok: true, showInStories: on }); } // [2026-11-28 | tour-story-card] Show in stories: the page's own flag, kept by the app
     if (p[0] === 'meta' && T.own && T.own[decodeURIComponent(p[1] || '')]) { const sl = decodeURIComponent(p[1]); return J({ found: true, slug: sl, title: T.own[sl].title, authorSub: ME_ID }); }
     if (p[0] === 'meta') { const d = T.demos.find(x => x.slug === decodeURIComponent(p[1] || '')); if (d) return J({ found: true, slug: d.slug, title: d.title, authorSub: PEOPLE[d.who].id }); }
@@ -48781,9 +48906,14 @@ async function _chImSend(p) {
   const QUIET = ['nbSyncPull', 'nbSyncPush', 'nbSyncPullThenPush', '_nbSchedulePullThenPush', '_pubTeamsGate', '_nbTeamsPullPublished']; // the App Lock gate answers yes (it would block the demo) and pulling a restored version has nothing real to pull
 
   function install() {
-    SP = Storage.prototype; realLS = window.localStorage;
+    SP = Storage.prototype; realLS = null;
+    // [2026-11-29 | tour-blocked-storage] In a sandbox that blocks storage (a sandboxed frame, a preview), window.localStorage throws and the tour used to fail right here.
+    // The tour then brings its own in-memory storage for as long as it runs; the real one is never touched.
+    let lsBlocked = false;
+    try { realLS = window.localStorage; if (!realLS) lsBlocked = true; } catch (e) { lsBlocked = true; } if (window.__nbMemLocal) lsBlocked = true; // [2026-11-29 07:13 | blocked-storage] the in-memory copy from the top of the file counts as blocked: the tour brings its own
+    if (lsBlocked) realLS = Object.create(SP);
     const lenGet = Object.getOwnPropertyDescriptor(SP, 'length').get;
-    saved = { getItem: SP.getItem, setItem: SP.setItem, removeItem: SP.removeItem, key: SP.key, clear: SP.clear, lenDesc: Object.getOwnPropertyDescriptor(SP, 'length'), fetch: window.fetch, fns: {}, online: Object.getOwnPropertyDescriptor(navigator, 'onLine') };
+    saved = { lsBlocked: lsBlocked, lsDesc: Object.getOwnPropertyDescriptor(window, 'localStorage'), getItem: SP.getItem, setItem: SP.setItem, removeItem: SP.removeItem, key: SP.key, clear: SP.clear, lenDesc: Object.getOwnPropertyDescriptor(SP, 'length'), fetch: window.fetch, fns: {}, online: Object.getOwnPropertyDescriptor(navigator, 'onLine') };
     T.demos = []; T.own = {};
     OWN_STORY.clear(); OWN_STORY_AT.clear(); Object.keys(CMS).forEach(k => { delete CMS[k]; });    try { // each story's page as a published page, built before the sample storage takes over, so a story opens it without a connection
       const all = buildNotes(Date.now());
@@ -48814,7 +48944,7 @@ async function _chImSend(p) {
     window._nbViewerUrl = function (slug) { return demoUrl(slug) || saved.viewerUrl.apply(this, arguments); }; // the viewer appends ?th=.. to the address; a blob: address stops resolving with a query, so the story page showed as unavailable
     window._pubUrlFor = function (slug) { return demoUrl(slug) || saved.pubUrlFor.apply(this, arguments); };
     fake = new Map();
-    for (let i = 0, n = lenGet.call(realLS); i < n; i++) { const k = saved.key.call(realLS, i); if (k && !SKIP.test(k)) fake.set(k, saved.getItem.call(realLS, k)); }
+    for (let i = 0, n = lsBlocked ? 0 : lenGet.call(realLS); i < n; i++) { const k = saved.key.call(realLS, i); if (k && !SKIP.test(k)) fake.set(k, saved.getItem.call(realLS, k)); }
     const now = Date.now(), notes = buildNotes(now);
     CH = buildChats(now);
     OWNED = notes.filter(x => x.publishedSlug && !x.teamRole).map(x => x.publishedSlug).filter(s => CH[s]);
@@ -48830,6 +48960,7 @@ async function _chImSend(p) {
     fake.set('nbProUnlocked', '1');
     fake.set('nb_nudges_v1', JSON.stringify({ born: now - 30 * DAY })); // a fresh reminder state: nothing dismissed, past the quiet first days
     const mine = o => o === realLS;
+    if (lsBlocked) Object.defineProperty(window, 'localStorage', { configurable: true, enumerable: true, get: () => realLS });
     SP.getItem = function (k) { return T.on && mine(this) ? (fake.has(String(k)) ? fake.get(String(k)) : null) : saved.getItem.call(this, k); };
     SP.setItem = function (k, v) { if (T.on && mine(this)) { fake.set(String(k), String(v)); return; } return saved.setItem.call(this, k, v); };
     SP.removeItem = function (k) { if (T.on && mine(this)) { fake.delete(String(k)); return; } return saved.removeItem.call(this, k); };
@@ -48856,6 +48987,7 @@ async function _chImSend(p) {
       if (saved.viewerUrl) window._nbViewerUrl = saved.viewerUrl;
       if (saved.nudgeList) window._nbNudgeList = saved.nudgeList;
       SP.getItem = saved.getItem; SP.setItem = saved.setItem; SP.removeItem = saved.removeItem; SP.key = saved.key; SP.clear = saved.clear;
+      if (saved.lsBlocked) { if (saved.lsDesc) Object.defineProperty(window, 'localStorage', saved.lsDesc); else delete window.localStorage; }
       Object.defineProperty(SP, 'length', saved.lenDesc);
       if (saved.online) Object.defineProperty(navigator, 'onLine', saved.online); else delete navigator.onLine;
     } catch (e) {}
@@ -48865,7 +48997,7 @@ async function _chImSend(p) {
   function mountPill() {
     if (document.getElementById('nb-tour-pill')) return;
     const st = document.createElement('style'); st.id = 'nb-tour-css';
-    st.textContent = '#nb-tour-pill{position:fixed;right:0;top:46%;z-index:9500;display:none;align-items:center;gap:.3rem;height:28px;padding:0 .6rem 0 .5rem;border:none;border-radius:14px 0 0 14px;background:rgba(32,33,34,.74);color:#fff;font-family:inherit;font-size:.7rem;font-weight:600;line-height:1;letter-spacing:.01em;opacity:.85;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 6px rgba(0,0,0,.22);touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body.nb-touring #nb-tour-pill{display:flex}#nb-tour-pill:active{opacity:1}#nb-tour-pill svg{flex:none}body.nb-tour-asking #nb-tour-pill{display:none}';
+    st.textContent = '#nb-tour-pill{position:fixed;right:0;top:46%;z-index:9500;display:none;align-items:center;gap:.3rem;height:28px;padding:0 .6rem 0 .5rem;border:none;border-radius:14px 0 0 14px;background:rgba(32,33,34,.74);color:#fff;font-family:inherit;font-size:.7rem;font-weight:600;line-height:1;letter-spacing:.01em;opacity:.85;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 6px rgba(0,0,0,.22);touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body.nb-touring #nb-tour-pill{display:flex;animation:nb-tour-in .4s cubic-bezier(.2,.8,.2,1) backwards}@keyframes nb-tour-in{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:.85}}body.nb-reduce-motion #nb-tour-pill{animation:none!important}@media (prefers-reduced-motion:reduce){#nb-tour-pill{animation:none!important}}#nb-tour-pill:active{opacity:1}#nb-tour-pill svg{flex:none}body.nb-tour-dlg #nb-tour-pill{display:none}';
     document.head.appendChild(st);
     const b = document.createElement('button'); b.id = 'nb-tour-pill'; b.type = 'button'; b.setAttribute('aria-label', 'Exit tour');
     b.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg><span>Exit tour</span>';
@@ -48873,8 +49005,13 @@ async function _chImSend(p) {
     // Drag it up or down the edge to get it out of the way; a tap exits.
     let sy = 0, st0 = 0, moved = false, down = false;
     const clamp = y => Math.max(70, Math.min(window.innerHeight - 140, y));
+    let want = null; // where the person dragged it (null: its starting place)
     b.addEventListener('pointerdown', e => { down = true; moved = false; sy = e.clientY; st0 = b.getBoundingClientRect().top; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
-    b.addEventListener('pointermove', e => { if (!down) return; if (Math.abs(e.clientY - sy) > 6) moved = true; if (moved) { b.style.top = clamp(st0 + e.clientY - sy) + 'px'; } });
+    b.addEventListener('pointermove', e => { if (!down) return; if (Math.abs(e.clientY - sy) > 6) moved = true; if (moved) { want = clamp(st0 + e.clientY - sy); b.style.top = want + 'px'; } });
+    // [2026-11-29 | tour-pill] A turn of the phone or the keyboard opening changes the height: keep the pill inside the screen, back where it was left once there is room again.
+    const keepOn = () => { b.style.top = want == null ? '' : clamp(want) + 'px'; };
+    window.addEventListener('resize', keepOn); window.addEventListener('orientationchange', () => setTimeout(keepOn, 300));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', keepOn);
     // A tap exits on click, not on pointerup: on touch the browser fires a click at the same spot right after pointerup, and with the
     // dialog already open that click hit its backdrop (tap outside = Stay) whenever the pill sat outside the dialog card.
     b.addEventListener('pointerup', () => { down = false; });
@@ -48882,10 +49019,19 @@ async function _chImSend(p) {
     b.addEventListener('pointercancel', () => { down = false; });
   }
 
+  // [2026-11-29 | tour-fade] Going into the tour or out of it: the app fades out, the other one fades in. Opacity only (a transform here would break the fixed layers inside the app).
+  function fadeApp(to, ms) {
+    const a = document.getElementById('nb-app');
+    if (!a || _nbMotionOff()) return Promise.resolve();
+    a.style.transition = 'opacity ' + ms + 'ms ease'; void a.offsetWidth; a.style.opacity = to;
+    return new Promise(r => setTimeout(r, ms));
+  }
+  function clearFade() { const a = document.getElementById('nb-app'); if (a) { a.style.transition = ''; a.style.opacity = ''; } }
   window.nbTourStart = async function () {
     if (T.on || T.leaving) return;
     const ok = await _nbAskConfirm('Take a tour?', 'The tour shows sample notes, teammates and team chats so you can try things out. Nothing is saved or sent, and your own notes stay untouched. Tap Exit tour at the screen edge any time.', 'Start tour', 'Not now', undefined, false, true);
     if (!ok) return;
+    await fadeApp('0', 180); // your own notes fade out
     try {
       if (_ch.open) nbMsgCloseChat();
       const notes = install();
@@ -48904,18 +49050,82 @@ async function _chImSend(p) {
     } catch (e) {
       _nbLog('tour start', e);
       if (T.on) { uninstall(); } showToast('Couldn\u2019t start the tour');
+    } finally {
+      setTimeout(() => { try { nbMsgNavSync(); } catch (e) { _nbLog('tour messages button', e); } }, 150); // [2026-11-29 07:44 | msg-nav-anim] changed: after the setup work, while the notes fade in, so the Messages button grows in smoothly
+      fadeApp('1', 320).then(clearFade); // the tour's notes fade in (with the pill sliding in beside them)
     }
   };
+  // [2026-11-29 | tour-reboot] Where the page can't reload (a sandbox, a preview), leaving the tour restarts the app in place: the tour's storage and server stand-ins are removed,
+  // everything the app kept in memory is reset to what it has in storage, and the screens are drawn again, as at startup.
+  // The startup splash again, over the app, while Bluebook reloads (or restarts in place): same screen, same progress bar.
+  // [2026-11-29 07:18 | tour-reboot] changed: the copied splash was flat because nothing started its 3D mark; coverCtl is that mark running on the copy
+  let coverEl = null, coverIv = 0, coverCtl = null;
+  function splashCover() {
+    if (!SPLASH_HTML || coverEl || document.getElementById('splash') || _nbMotionOff()) return Promise.resolve(false);
+    const w = document.createElement('div'); w.innerHTML = SPLASH_HTML;
+    const sp = w.firstElementChild; if (!sp) return Promise.resolve(false);
+    sp.classList.add('out'); document.body.appendChild(sp); void sp.offsetWidth; sp.classList.remove('out'); // fades in
+    coverEl = sp; _setSplashBarPct(8);
+    try { coverCtl = window.nbStart3DMark ? window.nbStart3DMark(sp.querySelector('#splash-bg-3d'), sp.querySelector('#splash-icon-3d'), sp.querySelector('#splash-icon-svg')) : null; } catch (e) { coverCtl = null; } // [2026-11-29 07:18 | tour-reboot] the same 3D mark as at startup, on the copy
+    let f = 0; coverIv = setInterval(() => { f = Math.min(1, f + 0.03); _setSplashBarPct(8 + 84 * f); }, 100);
+    return new Promise(r => setTimeout(() => r(true), 440));
+  }
+  function splashUncover() {
+    const sp = coverEl; coverEl = null; clearInterval(coverIv);
+    const ctl = coverCtl; coverCtl = null;
+    if (!sp) return;
+    _setSplashBarPct(100); sp.classList.add('out');
+    setTimeout(() => { try { if (ctl) ctl.stop(); } catch (e) {} if (sp.parentNode) sp.parentNode.removeChild(sp); }, 460); // [2026-11-29 07:18 | tour-reboot] the copy's 3D mark stops once the splash has faded out
+  }
+  async function softReboot() {
+    try { if (_ch.open) nbMsgCloseChat(); } catch (e) {}
+    try { nbCloseStory(); } catch (e) {}
+    try { closePublishSheet(); } catch (e) {}
+    uninstall();
+    const p = document.getElementById('nb-tour-pill'); if (p) { p.style.display = 'none'; p.style.transition = p.style.transform = p.style.opacity = ''; }
+    try { _nbFavorites.clear(); JSON.parse(localStorage.getItem('nb_favorites_v1') || '[]').forEach(id => _nbFavorites.add(id)); } catch (e) {}
+    try { if (window._nbStReset) window._nbStReset(); } catch (e) {}
+    try {
+      _nbTeamsOwnedCache = null; _nbTeamsShown = false; _nbTeamsOwnedAt = 0;
+      _nbMsgChats = {}; _nbMsgUnread = 0; _nbMsgAt = 0; _nbMsgErr = false; _nbMsgSub = null;
+      _nbActiveCat = 'All'; _nbSearchQ = ''; _nbSubTab = 'feed'; _nbPubTab = 'published'; window._nbStLastHtml = null;
+      _nbStoriesCache = []; _nbStoryOverrides.clear(); _nbStoriesFetchSeq++; _nbPaintStoriesStrip(); // the strip is emptied, or a failed refresh would leave the tour's stories on it
+      NB_COUNT_KEYS.forEach(k => { _nbPubCounts[k] = null; _nbCountSeq[k]++; _nbCountAt[k] = 0; }); _nbPubCountsSub = null; _nbTplAvail = null;
+      _nbSubFeedStories = []; _nbSubFeedCursor = null; _nbSubFeedDone = false; _nbSubFeedTotal = null; _nbSubFeedPaintKey = null;
+      _nbAlertUnread = 0; _nbAlertsShown = false;
+      _nbNudgeCur = null; _nbNudgeKey = ''; _nbNudgeTapped = null;
+    } catch (e) { _nbLog('tour reboot reset', e); }
+    const run = f => { try { const r = f(); if (r && r.catch) r.catch(e => _nbLog('tour reboot', e)); } catch (e) { _nbLog('tour reboot', e); } };
+    run(() => buildCatBar()); run(() => nbGoScreen('notes')); run(() => nbRenderNotesScreen()); run(() => nbMsgNavSync());
+    run(() => _nbFetchAlertUnread()); run(() => _nbFetchPubCounts(true)); run(() => _nbFetchSubUnread()); run(() => nbRenderStoriesStrip());
+    run(() => { if (nbIsSignedIn()) return _nbMsgFetchChats(true); });
+    try { sessionStorage.removeItem('nb_lock_ok'); } catch (e) {} // set for the reload that did not happen
+    T.leaving = false;
+    splashUncover();
+    fadeApp('1', 320).then(clearFade);
+  }
   window.nbTourExit = async function () {
     if (!T.on || T.leaving || T.asking) return;
     T.asking = true; document.body.classList.add('nb-tour-asking');
-    let ok = false; try { ok = await _nbAskConfirm('Exit tour?', 'The sample notes and chats go away and Bluebook reloads with your own notes.', 'Exit tour', 'Stay', undefined, false, true); } finally { T.asking = false; document.body.classList.remove('nb-tour-asking'); }
+    // [2026-11-29 | tour-pill] The pill hides only while the question is actually showing (it can wait behind another box), and if that box is closed by something else the exit button works again.
+    let shown = false, closedAt = 0, giveUp = null;
+    const gone = new Promise(res => { giveUp = res; });
+    const watch = setInterval(() => {
+      const o = document.getElementById('delete-overlay'), open = !!(o && o.classList.contains('open'));
+      if (open) { shown = true; closedAt = 0; } else if (shown && !closedAt) closedAt = Date.now();
+      document.body.classList.toggle('nb-tour-dlg', open);
+      if (shown && closedAt && Date.now() - closedAt > 400) { try { _nbAskChain = Promise.resolve(); } catch (e) {} giveUp(false); } // the box was closed by something else and never answered: count it as Stay, and let later questions through
+    }, 80);
+    let ok = false; try { ok = await Promise.race([_nbAskConfirm('Exit tour?', 'The sample notes and chats go away and Bluebook reloads with your own notes.', 'Exit tour', 'Stay', undefined, false, true), gone]); } finally { clearInterval(watch); T.asking = false; document.body.classList.remove('nb-tour-asking', 'nb-tour-dlg'); }
     if (!ok || !T.on || T.leaving) return;
     T.leaving = true;
-    const p = document.getElementById('nb-tour-pill'); if (p) p.style.display = 'none';
+    const p = document.getElementById('nb-tour-pill');
+    if (p) { if (_nbMotionOff()) p.style.display = 'none'; else { p.style.transition = 'transform .25s ease, opacity .25s ease'; p.style.transform = 'translateX(100%)'; p.style.opacity = '0'; } } // slides back out
+    if (!(await splashCover())) await fadeApp('0', 240); // the startup splash fades in over the tour, then Bluebook reloads with your own notes
+    try { sessionStorage.setItem('nb_lock_ok', '1'); } catch (e) {} // an app-made reload skips the app lock once, as the backup restore does
     // The sample storage stays in place until the page reloads, so nothing from the tour can reach your real data.
     try { location.reload(); } catch (e) {}
-    setTimeout(() => { if (T.leaving) { uninstall(); T.leaving = false; showToast('Tour ended. Restart Bluebook to refresh.'); } }, 2500);
+    setTimeout(() => { if (T.leaving) softReboot(); }, 3500); // a reload that works unloads the page before this runs; where it is blocked, the app restarts itself in place
   };
 })();
 
@@ -48960,16 +49170,19 @@ setInterval(() => {
    Used by the note image cache (_nbInitImageCache and friends) to persist
    embedded note images. The Gallery screen that used to be the other
    consumer of this store has been removed. */
+// [2026-11-29 07:33 | blocked-storage] Where IndexedDB is not allowed at all (a sandboxed frame, Firefox private mode) every image save used to fail and toast Image didn't save, even for the demo note. _idbDown is set only for that kind of refusal; reads and writes then use _idbMem, which lasts until the page closes. Any other failure (a full disk, a blocked upgrade) still fails and still warns.
+let _idbDown = false; const _idbMem = new Map();
 function _idbOpen() {
   return new Promise((res, rej) => {
     const req = indexedDB.open('_nbGalleryStore', 1);
     req.onupgradeneeded = e => e.target.result.createObjectStore('kv');
     req.onsuccess = e => res(e.target.result);
     req.onerror = () => rej(req.error);
-  });
+  }).catch(e => { if (typeof indexedDB === 'undefined' || (e && (e.name === 'SecurityError' || e.name === 'InvalidStateError' || e instanceof ReferenceError))) _idbDown = true; throw e; });
 }
 async function _idbGet(key) {
-  const db = await _idbOpen();
+  if (_idbDown) return _idbMem.get(key);
+  let db; try { db = await _idbOpen(); } catch (e) { if (_idbDown) return _idbMem.get(key); throw e; }
   return new Promise((res, rej) => {
     const tx = db.transaction('kv','readonly');
     const req = tx.objectStore('kv').get(key);
@@ -48978,7 +49191,8 @@ async function _idbGet(key) {
   });
 }
 async function _idbSet(key, val) {
-  const db = await _idbOpen();
+  if (_idbDown) { _idbMem.set(key, val); return; }
+  let db; try { db = await _idbOpen(); } catch (e) { if (_idbDown) { _idbMem.set(key, val); return; } throw e; }
   return new Promise((res, rej) => {
     const tx = db.transaction('kv','readwrite');
     tx.objectStore('kv').put(val, key);
@@ -49837,7 +50051,7 @@ async function _nbInitImageCache() {
     } catch (e) { _nbLog('image migration', e); }
   } catch (e) {
     _nbLog('image cache init', e);
-    loadFailures++;
+    if (!_idbDown) loadFailures++; // [2026-11-29 07:33 | blocked-storage] IndexedDB refused outright: nothing was lost, so no warning
   } finally {
     _nbImgCacheReady = true;
     if (loadFailures) showToast('Some images or voice notes may not have loaded');
@@ -49853,6 +50067,7 @@ async function _nbSetImage(id, data) {
 async function _nbDeleteImage(id) {
   const was = _nbGetImage(id); // read before it is dropped, so a failure can name what it was
   _nbImgCache.delete(id); _nbImgSaveFailed.delete(id);
+  _idbMem.delete(_nbNoteImgKey(id)); // [2026-11-29 07:33 | blocked-storage]
   try {
     const db = await _idbOpen();
     await new Promise((res, rej) => {
@@ -49861,7 +50076,7 @@ async function _nbDeleteImage(id) {
       tx.oncomplete = res;
       tx.onerror = () => rej(tx.error);
     });
-  } catch (e) { _nbLog('image delete: ' + id, e); showToast('Couldn\u2019t delete ' + _nbMediaNoun([was])); }
+  } catch (e) { _nbLog('image delete: ' + id, e); if (_idbDown) return; showToast('Couldn\u2019t delete ' + _nbMediaNoun([was])); }
 }
 
 function _nbRehydrateImages(html) {
