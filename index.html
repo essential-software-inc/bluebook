@@ -7780,7 +7780,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <button class="lg-find-btn" id="privacy-find-next" type="button" aria-label="Next match" disabled><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,8 10,14 16,8"/></svg></button>
     </div>
     <div id="privacy-body">
-      <p><em>Effective 25 November 2026</em></p>
+      <p><em>Effective 1 December 2026</em></p>
       <p><strong>Bluebook</strong> is published by Essential Software (&ldquo;we&rdquo;, &ldquo;us&rdquo;, and &ldquo;our&rdquo; in this policy), and we're glad you're here. This page explains in plain language what the app stores, where it lives, and what leaves your device.</p>
       <h3>On-device storage</h3>
       <p>Your pages, drafts, images, favourites, playlists, preferences and app settings all stay on your device. There's one exception: when you're signed in, we keep track of which stories you've opened on our servers, under your account (see "Stories, subscriptions &amp; likes" below). For each account signed in on the device, the app also keeps a copy of which notes you've liked and which accounts you subscribe to (signing out clears the subscription copy). It keeps a short queue of any likes or subscriptions you tapped while offline that haven't been sent yet. If you sign in with Google, your notes, along with your favourites, playlists, theme choice and your "All my notes" switches from Settings, are also backed up to our servers (see below). Those switches are kept on your device separately for each account, so one account's choices never touch another account's pages, even on a shared phone.</p>
@@ -7869,7 +7869,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <h3>Voice notes</h3>
       <p>When you record a voice note, the app asks your device for permission to use the microphone. It only records after you tap record, and it stops when you tap stop, after 5 minutes, or if you leave the app. The recording is saved inside the note on your device, just like a photo. If you're signed in, it's backed up to your account along with your other notes, and it's deleted if you delete your account. If you publish the note, the recording becomes part of the published page, so anyone with the link can listen. Voice notes can't be used in ads. We don't listen to your recordings or turn them into text. The one exception is a note you publish: its page, recording included, may be used as described under "Using published pages and comments" above. Recordings that only live in your notes or your backup aren't part of that. When you play a voice note, it plays right on your device. Voice messages in a team chat are different: they're sent to our servers when you send them (see "Messages (team chat)" above).</p>
       <h3>External images &amp; embeds</h3>
-      <p>Images you add to a page by URL are loaded straight from their source when the page is built. So are images you add to a team chat by link. Instagram, X, TikTok, Streamable, YouTube and Spotify embeds load straight from those services. We have nothing to do with these third-party hosts, with one exception: when you paste an Instagram share link, an X (t.co) short link or a TikTok short link using the editor's own tools, our server follows the link just to find out which post it points to. It doesn't read the page. It also counts requests from your IP address in a short-lived counter. We only need that count briefly. We then delete it, so it's gone within a day, and it isn't linked to your account. A page published as an ad can use images linked from any website. It can't contain images uploaded from your device or voice notes. Because ads are shown to other people, the website that hosts an image in an ad can see when the ad is shown. We check this automatically before an ad can go live or be updated.</p>
+      <p>Images you add to a page by URL are loaded straight from their source when the page is built. So are images you add to a team chat by link. Instagram, X, TikTok, Streamable, YouTube and Spotify embeds load straight from those services. A Map block loads its map straight from OpenStreetMap, so OpenStreetMap can see when someone opens the page. We have nothing to do with these third-party hosts, with two exceptions. First, when you paste an Instagram share link, an X (t.co) short link or a TikTok short link using the editor's own tools, our server follows the link just to find out which post it points to. It doesn't read the page. Second, when you search for a place in a Map block, our server passes your search words to OpenStreetMap to find the place. It sends nothing else about you. In both cases it also counts requests from your IP address in a short-lived counter. We only need that count briefly. We then delete it, so it's gone within a day, and it isn't linked to your account. A page published as an ad can use images linked from any website. It can't contain images uploaded from your device or voice notes. Because ads are shown to other people, the website that hosts an image in an ad can see when the ad is shown. We check this automatically before an ad can go live or be updated.</p>
       <h3>Linked pages</h3>
       <p>This section is about links inside the app. In preview, tapping a link in a page shows its address in a sheet with a copy option. The app doesn't open or load the linked page, except when the link is the full address of a published note: then it opens that note in the app's story viewer, the same as pasting it in the search box and tapping GO. Nothing is fetched, and we can't see what links a page contains. A published page works a bit differently, depending on how you're viewing it. If someone opens its public address directly, outside the app, they're looking at a plain web page in their own browser, so links inside it are ordinary clickable links that open like any other link on the web. Inside the app, opening a story or a note you found through search shows that same published page in the app's own built-in viewer (see "Stories, subscriptions &amp; likes" below), so you don't leave the app to see it. A link you tap inside that viewer opens in your own browser, which takes you out of the app, unless it's the full address of another published note, which opens in the viewer instead. The app doesn't load the linked page itself, and we have nothing to do with that site, but like any site you open in a browser, it can see your IP address. If the app can't open the link, it copies the address instead.</p>
       <h3>Stories, subscriptions &amp; likes</h3>
@@ -7935,6 +7935,8 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
         <!-- [2026-11-03 01:48 | plain-words] plain wording: Marquees is now Scrolling rows, and contact footer is now the bottom of your page -->
         <li><strong>Scrolling rows:</strong> rows that glide sideways like scrolling headlines</li>
         <li><strong>Social links:</strong> a row of logos that link to your profiles, email or phone, great for the bottom of your page</li>
+        <!-- [2026-12-01 13:11 | map-block] About: Map line -->
+        <li><strong>Maps:</strong> a map of any place you choose, with a link that opens a bigger map</li>
         <li><strong>Starters:</strong> ready-made layouts such as banners, highlight cards and pricing tables</li>
       </ul>
       <p>Drag blocks anywhere, resize them, tilt them, and duplicate them. Change colours, gradients, fonts, borders, opacity and entrance animations. Style selected text with bold, italic, underline, highlight, links and more. Use the eye button to preview your note as visitors will see it.</p>
@@ -8026,7 +8028,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <button class="lg-find-btn" id="cterms-find-next" type="button" aria-label="Next match" disabled><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,8 10,14 16,8"/></svg></button>
     </div>
     <div id="cterms-body">
-      <p><em>Effective 25 November 2026</em></p>
+      <p><em>Effective 1 December 2026</em></p>
       <p>Welcome to <strong>Bluebook</strong>! It&rsquo;s published by Essential Software (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;). By using it, you agree to these terms, which are here to keep the app fair and safe for everyone. We've written them in plain language.</p>
       <h3>Who Can Use Bluebook</h3>
       <p>You need to be at least 13 to use Bluebook, or older if the rules where you live say so. If you're under 18, please read these terms with a parent or guardian and make sure they're OK with you using the app.</p>
@@ -8131,6 +8133,8 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
         <li><b>Button:</b> a tappable button with your own words on it.</li>
         <li><b>Icon:</b> a little picture, like a star, to decorate your note.</li>
         <li><b>Social links:</b> a row of little logos that link to your profiles, email or phone. Great for the bottom of a page. See "Add social links" below.</li>
+        <!-- [2026-12-01 13:11 | map-block] Write guide: Map line -->
+        <li><b>Map:</b> a map of a place you choose, with a link that opens it in a bigger map. See "Add a map" below.</li>
         <li><b>Nav bar:</b> a menu bar with buttons that take people to your other pages. See "Add a nav bar" below.</li>
         <!-- [2026-11-03 01:48 | plain-words] plain wording: Marquee is now Scrolling row -->
         <li><b>Scrolling row:</b> a row of things that slides sideways, like the headlines on a news channel. See "Make a scrolling row" below.</li>
@@ -8154,6 +8158,10 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <p>A carousel is a row of photos people swipe through. Tap Carousel in the bar to add one, then tap a slide to pick its photo or paste a link. Use the plus and minus buttons in its bottom-right corner to add or remove slides. It holds up to 10, and any slide with no photo is left out when you publish. Captions are in its settings: one for the whole carousel, or one on each slide.</p>
       <h3>Add a nav bar</h3>
       <p>A nav bar is a row of menu buttons, a bit like the menu at the top of a website. Each button can open another page in your note, open a link, or pop up a message. Tap Nav bar in the bar to add one. It jumps onto the very top row by itself, which is where menus belong, and you can still drag it somewhere else.</p>
+      <!-- [2026-12-01 13:11 | map-block] Write guide: how to add a map -->
+      <h3>Add a map</h3>
+      <p>A map shows a place, with a link under it that opens a bigger map. Tap Map in the bar, then tap the settings button on the block. Type a place name and tap Find place, or paste a map link or coordinates. You can add a line of text under the map, and choose how close it shows and how tall it is. Visitors can drag and zoom the map on your published page. A map can't be used in an ad. If a map has no place, it is left off the published page.</p>
+
       <!-- [2026-11-03 01:48 | plain-words] plain wording: marquee is now scrolling row -->
       <h3>Make a scrolling row</h3>
       <p>A scrolling row is a row of little things that glides sideways all by itself, a bit like the scrolling headlines on a news channel. It's great for favourite things, shout-outs, shop items, reviews, or a row of friends. Tap Scrolling row in the bar to add one.</p>
@@ -14004,6 +14012,20 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
 .blk-sl-it:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .blk-sl-it svg{display:block}
 .blk-sl-empty{opacity:.4;outline:2px dashed currentColor;outline-offset:2px}
+/* [2026-12-01 13:11 | map-block] Map block: one OpenStreetMap frame and a caption line. Same rule as Media: the frame is untouchable in the editor and live in preview and on the published page. Height, shape and shadow are written inline by applyMap. */
+/* [2026-12-01 13:18 | map-block] changed: the frame backdrop and the empty state copy the image block placeholder (.blk-img-ph: #eef0ee, #a7a7a0, dashed #d4d4cd) instead of an invented grey. */
+.blk-map-wrap{position:relative;overflow:hidden;box-sizing:border-box;width:100%;background:#eef0ee}
+.blk-map-frame{display:block;width:100%;height:100%;border:0;pointer-events:none}
+.cv-page.cv-preview .blk-map-frame{pointer-events:auto}
+.blk-map-empty{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;box-sizing:border-box;height:100%;color:#a7a7a0;background:#eef0ee;border:1px dashed #d4d4cd;border-radius:10px}
+.blk-map-empty svg{width:26px;height:26px;opacity:.75}
+.blk-map-empty span{font-size:.72rem;font-weight:600;letter-spacing:.01em}
+/* [2026-12-01 | map-caption] changed: the caption copies the image caption (.blk-caption figcaption): .45rem above, .78rem, #8f8f89, flush with the frame edge. The link sits at the right only when a label stands before it; with no label it starts at the left like an image caption. */
+.blk-map-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin-top:.45rem;padding:0;font-size:.78rem;color:#8f8f89}
+.blk-map-name{overflow-wrap:anywhere}
+.blk-map-open{white-space:nowrap;color:inherit;text-decoration:underline}
+.blk[data-type="map"][data-h]{display:flex;flex-direction:column}
+.blk[data-type="map"][data-h] .blk-map-wrap{flex:1 1 auto;min-height:0}
 .dz-mq-row span.dz-ico{cursor:default;pointer-events:none} /* [2026-11-02 00:30 | social-links] changed: the sheet uses the shared option rows; the logo in a row is not a button */
 
 </style>
@@ -14032,6 +14054,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     <button class="cv-add" type="button" data-type="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.8 9 21 9.6 16.3 13.8 17.7 20 12 16.8 6.3 20 7.7 13.8 3 9.6 9.2 9"/></svg>Icon</button>
     <!-- [2026-11-02 00:09 | social-links] add button for the Social links block -->
     <button class="cv-add" type="button" data-type="sociallinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg>Social links</button>
+    <!-- [2026-12-01 13:11 | map-block] add button for the Map block -->
+    <button class="cv-add" type="button" data-type="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Map</button>
     <!-- [2026-11-03 01:48 | plain-words] plain wording: add button label Marquee is now Scrolling row -->
     <button class="cv-add" type="button" data-type="marquee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="8" height="8" rx="2"/><rect x="13" y="8" width="9" height="8" rx="2"/><path d="M5 20h12M14 18l3 2-3 2"/></svg>Scrolling row</button>
     <button class="cv-add" type="button" data-type="navbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="6" rx="2"/><path d="M7 8h2M12 8h2M16 8h1"/><path d="M5 16h14M5 19.5h9"/></svg>Nav bar</button>
@@ -14159,6 +14183,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
 <template id="tpl-blk-icon"><div class="blk" data-type="icon" data-ic-name="star" data-ic-size="m" data-ic-color="#5b5bd6" data-ic-a="c"><div class="blk-ctrl"><button class="blk-design" type="button" aria-label="Design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button class="blk-handle" type="button" aria-label="Drag to reorder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><button class="blk-del" type="button" aria-label="Delete block"><svg width="0.7em" height="0.7em" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg></button></div><div class="blk-icon-wrap"><span class="blk-icon"></span></div></div></template>
 <!-- [2026-11-02 00:09 | social-links] Social links block: three starter logos, all with no link yet -->
 <template id="tpl-blk-sociallinks"><div class="blk" data-type="sociallinks" data-sl-z="m" data-sl-s="solid" data-sl-r="circle" data-sl-g="m" data-sl-a="c"><div class="blk-ctrl"><button class="blk-design" type="button" aria-label="Design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button class="blk-handle" type="button" aria-label="Drag to reorder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><button class="blk-del" type="button" aria-label="Delete block"><svg width="0.7em" height="0.7em" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg></button></div><div class="blk-sl-wrap"><div class="blk-sl-list"><a class="blk-sl-it" data-sl-p="instagram"></a><a class="blk-sl-it" data-sl-p="facebook"></a><a class="blk-sl-it" data-sl-p="x"></a></div></div></div></template>
+<!-- [2026-12-01 13:11 | map-block] template for the Map block (empty until a place is chosen) -->
+<template id="tpl-blk-map"><div class="blk" data-type="map" data-mp-z="16" data-mp-h="m" data-mp-r="sm"><div class="blk-ctrl"><button class="blk-design" type="button" aria-label="Design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button class="blk-handle" type="button" aria-label="Drag to reorder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><button class="blk-del" type="button" aria-label="Delete block"><svg width="0.7em" height="0.7em" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg></button></div><div class="blk-map-wrap"></div><div class="blk-map-cap"></div></div></template>
 
 <template id="tpl-blk-marquee"><div class="blk" data-type="marquee" data-mq-d="text" data-mq-st="soft" data-mq-c="#5b5bd6" data-mq-dir="l" data-mq-spd="m" data-mq-gap="m" data-mq-sz="m" data-mq-pause="1" data-mq-fade="1"><div class="blk-ctrl"><button class="blk-design" type="button" aria-label="Design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button class="blk-handle" type="button" aria-label="Drag to reorder"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button><button class="blk-del" type="button" aria-label="Delete block"><svg width="0.7em" height="0.7em" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg></button></div><div class="blk-mq-row"><span class="blk-mq-lbl"></span><div class="blk-mq"><div class="blk-mq-track"><div class="blk-mq-set"><div class="blk-mq-item"><span class="blk-mq-ic"></span><img class="blk-mq-img" alt="" hidden><span class="blk-mq-stars" aria-hidden="true">★★★★★</span><span class="blk-mq-tx"><span class="blk-mq-t">Item one</span><span class="blk-mq-s"></span></span><span class="blk-mq-by"><img class="blk-mq-av" alt="" hidden><span class="blk-mq-ini"></span><span class="blk-mq-nm"><span class="blk-mq-n"></span><span class="blk-mq-h"></span></span><span class="blk-mq-pf"></span></span><span class="blk-mq-m"></span></div><div class="blk-mq-item"><span class="blk-mq-ic"></span><img class="blk-mq-img" alt="" hidden><span class="blk-mq-stars" aria-hidden="true">★★★★★</span><span class="blk-mq-tx"><span class="blk-mq-t">Item two</span><span class="blk-mq-s"></span></span><span class="blk-mq-by"><img class="blk-mq-av" alt="" hidden><span class="blk-mq-ini"></span><span class="blk-mq-nm"><span class="blk-mq-n"></span><span class="blk-mq-h"></span></span><span class="blk-mq-pf"></span></span><span class="blk-mq-m"></span></div><div class="blk-mq-item"><span class="blk-mq-ic"></span><img class="blk-mq-img" alt="" hidden><span class="blk-mq-stars" aria-hidden="true">★★★★★</span><span class="blk-mq-tx"><span class="blk-mq-t">Item three</span><span class="blk-mq-s"></span></span><span class="blk-mq-by"><img class="blk-mq-av" alt="" hidden><span class="blk-mq-ini"></span><span class="blk-mq-nm"><span class="blk-mq-n"></span><span class="blk-mq-h"></span></span><span class="blk-mq-pf"></span></span><span class="blk-mq-m"></span></div><div class="blk-mq-item"><span class="blk-mq-ic"></span><img class="blk-mq-img" alt="" hidden><span class="blk-mq-stars" aria-hidden="true">★★★★★</span><span class="blk-mq-tx"><span class="blk-mq-t">Item four</span><span class="blk-mq-s"></span></span><span class="blk-mq-by"><img class="blk-mq-av" alt="" hidden><span class="blk-mq-ini"></span><span class="blk-mq-nm"><span class="blk-mq-n"></span><span class="blk-mq-h"></span></span><span class="blk-mq-pf"></span></span><span class="blk-mq-m"></span></div><div class="blk-mq-item"><span class="blk-mq-ic"></span><img class="blk-mq-img" alt="" hidden><span class="blk-mq-stars" aria-hidden="true">★★★★★</span><span class="blk-mq-tx"><span class="blk-mq-t">Item five</span><span class="blk-mq-s"></span></span><span class="blk-mq-by"><img class="blk-mq-av" alt="" hidden><span class="blk-mq-ini"></span><span class="blk-mq-nm"><span class="blk-mq-n"></span><span class="blk-mq-h"></span></span><span class="blk-mq-pf"></span></span><span class="blk-mq-m"></span></div><div class="blk-mq-item"><span class="blk-mq-ic"></span><img class="blk-mq-img" alt="" hidden><span class="blk-mq-stars" aria-hidden="true">★★★★★</span><span class="blk-mq-tx"><span class="blk-mq-t">Item six</span><span class="blk-mq-s"></span></span><span class="blk-mq-by"><img class="blk-mq-av" alt="" hidden><span class="blk-mq-ini"></span><span class="blk-mq-nm"><span class="blk-mq-n"></span><span class="blk-mq-h"></span></span><span class="blk-mq-pf"></span></span><span class="blk-mq-m"></span></div></div></div></div></div></div></template>
 
@@ -18780,6 +18806,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         Visual blocks:  "---------- Panel" (openPanelDesign), "---------- Marquee" (openMarqueeDesign), "---------- Button" (openButtonDesign),
                         "---------- Icon" (openIconDesign), Scroll to top (openToTopDesign), "---------- Social links" (openSocialLinksDesign:
                         Items, Style, Layout, Effects; its items are child links, so it needs no published-page script). [2026-11-02 00:09 | social-links]
+                        "---------- Map" (openMapDesign: Content, Layout, Finish, Effects; a display-only frame, no published-page script). [2026-12-01 13:11 | map-block]
         Blocks that take input or act on the live page:  "---------- Poll", "---------- Text box", "---------- Payments" (newest of the three,
                         it has Layouts and a Button sub-tab).
         Nav bar and dialogs: openNavbarDesign and "Match my page".  Backgrounds and borders for any block and for the page: openBgDesign.
@@ -18814,7 +18841,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         in (Poll, Text box, Payments, Nav bar, dialogs). They default to Match my page: read window.nbPageProfile() (accent, ff, ffh, rad,
         dark) and re-apply from nvRefreshAuto so the block follows page changes (see nbRefreshPolls). Custom offers accent colour, corners and
         Font, and switching to Custom starts from the page's current look (nvFfKey picks the nearest font); it never resets it.
-        Decorative blocks (Panel, Button, Icon, Marquee, Scroll to top, Social links) have their own colour, fill and border controls instead and do not
+        Decorative blocks (Panel, Button, Icon, Marquee, Scroll to top, Social links, Map) have their own colour, fill and border controls instead and do not
         use Match my page. Decide on purpose which kind a new block is.
 
      4. SETTINGS AND OUTPUT
@@ -18842,7 +18869,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      6. PUBLISHING
         A published page runs no editor script. Its CSS is the editor stylesheet inside NB_PRISTINE_TEMPLATE, and
         _nbGetPristineCanvasStyle keeps only the font faces the markup uses, so the markup must name its font. A block that only displays
-        must already be complete in the markup (Social links does this: every logo carries its own inline style and link).
+        must already be complete in the markup (Social links does this: every logo carries its own inline style and link; Map does too: its frame, caption and link). [2026-12-01 13:11 | map-block]
         A block that acts on the live page (vote, send, pay) ships a kit: a plain function (nbPollKit, nbTextboxKit, nbPayKit) that the editor
         and the export both run. It is sent as text with toString(), so it must not use names that only exist in the editor. The export adds
         its script only when the markup needs it (pollScript, textboxScript, payScript; the others are animScript, checkScript, carScript
@@ -19365,6 +19392,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        map-block         the Map block: an OpenStreetMap frame with a place search (this app and the Worker)
         tour-blob-blocked the tour's sample story pages still open where the sandbox refuses blob: frames (this app)
         msg-nav-anim      the Messages button in the bottom bar grows in and shrinks out, including when the tour starts (this app)
         blocked-storage   where the browser blocks storage (a sandboxed frame, a preview) an in-memory copy stands in, so the splash slide, notes and the tour work (this app)
@@ -19445,6 +19473,30 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          api-timeout        every request to the Worker gives up when nothing answers, so Refresh and the Messages list never spin for ever (app)
          report-grip        the resize corner on the Report box and two other boxes is clear (app)
          empty-tips         seven more rotating empty state tips: publishing, Teams, text boxes, polls, payments, ads, subscribing (app)
+
+     SESSION 2026-12-01 13:11 | topics: map-block | AI: Claude (chat) | New Map block
+       Start state
+         No map block existed. A false feature reference ("I will add a map block tonight" and a "Summary of changes" line about a map block) sat in the Team chat store listing screenshot, so the block was built instead. Nearest references: Social links (display-only, child link) and Media (iframe that is untouchable in the editor, live in preview). The Worker's frame-src allowed six hosts.
+       Work done
+         App: block type map. Add button after Social links, template tpl-blk-map (empty until a place is chosen), CSS .blk-map-*, mpParse / mpFrameSrc / mpLink / applyMap / wireMap / openMapDesign (tabs Content, Layout, Finish, Effects; undo through hcBeginBlock, hcCommitBlock and hcRevertBlock), wireMap in wireBlock, a clean-up in _nbCleanContentForExport (a map with no place is left out, and named by the why map), nbGeocodePlace (the app's bridge to the Worker), the ad check and its message (map-not-allowed), the earlier-version preview CSP, About, the Write guide (list line and an Add a map section), Privacy (External images and embeds) and three DESIGN PARITY CHECKLIST lines (items 1, 3 and 6). Display only: the published markup is one sandboxed OpenStreetMap iframe, a caption and an Open larger map link, with no page script and no kit. A pasted OpenStreetMap or Google Maps long link, or coordinates, is read on the device. A place name goes through the Worker.
+         Worker: GET /geocode (Nominatim, one result, User-Agent with a support contact, 30 day cache by search text, 12 a minute per IP and 1 a second overall), frame-src allows www.openstreetmap.org, the ad check refuses a map block, TECH_NOTES (Place search), LEGAL_DEFAULTS (same Privacy words as the app) and the welcome page (Twenty-five kinds of block, a Map pill, the Add blocks caption). Every stamp in this session uses 13:11.
+         Changed after review at 13:18: the sheet tabs now follow checklist 2 (Content, Layout, Finish with a Reset finish button, Effects; Shape, Border and Shadow moved to Finish, Border added). Height uses Panel's letters and sizes (S 140, M 240, L 360, XL 520, Tall 70vh). The frame backdrop and the empty state copy the image block's placeholder rule (.blk-img-ph) instead of an invented grey. [2026-12-01 13:18 | map-block]
+         Changed at 13:42: wording checked against 4A and 4B. Privacy (app and Worker, still word for word the same) now reads First / Second / In both cases, the About Maps line says opens a bigger map, the link message says We can’t find a place in that link, and the search message ends with an ellipsis character like the app’s other waiting texts. Left out on purpose (4A.6): the Worker keeps place searches for up to 30 days; the public text does not say so. [2026-12-01 13:42 | map-block]
+         Changed at 13:31: tapping the empty Choose a place box opens the Map design sheet (the box was inert). [2026-12-01 13:31 | map-block]
+       Fixed
+         Nothing.
+       Found
+         1. The Team chat screenshot in the store listing still names a map block in its chat text. It needs the screenshot text changed or re-exported; the block now exists, so the reference is no longer false, but the "Summary of changes" line should be checked against the final screenshots.
+         2. The public Privacy page (index.html) and the admin demo were not uploaded, so they may still have the old External images and embeds paragraph and the old hosts line in Technical notes.
+       Important details
+         Rejected: a hosted map provider (key and account, cost past a free tier, a bigger privacy line, and a script host for the Worker CSP). Rejected: running the place search from each device (every user would count against one shared OpenStreetMap allowance, and a WebView cannot send an identifying User-Agent). Rejected: allowing maps in ads (the map host would see when the ad is shown, like an ad image, but a frame is heavier, so it is refused until decided).
+         The frame carries sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox and no allow-same-origin. If OpenStreetMap's embed page needs storage the frame may show blank, and allow-same-origin would have to be added (it is safe here because the frame is a different origin).
+       Removed
+         Nothing.
+       Untested
+         Edited from reading the code only; nothing was opened in a browser or on a phone. Try: add a Map block, Find place with a name, with coordinates and with a pasted openstreetmap.org link; change height, shape, shadow and zoom; preview (the map should drag and zoom); publish and open the page at phone width; Publish as Ad with a map (should refuse); a search the service cannot find; offline. TECH_NOTES numbers (12, 60 s, 1 a second, 30 days) match GEOCODE_IP_MAX, GEOCODE_IP_WINDOW_S, the global rlHit and GEOCODE_CACHE_S. The tile and usage limits of OpenStreetMap were read from their policy pages, not tested.
+       Depends on
+         Worker index.js: GET /geocode, frame-src, ad check, TECH_NOTES and LEGAL_DEFAULTS changed. The Privacy words in the app (privacy-body) and LEGAL_DEFAULTS are the same, checked by a text comparison. Not uploaded: public index.html, admin demo, the store listing images.
 
      SESSION 2026-11-29 07:41 | topics: msg-nav-anim | AI: Claude (chat) | Messages button animates in and out of the bottom bar
        Start state
@@ -24436,6 +24488,229 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
   }
 
+  // [2026-12-01 13:11 | map-block] Map block: see the comment below. Added to wireBlock, the export clean-up (_nbCleanContentForExport), the add palette and the ad check.
+  /* ---------- Map ----------
+     A display-only block: one OpenStreetMap frame and a caption line with a link that opens the bigger map. It ships no script and needs no kit.
+     Block settings: data-mp-lat and data-mp-lon the place, data-mp-z zoom, data-mp-l caption, data-mp-h height, data-mp-r shape, data-mp-sh shadow.
+     A pasted map link or coordinates are read here and never leave the device. A place name goes to the Worker (parent.nbGeocodePlace). */
+  // [2026-12-01 13:18 | map-block] changed: the Height letters and sizes are Panel's (S 140, M 240, L 360, XL 520, Tall 70vh); the Tall number is only used to size the frame's box
+  var MP_H = { s: 140, m: 240, l: 360, xl: 520, tall: 600 };
+  // [2026-12-01 13:11 | map-block] text to a number, or null
+  function mpNum(s) { var n = parseFloat(s); return isFinite(n) ? n : null; }
+  // [2026-12-01 13:11 | map-block] true for a usable place (the map frame does not go past 85 degrees)
+  function mpOk(lat, lon) { return lat !== null && lon !== null && Math.abs(lat) <= 85 && Math.abs(lon) <= 180; }
+  // [2026-12-01 13:11 | map-block] checks a latitude, longitude and optional zoom; returns { lat, lon, z } or null
+  function mpPack(la, lo, z) {
+    var lat = mpNum(la), lon = mpNum(lo), zz = parseInt(z, 10);
+    if (!mpOk(lat, lon)) return null;
+    var o = { lat: lat, lon: lon };
+    if (zz >= 3 && zz <= 19) o.z = zz;
+    return o;
+  }
+  // [2026-12-01 13:11 | map-block] reads coordinates, an OpenStreetMap link or a Google Maps link (long form); null when the text is something else
+  function mpParse(raw) {
+    var v = String(raw || '').trim(), m;
+    if (!v) return null;
+    m = /[#?&]map=([0-9]{1,2})[/]([-0-9.]+)[/]([-0-9.]+)/.exec(v); if (m) return mpPack(m[2], m[3], m[1]);
+    m = /[?&]mlat=([-0-9.]+)[&]mlon=([-0-9.]+)/.exec(v); if (m) return mpPack(m[1], m[2], null);
+    m = /@([-0-9.]+),([-0-9.]+)(?:,([0-9.]+)z)?/.exec(v); if (m) return mpPack(m[1], m[2], m[3]);
+    m = /!3d([-0-9.]+)!4d([-0-9.]+)/.exec(v); if (m) return mpPack(m[1], m[2], null);
+    m = /[?&](?:q|ll|query)=([-0-9.]+)(?:,|%2C)([-0-9.]+)/i.exec(v); if (m) return mpPack(m[1], m[2], null);
+    m = /^(?:geo:)?([-+]?[0-9]+[.]?[0-9]*)[ ]*[,; ][ ]*([-+]?[0-9]+[.]?[0-9]*)$/.exec(v); if (m) return mpPack(m[1], m[2], null);
+    return null;
+  }
+  // [2026-12-01 13:11 | map-block] the frame address: a box around the place sized for the zoom and the block height, with a marker on the place
+  function mpFrameSrc(lat, lon, z, hpx) {
+    var span = 360 * (640 / 256) / Math.pow(2, z);
+    var latSpan = span * (hpx / 640) * Math.cos(lat * Math.PI / 180);
+    var b = [lon - span / 2, lat - latSpan / 2, lon + span / 2, lat + latSpan / 2].map(function(n) { return n.toFixed(5); });
+    return 'https://www.openstreetmap.org/export/embed.html?bbox=' + b.join('%2C') + '&layer=mapnik&marker=' + lat.toFixed(5) + '%2C' + lon.toFixed(5);
+  }
+  // [2026-12-01 13:11 | map-block] the Open larger map link
+  function mpLink(lat, lon, z) { return 'https://www.openstreetmap.org/?mlat=' + lat.toFixed(5) + '&mlon=' + lon.toFixed(5) + '#map=' + z + '/' + lat.toFixed(5) + '/' + lon.toFixed(5); }
+  // [2026-12-01 | map-block] changed: the Open larger map link can be a text link or a Solid, Outline or Soft button; its text, colour, size, shape, position, weight, capitals and font are chosen on the Link tab (same looks as Button). Inline styles only, so the published page needs no script
+  var MP_KS = ['mpKs', 'mpKc', 'mpKz', 'mpKr', 'mpKa', 'mpKf', 'mpKt', 'mpKb', 'mpKp', 'mpKff', 'mpKu'];
+  var MP_KFS = { s: '', m: '.95rem', l: '1.15rem', xl: '1.35rem' };
+  function mpStyleLink(block, cap, a) {
+    var st = dzGet(block, 'mpKs', 'link'), sz = dzGet(block, 'mpKz', 's'), al = dzGet(block, 'mpKa', 'l'), full = dzGet(block, 'mpKf', '0') === '1';
+    var c = block.dataset.mpKc || '', gp = c ? grParse(c) : null, ink = c;
+    if (gp) ink = gp.stops.reduce(function(m, x) { return dzLum(x) < dzLum(m) ? x : m; }, gp.stops[0]);
+    if (ink && !/^#[0-9a-f]{6}$/i.test(ink)) ink = '';
+    var css = '';
+    if (st === 'link') {
+      css += 'text-decoration:' + (block.dataset.mpKu === '0' ? 'none' : 'underline') + ';';
+      if (MP_KFS[sz]) css += 'font-size:' + MP_KFS[sz] + ';';
+      if (ink) css += 'color:' + ink + ';';
+    } else {
+      var col = ink || '#5b5bd6';
+      css += 'text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font-weight:700;line-height:1.2;text-align:center;padding:' + BT_PAD[sz] + ';font-size:' + BT_FS[sz] + ';border-radius:' + (BT_R[dzGet(block, 'mpKr', 'pill')] || '999px') + ';';
+      if (st === 'outline') css += 'background:transparent;color:' + col + ';border:2px solid ' + col + ';';
+      else if (st === 'soft') css += 'background:' + col + '26;color:' + col + ';border:2px solid transparent;';
+      else css += 'background:' + (gp ? c : col) + ';color:' + ((gp ? grAvgLum(gp.stops) : dzLum(col)) < 0.6 ? '#ffffff' : '#1c1c1a') + ';border:2px solid ' + (gp ? 'transparent' : col) + ';';
+    }
+    var xT = /^#[0-9a-f]{6}$/i.test(block.dataset.mpKt || '') ? block.dataset.mpKt : '';
+    if (xT) css += 'color:' + xT + ';';
+    var w = { n: '400', m: '600', b: '700', h: '800' }[block.dataset.mpKb || ''];
+    if (w) css += 'font-weight:' + w + ';';
+    if (block.dataset.mpKp === '1') css += 'text-transform:uppercase;letter-spacing:.06em;';
+    var xF = (typeof PL_FONTS !== 'undefined' && PL_FONTS ? PL_FONTS[block.dataset.mpKff || ''] : '') || '';
+    if (xF) css += 'font-family:' + xF + ';';
+    if (full) css += 'flex:1 0 100%;text-align:center;';
+    else if (al === 'r') css += 'margin-left:auto;';
+    a.style.cssText = css;
+    cap.style.justifyContent = al === 'c' && !full ? 'center' : '';
+    cap.style.alignItems = st === 'link' ? '' : 'center';
+  }
+  // [2026-12-01 13:11 | map-block] turns the block's data-mp-* settings into the frame, the caption and inline styles; safe to run any number of times (the frame address is only set when it changes)
+  function applyMap(block) {
+    var wrap = block.querySelector('.blk-map-wrap'), cap = block.querySelector('.blk-map-cap');
+    if (!wrap || !cap) return;
+    var lat = mpNum(block.dataset.mpLat), lon = mpNum(block.dataset.mpLon), z = parseInt(dzGet(block, 'mpZ', '16'), 10) || 16;
+    // [2026-12-01 13:18 | map-block] changed: Tall height, border size and colour (Finish tab)
+    var hk = dzGet(block, 'mpH', 'm'), px = MP_H[hk] || 240, tall = block.hasAttribute('data-h');
+    var bw = parseFloat(dzGet(block, 'mpBw', '0')) || 0;
+    wrap.style.borderRadius = PN_R[dzGet(block, 'mpR', 'sm')] || '12px';
+    wrap.style.boxShadow = PN_SH[dzGet(block, 'mpSh', '0')] || 'none';
+    wrap.style.border = bw > 0 ? bw + 'px solid ' + (block.dataset.mpBc || '#1c1c1a') : '0';
+    wrap.style.height = tall ? '' : (hk === 'tall' ? '70vh' : px + 'px');
+    var f = wrap.querySelector('.blk-map-frame'), em = wrap.querySelector('.blk-map-empty');
+    if (!mpOk(lat, lon)) {
+      if (f) f.remove();
+      if (!em) { em = document.createElement('div'); em.className = 'blk-map-empty'; em.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Choose a place</span>'; wrap.appendChild(em); }
+      cap.textContent = ''; cap.style.display = 'none';
+      return;
+    }
+    if (em) em.remove();
+    var hpx = tall ? Math.max(120, parseInt(block.getAttribute('data-h'), 10) || px) : px;
+    var src = mpFrameSrc(lat, lon, z, hpx), label = (block.dataset.mpL || '').trim();
+    if (!f) {
+      f = document.createElement('iframe'); f.className = 'blk-map-frame';
+      f.setAttribute('loading', 'lazy'); f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      wrap.appendChild(f);
+    }
+    f.setAttribute('title', label ? 'Map of ' + label : 'Map');
+    if (f.getAttribute('src') !== src) f.setAttribute('src', src);
+    cap.style.display = ''; cap.textContent = '';
+    if (label) { var s = document.createElement('span'); s.className = 'blk-map-name'; s.textContent = label; cap.appendChild(s); }
+    var a = document.createElement('a');
+    a.className = 'blk-map-open'; a.setAttribute('href', mpLink(lat, lon, z)); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); a.textContent = block.dataset.mpKx || 'Open larger map';
+    cap.appendChild(a);
+    mpStyleLink(block, cap, a);
+  }
+  // [2026-12-01 13:11 | map-block] wires the block: apply, no navigation in the editor, Design button
+  function wireMap(block) {
+    if (block.dataset.type !== 'map') return;
+    applyMap(block);
+    // [2026-12-01 13:31 | map-block] changed: tapping the empty Choose a place box opens the design sheet, like an empty image or media box; nothing happens in preview
+    var wrap = block.querySelector('.blk-map-wrap');
+    if (wrap && !wrap._mpWired) { wrap._mpWired = true; wrap.addEventListener('click', function(e) { if (document.querySelector('.cv-page.cv-preview')) return; if (e.target.closest && e.target.closest('.blk-map-empty')) openMapDesign(block); }); }
+    var cap = block.querySelector('.blk-map-cap');
+    // In the editor the link never navigates; the visitor's click on the published page is what follows it.
+    if (cap && !cap._mpWired) { cap._mpWired = true; cap.addEventListener('click', function(e) { if (e.target.closest && e.target.closest('.blk-map-open')) e.preventDefault(); }); }
+    var btn = block.querySelector('.blk-design');
+    if (btn && !btn._dzWired) { btn._dzWired = true; btn.addEventListener('click', function() { openMapDesign(block); }); }
+  }
+  // [2026-12-01 13:11 | map-block] asks the app to look a place name up (the app asks the Worker); resolves { lat, lon, name }
+  function mpLookup(q) {
+    if (typeof parent.nbGeocodePlace !== 'function') return Promise.reject(new Error('app bridge missing, reload the app'));
+    return parent.nbGeocodePlace(q);
+  }
+  // [2026-12-01 13:11 | map-block] plain words for a failed place search (4B): not found, busy, or no connection
+  function mpErrText(e) {
+    var st = e && e.status;
+    if (st === 404) return 'Couldn’t find that place. Try adding the town or country.';
+    if (st) return 'Place search is busy. Try again in a minute, or paste a map link or coordinates.';
+    return 'Couldn’t reach place search. Check your connection, or paste a map link or coordinates.';
+  }
+  // [2026-12-01 13:11 | map-block] design sheet: Content, Layout, Style, Effects; undo as the other blocks
+  function openMapDesign(block) {
+    var before = hcBeginBlock(block), typed = '', msg = '', busy = false, closed = false;
+    function say(t) { msg = t; var el = variantSheet.querySelector('[data-mp-msg]'); if (el) el.textContent = t; }
+    function setPlace(lat, lon, z) {
+      block.dataset.mpLat = lat.toFixed(5); block.dataset.mpLon = lon.toFixed(5);
+      if (z) block.dataset.mpZ = String(z);
+      applyMap(block);
+    }
+    function render() {
+      var has = mpOk(mpNum(block.dataset.mpLat), mpNum(block.dataset.mpLon));
+      var h = dzTab('Content', 'Map');
+      h += dzSec('Place', '<div class="dz-mq-inputs"><div class="dz-mq-row"><input type="text" class="dz-input" maxlength="200" data-k="mpQ" value="' + dzEsc(typed) + '" placeholder="Place name, map link or coordinates" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Place"></div></div>' +
+        '<div class="dz-mq-add"><button type="button" class="dz-action" data-k="mpFind">Find place</button></div>' +
+        '<div class="dz-hint" data-mp-msg>' + dzEsc(msg || (has ? 'The map shows your place. Search again to change it.' : 'Type a place and tap Find place.')) + '</div>');
+      h += dzSec('Caption', '<div class="dz-mq-inputs"><div class="dz-mq-row"><input type="text" class="dz-input" maxlength="80" data-k="mpL" value="' + dzEsc(block.dataset.mpL || '') + '" placeholder="Shown under the map" autocomplete="off" aria-label="Caption"></div></div>');
+      h += dzSec('How close', dzChips('mpZ', [['11', 'Wide'], ['14', 'Area'], ['16', 'Street'], ['18', 'Close']], dzGet(block, 'mpZ', '16'), 4));
+      // [2026-12-01 | map-block] changed: Link tab (text, style, colour, size, shape or underline, position, text finish), same chips as Button
+      var kst = dzGet(block, 'mpKs', 'link'), kg = function(k) { return dzGet(block, k, ''); }, kgap = '<div style="height:.4rem"></div>';
+      h += dzTab('Link', 'Map link') + dzSec('Link text', '<div class="dz-mq-inputs"><div class="dz-mq-row"><input type="text" class="dz-input" maxlength="40" data-k="mpKx" value="' + dzEsc(block.dataset.mpKx || '') + '" placeholder="Open larger map" autocomplete="off" aria-label="Link text"></div></div>');
+      h += dzSec('Style', dzChips('mpKs', [['link', 'Text link'], ['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], kst, 4));
+      h += dzSec('Colour', dzSwatches('mpKc', block.dataset.mpKc || '') + '<div class="dz-hint">None keeps the caption colour for a text link, or the purple button colour.</div>');
+      h += dzSec('Size', dzChips('mpKz', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Huge']], dzGet(block, 'mpKz', 's'), 4));
+      if (kst === 'link') h += dzSec('Underline', dzChips('mpKu', [['1', 'On'], ['0', 'Off']], dzGet(block, 'mpKu', '1'), 2));
+      else h += dzSec('Shape', dzChips('mpKr', BT_SHAPES, dzGet(block, 'mpKr', 'pill'), 3));
+      h += dzSec('Position', dzChips('mpKa', [['l', 'Left'], ['c', 'Centre'], ['r', 'Right']], dzGet(block, 'mpKa', 'l')) + kgap + dzChips('mpKf', [['0', 'Fit text'], ['1', 'Full width']], dzGet(block, 'mpKf', '0'), 2));
+      h += dzSec('Text colour', dzSwatches('mpKt', kg('mpKt')) + '<div class="dz-hint">None picks black or white for contrast on a button.</div>');
+      h += dzSec('Text', dzChips('mpKb', [['', 'Default'], ['n', 'Regular'], ['m', 'Semibold'], ['b', 'Bold'], ['h', 'Heavy']], kg('mpKb'), 5) + kgap + dzChips('mpKp', [['', 'As typed'], ['1', 'Capitals']], kg('mpKp'), 2));
+      h += dzSec('Font', dzFontChips('mpKff', kg('mpKff'), '', 'sans'));
+      h += dzSec('Reset link', dzChips('mpKReset', [['1', 'Reset link style']], '', 1) + '<div class="dz-hint">Puts the link back to a plain text link. The link text stays.</div>');
+      // [2026-12-01 13:18 | map-block] changed: tabs follow the checklist (Content, Layout, Finish with a Reset finish button, Effects); Height copies Panel's chips
+      h += dzTab('Layout', 'Map layout') + dzSec('Height', dzChips('mpH', [['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL'], ['tall', 'Tall']], dzGet(block, 'mpH', 'm')));
+      h += dzTab('Finish', 'Map finish') + dzSec('Reset finish', dzChips('mpReset', [['1', 'Reset map finish']], '', 1) + '<div class="dz-hint">Puts the shape, border and shadow back how they started.</div>');
+      h += dzSec('Shape', dzChips('mpR', [['sq', 'Sharp'], ['sm', 'Slight'], ['md', 'Rounded'], ['lg', 'Very round']], dzGet(block, 'mpR', 'sm')));
+      h += dzSec('Border', dzRange('mpBw', dzGet(block, 'mpBw', '0'), 0, 12, 'px', 'Border size'));
+      if (parseFloat(dzGet(block, 'mpBw', '0')) > 0) h += dzSec('Border colour', dzSwatches('mpBc', dzGet(block, 'mpBc', '')));
+      h += dzSec('Shadow', dzChips('mpSh', [['0', 'None'], ['1', 'Soft'], ['2', 'Strong']], dzGet(block, 'mpSh', '0')));
+      h += dzTab('Effects', 'Map effects') + dzSec('Opacity', dzSlider('op', blockOpPct(block)));
+      h += dzAnimSecs(block);
+      return h;
+    }
+    dzSheet('Map design', render, function(k, v) {
+      if (k === 'mpQ') { typed = String(v); return false; }
+      if (k === 'mpFind') {
+        var q = typed.trim();
+        if (!q) { say('Type a place name, paste a map link, or enter coordinates.'); return true; }
+        var p = mpParse(q);
+        if (p) { setPlace(p.lat, p.lon, p.z); say('Done. The map now shows that place.'); return true; }
+        if (/^(https?:|www[.])/i.test(q)) { say('We can’t find a place in that link. Try the place name instead.'); return true; }
+        if (busy) return false;
+        busy = true; say('Looking for that place…');
+        mpLookup(q).then(function(r) {
+          busy = false;
+          if (closed) return;
+          var lat = mpNum(r && r.lat), lon = mpNum(r && r.lon);
+          if (!mpOk(lat, lon)) { say(mpErrText({ status: 404 })); return; }
+          setPlace(lat, lon, 0);
+          var nm = String((r && r.name) || '').trim().slice(0, 80);
+          if (nm && !(block.dataset.mpL || '').trim()) { block.dataset.mpL = nm; applyMap(block); var ci = variantSheet.querySelector('[data-k="mpL"]'); if (ci) ci.value = nm; }
+          say(nm ? 'Found ' + nm + '.' : 'Found it.');
+        }, function(e) { busy = false; if (!closed) say(mpErrText(e)); });
+        return false;
+      }
+      if (k === 'mpReset') { ['mpR', 'mpSh', 'mpBw', 'mpBc'].forEach(function(x) { delete block.dataset[x]; }); applyMap(block); return true; }
+      if (k === 'mpBc' && v === '') { block.dataset.mpBw = '0'; delete block.dataset.mpBc; applyMap(block); return true; } // None = no border, like Panel
+      if (k === 'mpKx') { var kx = String(v).trim(); if (kx) block.dataset.mpKx = kx; else delete block.dataset.mpKx; applyMap(block); return false; }
+      if (k === 'mpKReset') { MP_KS.forEach(function(x) { delete block.dataset[x]; }); applyMap(block); return true; }
+      if (k === 'mpKs') { block.dataset.mpKs = v; applyMap(block); return true; }
+      if (k.indexOf('mpK') === 0 && v === '') { delete block.dataset[k]; applyMap(block); return; }
+      if (k === 'mpL') {
+        var t = String(v).trim();
+        if (t) block.dataset.mpL = t; else delete block.dataset.mpL;
+        applyMap(block);
+        return false;
+      }
+      if (k === 'anim' || k === 'animS' || k === 'animR') { blockAnimApply(block, k, v); return; }
+      if (k === 'op') { blockOpApply(block, v); return; }
+      block.dataset[k] = v;
+      applyMap(block);
+    }, null, null, stCanBack(block), stBackFn).then(function(res) {
+      closed = true;
+      var sb = res === ST_BACK;
+      if (res !== true && !sb) { hcRevertBlock(block, before); return; }
+      blockAnimDone(block);
+      hcCommitBlock(block, before);
+      if (sb) stReopen(block);
+    });
+  }
+
   /* ---------- Marquee: a row of items that scrolls sideways ----------
      Edit mode shows one still, swipeable set; preview and published pages show it moving. The second set (data-dup) is a copy of the first that makes the loop seamless, rebuilt on every change; a short text-only row also repeats itself (data-rep) so one set fills the screen.
      Every item has the same fields (icon, photo, title, subtitle, name, handle, profile photo, meta); the row's Item design decides which of them show.
@@ -26233,6 +26508,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     wireToTop(block);
     wireIcon(block);
     wireSocialLinks(block); // [2026-11-02 00:09 | social-links]
+    wireMap(block); // [2026-12-01 13:11 | map-block]
     wireMarquee(block);
     wireSpacer(block);
     wireBlockHeight(block);
@@ -35426,7 +35702,7 @@ function _nbExportDropNote() {
   if (!d) return '';
   // [2026-11-02 00:09 | social-links] added the sociallinks entry so the publish notice names a left-out block
   // [2026-11-03 01:48 | plain-words] plain wording: the marquee entry now says scrolling photo row
-  const why = { sociallinks: ['social links block', 'no links added'], poll: ['poll', 'needs at least 2 options'], textbox: ['text box', 'needs a field'], pay: ['payment block', 'needs a link or payment setup'], audio: ['voice note', 'no recording'], carousel: ['carousel', 'no pictures'], marquee: ['scrolling photo row', 'no photos'] };
+  const why = { sociallinks: ['social links block', 'no links added'], map: ['map block', 'no place chosen'], poll: ['poll', 'needs at least 2 options'], textbox: ['text box', 'needs a field'], pay: ['payment block', 'needs a link or payment setup'], audio: ['voice note', 'no recording'], carousel: ['carousel', 'no pictures'], marquee: ['scrolling photo row', 'no photos'] };
   const parts = [];
   Object.keys(d.blocks).forEach(t => {
     const n = d.blocks[t], w = why[t] || [t + ' block', 'nothing to show'];
@@ -35470,6 +35746,11 @@ function _nbCleanContentForExport(html) {
   container.querySelectorAll('.blk[data-type="sociallinks"]').forEach(b => {
     b.querySelectorAll('.blk-sl-it').forEach(a => { if (!(a.getAttribute('href') || '').trim()) a.remove(); else a.classList.remove('blk-sl-empty'); });
     if (!b.querySelector('.blk-sl-it')) b.remove();
+  });
+  // [2026-12-01 13:11 | map-block] A map with no place is left out whole (counted as dropped, so the publish notice names it); a map that stays ships only the frame, the caption and the link.
+  container.querySelectorAll('.blk[data-type="map"]').forEach(b => {
+    b.querySelectorAll('.blk-map-empty').forEach(x => x.remove());
+    if (!b.querySelector('.blk-map-frame')) b.remove();
   });
   container.querySelectorAll('.blk[data-type="poll"]').forEach(b => {
     if (b.querySelectorAll('.blk-pl-o').length < 2 || !/^[a-z0-9_]{6,24}$/.test(b.getAttribute('data-pl-id') || '')) { b.remove(); return; }
@@ -36457,6 +36738,16 @@ function nbResolveShortLink(url, n) {
       // a dropped connection (fetch rejects with a TypeError): try again twice before the caller reports it
       if (e && e.name === 'TypeError' && n < 2) return new Promise(function(r) { setTimeout(r, 1200 * (n + 1)); }).then(function() { return nbResolveShortLink(url, n + 1); });
       throw e;
+    });
+}
+// [2026-12-01 13:11 | map-block] Called from the editor iframes (parent.nbGeocodePlace): the Worker looks a place name up for the Map block's Find place button. Resolves { lat, lon, name }; rejects with an error whose status is the Worker's answer (no status = no connection).
+function nbGeocodePlace(q) {
+  return fetch(NB_PUBLISH_API.replace(/\/$/, '') + '/geocode?q=' + encodeURIComponent(q))
+    .then(function(r) {
+      return r.json().catch(function() { return {}; }).then(function(j) {
+        if (!r.ok || typeof j.lat !== 'number') { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        return j;
+      });
     });
 }
 // Swaps a button (or link) between its normal label and a spinner +
@@ -37591,7 +37882,7 @@ function _pubTeamsHistView(open) {
 // Look at an earlier version before restoring it: the page opens full screen in the story viewer, with Restore in its header.
 // The frame has no same-origin right and the page gets a policy that blocks every network call, so an old page's scripts can run (carousels, tabs) but can't reach the app or send anything out.
 let _pubTeamsPrevV = null, _pubTeamsPrevUrl = null;
-const _PUB_TM_PREV_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data: blob:; font-src data:; media-src data: blob:; frame-src https://www.youtube.com https://www.instagram.com https://open.spotify.com https://platform.twitter.com https://streamable.com https://www.tiktok.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const _PUB_TM_PREV_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data: blob:; font-src data:; media-src data: blob:; frame-src https://www.youtube.com https://www.instagram.com https://open.spotify.com https://platform.twitter.com https://streamable.com https://www.tiktok.com https://www.openstreetmap.org; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const _NB_SV_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';
 function _pubTeamsVerWhen(v) { try { return new Date(v.savedAt || v.ts).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
 async function _pubTeamsPreview(v, btn) {
@@ -43122,6 +43413,8 @@ function nbAdCheckEligibility(html) {
   if (doc.querySelector('.blk[data-type="poll"]')) return { ok: false, reason: 'poll-not-allowed' };
   if (doc.querySelector('.blk[data-type="textbox"]')) return { ok: false, reason: 'textbox-not-allowed' };
   if (doc.querySelector('.blk[data-type="pay"]')) return { ok: false, reason: 'pay-not-allowed' };
+  // [2026-12-01 13:11 | map-block] a map loads from a third party that could see when the ad is shown, so an ad can't carry one
+  if (doc.querySelector('.blk[data-type="map"]')) return { ok: false, reason: 'map-not-allowed' };
   // No images uploaded from the device (they are stored as data: URIs). A linked image can come from any website.
   for (const src of imageSrcs) {
     if (!src) continue;
@@ -43153,6 +43446,7 @@ const AD_ELIGIBILITY_MESSAGES = {
   'poll-not-allowed': 'Remove any polls. Ads can\u2019t collect votes.',
   'textbox-not-allowed': 'Remove any text boxes. Ads can\u2019t collect messages.',
   'pay-not-allowed': 'Remove any payment blocks. Ads can\u2019t ask for payments.',
+  'map-not-allowed': 'Remove any maps. Ads can\u2019t show maps.', // [2026-12-01 13:11 | map-block]
   'invalid-image-src': 'One of the images has an invalid source.',
   'invalid-embed-src': 'One of the media/post embeds has an invalid source.',
   'non-allowed-embed': 'Media and posts must be added with the editor\u2019s own tools. Allowed: YouTube, Spotify, Instagram, X, TikTok, and Streamable.',
