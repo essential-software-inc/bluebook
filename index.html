@@ -32987,13 +32987,52 @@ function _nbBindBackButtonListener() {
   } catch (e) {}
 }
 let _nbGoogleAuthInited = false;
+// One shared in-flight init: the launch call and a tap on Sign in used to run initialize() twice at once. A failed init is retried
+// once after a short pause before the sign-in proceeds.
+let _nbGoogleAuthInitP = null;
 async function nbInitGoogleAuth() {
   const GAuth = _nbGoogleAuthPlugin();
   if (!GAuth || _nbGoogleAuthInited) return;
-  try {
-    await GAuth.initialize({ clientId: NB_GOOGLE_WEB_CLIENT_ID, scopes: ['email', 'profile'], grantOfflineAccess: false });
-    _nbGoogleAuthInited = true;
-  } catch (e) { _nbLog('GoogleAuth initialize', e); }
+  if (_nbGoogleAuthInitP) return _nbGoogleAuthInitP;
+  _nbGoogleAuthInitP = (async () => {
+    for (let i = 0; i < 2 && !_nbGoogleAuthInited; i++) {
+      if (i) await new Promise(r => setTimeout(r, 500));
+      try {
+        await GAuth.initialize({ clientId: NB_GOOGLE_WEB_CLIENT_ID, scopes: ['email', 'profile'], grantOfflineAccess: false });
+        _nbGoogleAuthInited = true;
+      } catch (e) { _nbLog('GoogleAuth initialize', e); }
+    }
+  })().finally(() => { _nbGoogleAuthInitP = null; });
+  return _nbGoogleAuthInitP;
+}
+// The numeric status the native Google plugin rejects with (7 network, 8 internal, 10 config, 12500 failed, 12501 cancelled,
+// 12502 already running), or ''. Read from the error's code field, else the first number in its text.
+function _nbNativeCode(e) {
+  if (!e) return '';
+  const c = typeof e === 'object' ? (e.code != null ? e.code : e.errorCode) : null;
+  if (c != null && /^\d{1,5}$/.test(String(c))) return String(c);
+  const m = String((typeof e === 'object' ? e.message : e) || '').match(/\b(\d{1,5})\b/);
+  return m ? m[1] : '';
+}
+// The native picker's transient failures (network blip, internal error, generic failure, previous attempt still closing) get one
+// automatic retry after resetting the Google client; anything else, and a second failure, goes to the caller with its code attached.
+async function _nbNativeGoogleSignIn(GAuth) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await _nbWithTimeout(GAuth.signIn(), 90000, 'Google sign-in did not respond');
+    } catch (e) {
+      if (e && e.userCancelled) throw e;
+      const code = _nbNativeCode(e);
+      if (e && typeof e === 'object') e._nbNativeCode = code;
+      if (attempt === 0 && /^(7|8|12500|12502)$/.test(code)) {
+        _nbLog('google sign-in retry', e);
+        try { await GAuth.signOut(); } catch (e2) {}
+        await new Promise(r => setTimeout(r, 700));
+        continue;
+      }
+      throw e;
+    }
+  }
 }
 // Loads the Google Identity Services script on first use only — never
 // needed at all inside the compiled app, where the native plugin above
@@ -33193,7 +33232,7 @@ async function nbSignInWithGoogle(origin) {
     const GAuth = _nbGoogleAuthPlugin();
     if (GAuth) {
       await nbInitGoogleAuth();
-      const result = await _nbWithTimeout(GAuth.signIn(), 90000, 'Google sign-in did not respond');
+      const result = await _nbNativeGoogleSignIn(GAuth);
       idToken = result && result.authentication && result.authentication.idToken;
     } else {
       idToken = await _nbGoogleSignInWeb();
@@ -33237,7 +33276,9 @@ async function nbSignInWithGoogle(origin) {
           ? 'Couldn\u2019t reach the sign-in server, but your connection is otherwise fine. Try again shortly.'
           : 'No internet connection. Try again once you\u2019re back online.');
       } else {
-        showToast('Sign-in failed' + (_nbFailureReason(e) || '. Try again.'));
+        // A native status code is not an HTTP status (12500 would read as a 500), so it is shown as itself.
+        const nc = e && e._nbNativeCode;
+        showToast('Sign-in failed' + (nc === '7' ? ': no connection' : nc ? ' (code ' + nc + '). Try again.' : (_nbFailureReason(e) || '. Try again.')));
       }
     }
   } finally {
@@ -33249,13 +33290,28 @@ async function nbSignInWithGoogle(origin) {
     window._nbSigninOrigin = null;
   }
 }
+// POST to the sign-in endpoints with a 20s cap per attempt and one retry (after 1.2s) on a network error, a timeout, a 429 or a 5xx.
+// A 4xx answer is final. Failures keep the 'failed: <status>' / 'Failed to fetch' wording that _nbFailureReason and the probe read.
+async function _nbAuthPost(url, body, failPrefix) {
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise(r => setTimeout(r, 1200));
+    const ac = new AbortController();
+    const t = setTimeout(() => ac.abort(), 20000);
+    let res;
+    try { res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, signal: ac.signal }); }
+    catch (e) { lastErr = ac.signal.aborted ? new Error('sign-in request timed out') : e; continue; }
+    finally { clearTimeout(t); }
+    if (res.ok) return res;
+    lastErr = new Error(failPrefix + res.status);
+    if (res.status < 500 && res.status !== 429) break;
+  }
+  throw lastErr;
+}
 async function _nbCompleteGoogleSignIn(idToken, reviewCode) { // [2026-11-07 22:14 | review-access] reviewCode = the test account sign-in (no Google token)
-  const res = await fetch(NB_PUBLISH_API.replace(/\/$/, '') + (reviewCode ? '/auth/review' : '/auth/google'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(reviewCode ? { code: reviewCode } : { idToken })
-  });
-  if (!res.ok) throw new Error((reviewCode ? 'auth/review failed: ' : 'auth/google failed: ') + res.status);
+  const res = await _nbAuthPost(NB_PUBLISH_API.replace(/\/$/, '') + (reviewCode ? '/auth/review' : '/auth/google'),
+    JSON.stringify(reviewCode ? { code: reviewCode } : { idToken }),
+    reviewCode ? 'auth/review failed: ' : 'auth/google failed: ');
   const data = await res.json();
   try {
     localStorage.setItem(NB_SESSION_KEY, data.sessionToken);
