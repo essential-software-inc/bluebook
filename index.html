@@ -3138,6 +3138,11 @@ html body #splash.nb-handoff.nb-handoff.nb-handoff::after { display: none !impor
   opacity: 0;
 }
 
+/* [2026-12-06 18:25 | splash-3d-only] The flat mark never shows while the 3D mark can run. It appears only when the 3D mark cannot start (no WebGL, reduced motion, library missing), when whoever finds out adds flat-ok. */
+#splash-icon-svg:not(.flat-ok), #acct-icon-svg:not(.flat-ok) {
+  opacity: 0;
+}
+
 #splash-icon-3d, #acct-icon-3d {
   opacity: 0;
   transition: opacity .35s ease;
@@ -5727,6 +5732,361 @@ function full(v){try{if(window.NbBars&&NbBars.setFull)NbBars.setFull(v)}catch(e)
 window._nbSplashFull=full;full(true);
 window.addEventListener('load',function(){if(document.getElementById('splash'))full(true)});
 })();
+</script>
+<script>
+// [2026-12-06 18:25 | splash-3d-only] The 3D mark now starts right after the splash is drawn, so the splash shows the 3D mark from its first frame (it used to start at the very end of the page and the flat mark showed until then).
+window._nbRMEarly = function () { var rm = false; try { var st = JSON.parse(localStorage.getItem('nb_settings_v1') || '{}'); rm = st.reduceMotion != null ? !!st.reduceMotion : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {} return rm; };
+window._nbFlatOk = function (el) { try { if (el) el.classList.add('flat-ok'); } catch (e) {} };
+// Safety: if the 3D script never ran at all, show the flat mark after 4 s rather than an empty splash.
+setTimeout(function () { var s = document.getElementById('splash-icon-svg'); if (s && !window._nbSplashCtl && !s.classList.contains('flat-ok')) s.classList.add('flat-ok'); }, 4000);
+</script>
+<!-- [2026-12-06 18:25 | splash-3d-only] moved here from the end of the file. To inline the library, replace the next script tag with the contents of three.min.js (r128) in a script tag. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Reusable spinning-mark 3D flourish, exposed as window.nbStart3DMark so
+// the splash screen (once at boot) and the Account screen (see
+// _nbStartAcctSplash3D near nbAccountBtnClick) can each run an independent
+// instance against their own canvas/svg trio, starting and stopping on
+// their own schedule. Returns a {stop} controller, or null if the flourish
+// couldn't start (reduced-motion, no THREE, no WebGL, missing elements) —
+// callers should treat null as "the flat SVG/CSS mark stays as-is".
+window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
+  'use strict';
+  // [2026-12-06 | splash-flat-fill] opts.flat: the splash keeps its flat mark at full size from the first frame and the water fills it in place (no 3D mark swapping in and scaling up from nothing). Same springs, same clock; they write --sp-lvl / --sp-rot on the flat mark instead of moving a clipping plane. The 3D background still runs.
+  var flat = !!(opts && opts.flat);
+  var startMs = (opts && opts.startMs) || 0; // [2026-12-06 | splash-handoff] the Account screen's mark carries on from where the splash's mark stopped (same turn and wobble), so the two are one mark
+  try {
+    if (window._nbSt ? window._nbSt('reduceMotion') : window._nbRMEarly()) return null; // [2026-12-06 18:25 | splash-3d-only] changed: this now runs before the app's settings helper exists, so the setting is read straight from storage
+    if (typeof THREE === 'undefined') return null;
+    if (!bgCanvas || !iconCanvas || !iconSvg) return null;
+
+    var testGl;
+    try { testGl = bgCanvas.getContext('webgl') || bgCanvas.getContext('experimental-webgl'); }
+    catch (e) { testGl = null; }
+    if (!testGl) return null;
+
+    var theme = document.body.classList.contains('night') ? 'night'
+              : document.body.classList.contains('pink') ? 'pink'
+              : 'default';
+    var THEME = {
+      default: { particle: 0xffb066, icon: 0xd9a35c, key: 0xffdcae },
+      night:   { particle: 0x8fb4ff, icon: 0xc9d6f0, key: 0x9fb8ff },
+      pink:    { particle: 0xffb3d1, icon: 0xf3c9d8, key: 0xffd6e6 }
+    }[theme];
+
+    function dotTexture() {
+      var c = document.createElement('canvas');
+      c.width = c.height = 64;
+      var ctx = c.getContext('2d');
+      var g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(.4, 'rgba(255,255,255,.6)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // ---- Ambient drifting particle field, full-viewport, behind everything ----
+    var bgRenderer, bgScene, bgCamera, particles;
+    function initBg() {
+      bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: false });
+      bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      var w = window.innerWidth, h = window.innerHeight;
+      bgRenderer.setSize(w, h, false);
+      bgScene = new THREE.Scene();
+      bgCamera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
+      bgCamera.position.z = 20;
+
+      var COUNT = 42;
+      var geo = new THREE.BufferGeometry();
+      var positions = new Float32Array(COUNT * 3);
+      var speeds = new Float32Array(COUNT);
+      var sways = new Float32Array(COUNT);
+      for (var i = 0; i < COUNT; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 26;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 22;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+        speeds[i] = 0.35 + Math.random() * 0.5;
+        sways[i] = Math.random() * Math.PI * 2;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      var mat = new THREE.PointsMaterial({
+        size: 0.5,
+        map: dotTexture(),
+        color: THEME.particle,
+        transparent: true,
+        opacity: 0.5,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      particles = new THREE.Points(geo, mat);
+      particles.userData.speeds = speeds;
+      particles.userData.sways = sways;
+      bgScene.add(particles);
+      bgCanvas.classList.add('on');
+    }
+
+    function tickBg(dt, t) {
+      var pos = particles.geometry.attributes.position;
+      var speeds = particles.userData.speeds, sways = particles.userData.sways;
+      for (var i = 0; i < pos.count; i++) {
+        var y = pos.getY(i) + speeds[i] * dt * 0.6;
+        if (y > 12) y = -12;
+        var x = pos.getX(i) + Math.sin(t * 0.5 + sways[i]) * dt * 0.15;
+        pos.setY(i, y);
+        pos.setX(i, x);
+      }
+      pos.needsUpdate = true;
+      bgRenderer.render(bgScene, bgCamera);
+    }
+
+    // ---- Small rotating 3D mark replacing the flat SVG icon ----
+    // The SVG bars are fill:none, stroke-width:13 — i.e. rounded-rect
+    // *outlines*, not solid shapes. A 13-wide stroke straddles the
+    // path's edge (6.5 out, 6.5 in), so the actual outer/inner bounds
+    // of each rendered ring are the 54x27 rx6 rect expanded/shrunk by
+    // 6.5 on every side. Reproduced here as a rounded-rect shape with a
+    // rounded-rect hole, at 1/15 scale, then extruded for depth.
+    var iconRenderer, iconScene, iconCamera, iconGroup;
+    // [2026-12-06 09:35 | splash-water] Water infill for the 3D mark. The mark is drawn twice: a faint ghost, and the white mark cut by a clipping plane that stays level in the world while the mark spins (so it reads as water inside it). The plane rises with the loading bar (setLevel) and tilts a little to and fro, so the surface sloshes. The Account screen's mark starts full, so the water does not play twice.
+    var waterPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
+    var lvl = 0, lvlTarget = 0, followed = false, lvlV = 0, ang = 0, angV = 0;
+    function roundedRectPath(w, h, r) {
+      var x = -w / 2, y = -h / 2;
+      var s = new THREE.Path();
+      if (r <= 0) {
+        s.moveTo(x, y);
+        s.lineTo(x + w, y);
+        s.lineTo(x + w, y + h);
+        s.lineTo(x, y + h);
+        s.lineTo(x, y);
+        return s;
+      }
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+    function ringBarShape() {
+      var STROKE = 13 / 15; // 0.867
+      var outerW = 54 / 15 + STROKE, outerH = 27 / 15 + STROKE, outerR = 6 / 15 + STROKE / 2;
+      var innerW = 54 / 15 - STROKE, innerH = 27 / 15 - STROKE, innerR = Math.max(0, 6 / 15 - STROKE / 2);
+      var outer = new THREE.Shape(roundedRectPath(outerW, outerH, outerR).getPoints());
+      outer.holes.push(roundedRectPath(innerW, innerH, innerR));
+      return outer;
+    }
+    function makeBar(mat) {
+      var geo = new THREE.ExtrudeGeometry(ringBarShape(), {
+        depth: 0.6,
+        bevelEnabled: true,
+        bevelThickness: 0.1,
+        bevelSize: 0.1,
+        bevelSegments: 3,
+        curveSegments: 12
+      });
+      geo.center();
+      return new THREE.Mesh(geo, mat);
+    }
+    function initIcon() {
+      iconRenderer = new THREE.WebGLRenderer({ canvas: iconCanvas, alpha: true, antialias: true });
+      iconRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // [2026-12-06 | splash-3d-inplace] the 3D mark is drawn 1.188x larger than its box (the canvas overhangs it evenly) so it matches the flat mark's size: the flat mark fades into it in place instead of shrinking
+      var baseSz = parseInt(iconSvg.getAttribute('width'), 10) || 120, sideSz = Math.round(baseSz * 1.188);
+      iconCanvas.style.width = iconCanvas.style.height = sideSz + 'px';
+      iconCanvas.style.left = iconCanvas.style.top = (-(sideSz - baseSz) / 2) + 'px';
+      iconRenderer.setSize(sideSz, sideSz, false);
+      iconRenderer.localClippingEnabled = true;
+      iconScene = new THREE.Scene();
+      iconCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+      // Pulled back enough that the ring bars' larger bounding radius
+      // (outer edges now extend past the original rect by half the
+      // stroke width on every side) stays inside the frustum through
+      // the whole spin, not just at rest.
+      iconCamera.position.set(0, 0, 14.5);
+
+      iconScene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      var key = new THREE.DirectionalLight(THEME.key, 1.0);
+      key.position.set(3, 4, 5);
+      iconScene.add(key);
+      var fill = new THREE.DirectionalLight(0x88aaff, 0.3);
+      fill.position.set(-4, -2, 3);
+      iconScene.add(fill);
+
+      // Pure white, matching the flat SVG's stroke="white" — a touch of
+      // emissive keeps it reading as bright white rather than grey once
+      // it's shaded, while metalness/roughness still pick up highlights
+      // as it rotates.
+      var mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.12,
+        metalness: 0.2,
+        roughness: 0.35,
+        side: THREE.DoubleSide,
+        clippingPlanes: [waterPlane]
+      });
+      var ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false });
+      iconGroup = new THREE.Group();
+      var ANGLE = -0.96; // ~55°, matching the SVG's rotate(55 ...)
+      var ghost1 = makeBar(ghostMat);
+      ghost1.rotation.z = ANGLE;
+      ghost1.position.set(-0.8, 0.65, -0.15);
+      iconGroup.add(ghost1);
+      var ghost2 = makeBar(ghostMat);
+      ghost2.rotation.z = ANGLE;
+      ghost2.position.set(0.8, -0.65, 0.15);
+      iconGroup.add(ghost2);
+      var bar1 = makeBar(mat);
+      bar1.rotation.z = ANGLE;
+      bar1.position.set(-0.8, 0.65, -0.15);
+      iconGroup.add(bar1);
+      var bar2 = makeBar(mat);
+      bar2.rotation.z = ANGLE;
+      bar2.position.set(0.8, -0.65, 0.15);
+      iconGroup.add(bar2);
+      iconGroup.scale.setScalar(1); // [2026-12-06 | splash-3d-inplace] no zoom-in: full size from the first frame
+      iconScene.add(iconGroup);
+
+      iconCanvas.classList.add('on');
+      iconSvg.classList.add('hidden-3d');
+    }
+
+    var ICON_ENTRANCE = 850;
+    var ROT_SPEED = 0.0009; // rad/ms
+    // How long the mark takes to turn a half rotation (Math.PI rad) at
+    // ROT_SPEED — callers (see the splash-only wiring below) can await
+    // this to make sure the spin is actually visible before tearing the
+    // splash down, rather than guessing a fixed delay that'd drift out
+    // of sync if ROT_SPEED ever changes.
+    var HALF_SPIN_MS = Math.PI / ROT_SPEED;
+    // [2026-12-06 | splash-fill-steady] changed: the half turn is counted on the mark's own clock (frames drawn, each at most 50 ms), not wall time, so a stall while the page loads no longer eats it. Resolved in loop().
+    var halfSpinResolve = null, halfSpin = new Promise(function (resolve) { halfSpinResolve = resolve; });
+    function easeOutBack(x) {
+      // Gentler overshoot than the textbook constant (1.70158) — enough
+      // to feel springy without the peak scale pushing the mark's edges
+      // past the frustum we sized above.
+      var c1 = 1.15, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+    // [2026-12-06 09:43 | splash-water] changed: bouncy. The level is a spring (it lags the bar, can overshoot the top a little and settle back) and the surface tilt is a second spring pushed by how fast the level moves, so the water leans as it rises and rocks to rest when it stops.
+    function tickWater(elapsed, dt) {
+      var target = followed ? lvlTarget : Math.min(1, elapsed / 1500);
+      var W = 6.5, Z = 0.35; // level spring: speed and damping
+      lvlV += ((target - lvl) * W * W - 2 * Z * W * lvlV) * dt;
+      lvl += lvlV * dt;
+      lvl = Math.max(-0.05, Math.min(1.1, lvl));
+      if (Math.abs(target - lvl) < 0.002 && Math.abs(lvlV) < 0.01) { lvl = target; lvlV = 0; }
+      var AW = 9, AZ = 0.25; // tilt spring
+      var force = Math.max(-0.1, Math.min(0.1, lvlV * 0.35)) + Math.sin(elapsed * 0.003) * 0.05;
+      angV += ((force - ang) * AW * AW - 2 * AZ * AW * angV) * dt;
+      ang += angV * dt;
+      if (flat) {
+        var calmF = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl)))));
+        var aF = lvl >= 0.999 ? 0 : Math.max(-0.16, Math.min(0.16, ang * calmF));
+        iconSvg.style.setProperty('--sp-lvl', String(lvl));
+        iconSvg.style.setProperty('--sp-rot', aF + 'rad');
+        return;
+      }
+      if (lvl >= 0.999) { waterPlane.normal.set(0, -1, 0); waterPlane.constant = 99; return; } // full: nothing is cut
+      var calm = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl))))); // flat at the very start and end
+      var a = Math.max(-0.16, Math.min(0.16, ang * calm));
+      waterPlane.normal.set(Math.sin(a), -Math.cos(a), 0);
+      waterPlane.constant = -4 + 8 * lvl;
+    }
+    function tickIcon(elapsed, dt) {
+      tickWater(elapsed, dt);
+      iconGroup.rotation.y = elapsed * ROT_SPEED;
+      iconGroup.rotation.x = Math.sin(elapsed * 0.0006) * 0.12;
+      iconRenderer.render(iconScene, iconCamera);
+    }
+
+    // ---- Loop + teardown ----
+    // [2026-12-06 | splash-fill-steady] The clock starts at the first frame actually drawn and only counts frames (each capped at 50 ms). It used to start when this was set up, before the WebGL set-up and the rest of the page's start-up: after the stall the first frame found most of the half turn already gone, so the fill ran in a rush.
+    var raf = null, running = true, clockMs = startMs, started = false, lastT = 0, bgLost = false;
+    function loop(now) {
+      if (!running) return;
+      var dt = 0;
+      if (started) dt = Math.min((now - lastT) / 1000, 0.05); else started = true;
+      lastT = now;
+      clockMs += dt * 1000;
+      var elapsed = clockMs;
+      if (elapsed >= HALF_SPIN_MS && halfSpinResolve) { halfSpinResolve(); halfSpinResolve = null; }
+      if (!bgLost) tickBg(dt, elapsed / 1000);
+      if (flat) tickWater(elapsed, dt); else tickIcon(elapsed, dt);
+      raf = requestAnimationFrame(loop);
+    }
+    var ctlRef = null;
+    function stopSplash3D() {
+      running = false;
+      if (flat) window._nbFlatSpring = false;
+      try { var wl = window._nbWaterCtls, wi = wl ? wl.indexOf(ctlRef) : -1; if (wi >= 0) wl.splice(wi, 1); } catch (e) {}
+      if (raf) cancelAnimationFrame(raf);
+      try {
+        if (particles) { particles.geometry.dispose(); particles.material.dispose(); particles.material.map.dispose(); }
+        if (iconGroup) iconGroup.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
+        if (iconRenderer) { iconRenderer.dispose(); iconRenderer.material && iconRenderer.material.dispose(); }
+        if (bgRenderer) bgRenderer.dispose();
+      } catch (e) { /* best-effort cleanup, never block splash teardown */ }
+    }
+
+    initBg();
+    if (!flat) initIcon();
+    if (flat) window._nbFlatSpring = true; // the spring in tickWater owns --sp-lvl; _setSplashBarPct must not write it
+    // If the GPU drops either WebGL context (memory pressure, app switch), the canvases go blank and the flat logo stays hidden: fall back to the flat mark.
+    function onGlLost(e) {
+      try { e.preventDefault(); } catch (err) {}
+      if (flat) { bgLost = true; try { bgCanvas.classList.remove('on'); } catch (err) {} return; } // the flat mark does not need the GPU: the fill and the clock carry on
+      stopSplash3D();
+      try { iconCanvas.classList.remove('on'); bgCanvas.classList.remove('on'); iconSvg.classList.remove('hidden-3d'); iconSvg.classList.add('flat-ok'); } catch (err) {} // [2026-12-06 18:25 | splash-3d-only] the flat mark is the last resort
+    }
+    bgCanvas.addEventListener('webglcontextlost', onGlLost);
+    if (!flat) iconCanvas.addEventListener('webglcontextlost', onGlLost);
+    raf = requestAnimationFrame(loop);
+    if (startMs && !flat) { try { tickBg(0, clockMs / 1000); tickIcon(clockMs, 0); } catch (e) {} } // draw once now, so the mark is on screen in the very first paint of the hand-off
+
+    // [2026-11-13 12:35 | splash-bar] progress(): how far the mark has turned toward its half rotation, 0 to 1; the splash bar follows it
+    function progress() { return Math.min(1, clockMs * ROT_SPEED / Math.PI); }
+    ctlRef = { stop: stopSplash3D, halfSpin: halfSpin, progress: progress, clock: function () { return clockMs; }, setLevel: function (f) { f = Math.max(0, Math.min(1, f)); if (f >= 1 && lvlTarget < 1 && followed) lvlV += 0.9; /* a surge as it reaches the top, so it bounces */ followed = true; lvlTarget = f; } };
+    // [2026-12-06 09:35 | splash-water] Only the startup splash (and its tour-exit copy) follow the bar; they start from where it already is.
+    if (iconSvg.id === 'splash-icon-svg') { (window._nbWaterCtls = window._nbWaterCtls || []).push(ctlRef); followed = true; lvlTarget = window._nbSplashLvl || 0; }
+    else { followed = true; lvlTarget = 1; lvl = 1; } // the Account screen (the launch sign-in) shows the full mark: the water is the splash's, so it is not played again
+  } catch (e) {
+    // Any failure here (old WebView, blocked CDN, etc.) just means the
+    // flat SVG/CSS mark that already rendered stays as-is.
+    console.error('3D mark flourish failed to init:', e);
+    return null;
+  }
+};
+
+// Splash boots its own instance immediately and tears it down the instant
+// hideSplash() starts the fade-out, rather than lingering after removal
+// from the DOM. hideSplash() is defined earlier in this file and runs
+// once boot finishes.
+(function () {
+  var splashCtl = window.nbStart3DMark(
+    document.getElementById('splash-bg-3d'),
+    document.getElementById('splash-icon-3d'),
+    document.getElementById('splash-icon-svg')
+  );
+  window._nbSplashCtl = splashCtl;
+  // [2026-12-06 18:25 | splash-3d-only] changed: no 3D mark (reduced motion, no WebGL, failed init): only now does the flat mark show, and its water bounces instead (unless reduced motion). The water code is defined later in the page, so it starts once the page has been read.
+  if (!splashCtl) {
+    window._nbFlatOk(document.getElementById('splash-icon-svg'));
+    var fw = function () { try { _nbFlatWaterStart(); } catch (e) {} };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fw); else fw();
+  }
+  var release = window._nbSplashRelease || function () {};
+  // No 3D (reduced motion, no WebGL, failed init): nothing to wait for. Otherwise hideSplash() is released once the half rotation is done.
+  if (!splashCtl) release(); else Promise.resolve(splashCtl.halfSpin).then(release);
+})();
+
 </script>
 
 <div id="account-screen">
@@ -19327,6 +19687,31 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-06 18:25 | topics: splash-3d-only | AI: Claude (app) | The splash shows only the 3D mark
+       Start state
+         index.html (the app file from the admin-alert-reasons session). The splash showed the flat mark, which faded into an empty fill, and then the 3D mark loaded. Cause: the 3D script (three.js from cdnjs, nbStart3DMark and its call) sat at the very end of the page, so the flat mark was all there was until the whole page had been read and the library fetched.
+       Work done
+         The three.js tag, nbStart3DMark and the splash call moved to just after the splash's own script, so the 3D mark starts as soon as the splash is drawn. The flat marks (#splash-icon-svg, #acct-icon-svg) are hidden by CSS and only get the class flat-ok when the 3D mark cannot start (reduced motion, no WebGL, library missing, or the GPU dropping its context), with a 4 s safety timer if the 3D script never ran. The flat water starts once the page has been read, because its code is defined later. Account screen (_nbStartAcctSplash3D) and tour-exit copy (splashCover, coverStart) do the same. The tour-exit copy now starts its 3D mark when the copy appears, and splashUncover waits for its half turn (4.5 s at most). The splash already waits for the half turn through _nbSplashHold. [2026-12-06 18:25 | splash-3d-only]
+       Improvements
+         Nothing beyond the task.
+       Fixed
+         The flat mark showing first, fading into an empty fill, before the 3D mark.
+       Found
+         three.js is still loaded from cdnjs, not inlined: no copy of the library was available in this session. A blocking fetch now sits near the top of the page, so a slow network delays the rest of the page until it answers. Inlining it fixes that. The Privacy sentence about cdnjs stays true until then.
+         Reduced motion and devices with no WebGL still get the flat mark, the 3D mark cannot be drawn there. Those paths have no half turn.
+       Important details
+         The 3D code reads the Reduce motion setting straight from storage (_nbRMEarly) because the app's settings helper does not exist yet when it runs. Rejected: moving only the call and leaving the library at the end of the file, which cannot work.
+       Removed
+         Nothing.
+       Untested
+         Not run. There is no copy of three.js here, so nothing 3D could be drawn. Check on a phone: the first splash frame shows no flat mark, the 3D mark appears and fills with the bar, the splash stays for a half turn, then the sign-in screen mark carries on. Also check Reduce motion on, the tour exit, and the library blocked.
+       Depends on
+         Inlining three.js r128 (replace the script tag by its contents). The Worker, Privacy and Terms are untouched.
+       Final state
+         The splash, sign-in screen and tour-exit splash show the 3D mark from the first frame, never the flat one unless 3D is impossible.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-06 16:44 | topics: admin-alert-reasons | AI: Claude (app) | Reasons in admin alerts: release, strike counted again, account deletion
        Start state
          app: index__20_.html. Worker: index__11_-1.js. Privacy and Terms in the app and LEGAL_DEFAULTS in the Worker matched word for word (compared after trimming the indentation). Admin release alerts gave no reason and release did not ask for one. Counting a strike again gave no reason. Deleting an account gave no alert and asked for no reason.
@@ -19734,6 +20119,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        splash-3d-only     the splash, sign-in screen and tour-exit splash show only the 3D mark: it starts right after the splash is drawn, the flat mark is a last resort, and the tour-exit copy waits for half a turn (this app)
         admin-alert-reasons admin actions that cost an owner something give a reason in the alert: release (optional, not a penalty), counting a strike again, deleting an account; legal text and Admin Code of Conduct to match (Worker and this app)
         splash-water       the splash mark fills like rising water: wavy surface, follows the loading bar, in the flat mark and the 3D mark (this app only)
         find-keyboard      the previous and next arrows of find boxes close the keyboard and keep it closed (this app and the Worker admin legal search)
@@ -38110,7 +38496,8 @@ function nbAccountBtnClick() {
 // (nbStart3DMark itself no-ops) on reduced-motion, no WebGL, etc.
 let _acctSplash3DCtl = null;
 function _nbStartAcctSplash3D() {
-  if (_acctSplash3DCtl || typeof window.nbStart3DMark !== 'function') return;
+  if (_acctSplash3DCtl) return;
+  if (typeof window.nbStart3DMark !== 'function') { window._nbFlatOk(document.getElementById('acct-icon-svg')); return; } // [2026-12-06 18:25 | splash-3d-only] no 3D mark: the flat mark is the last resort
   const ho = window._nbHandoffMs || 0; window._nbHandoffMs = 0;
   _acctSplash3DCtl = window.nbStart3DMark(
     document.getElementById('acct-bg-3d'),
@@ -38118,6 +38505,7 @@ function _nbStartAcctSplash3D() {
     document.getElementById('acct-icon-svg'),
     ho ? { startMs: ho } : undefined
   );
+  if (!_acctSplash3DCtl) window._nbFlatOk(document.getElementById('acct-icon-svg')); // [2026-12-06 18:25 | splash-3d-only] the 3D mark could not start (reduced motion, no WebGL): show the flat one
 }
 // [2026-12-06 | splash-handoff] On a fresh launch the splash's logo and name move up into the sign-in screen's logo and name, instead of fading out with the splash while the sign-in's own appear after a pause. The sign-in's mark and name are animated from where the splash's were (position and size) to their own place; the splash's are hidden in the same frame, so it reads as one mark moving. The rest of the sign-in fades in behind.
 function _nbHandoffMeasure() {
@@ -52838,7 +53226,11 @@ async function _chImSend(p) {
     const w = document.createElement('div'); w.innerHTML = SPLASH_HTML;
     const sp = w.firstElementChild; if (!sp) return Promise.resolve(false);
     sp.classList.add('out'); document.body.appendChild(sp); void sp.offsetWidth; sp.classList.remove('out'); // fades in
-    coverEl = sp; _setSplashBarPct(8); // [2026-11-29 | tour-exit-splash] it shows still, as the first frame of the startup splash: when the page reloads, the real splash carries on from the same picture (one splash, not two). coverStart() animates it only if the page stays.
+    coverEl = sp; _setSplashBarPct(8);
+    // [2026-12-06 18:25 | splash-3d-only] the copy's 3D mark starts now, with the copy, so the copy never shows the flat mark first (coverStart used to start it)
+    try { coverCtl = window.nbStart3DMark ? window.nbStart3DMark(sp.querySelector('#splash-bg-3d'), sp.querySelector('#splash-icon-3d'), sp.querySelector('#splash-icon-svg')) : null; } catch (e) { coverCtl = null; }
+    if (!coverCtl) window._nbFlatOk(sp.querySelector('#splash-icon-svg'));
+    // [2026-11-29 | tour-exit-splash] it shows still, as the first frame of the startup splash: when the page reloads, the real splash carries on from the same picture (one splash, not two). coverStart() animates it only if the page stays.
     return new Promise(r => setTimeout(() => r(true), 440));
   }
   // [2026-11-29 | tour-loading] The splash copy's bar runs to the end over ms (default 3.3 s, the startup splash's time) and coverDone resolves when it is full, so whoever is waiting on loading can wait for it.
@@ -52846,7 +53238,7 @@ async function _chImSend(p) {
   function coverStart(ms) {
     const sp = coverEl; if (!sp) return Promise.resolve();
     if (coverDone) return coverDone;
-    try { coverCtl = window.nbStart3DMark ? window.nbStart3DMark(sp.querySelector('#splash-bg-3d'), sp.querySelector('#splash-icon-3d'), sp.querySelector('#splash-icon-svg')) : null; } catch (e) { coverCtl = null; } // [2026-11-29 07:18 | tour-reboot] the same 3D mark as at startup, on the copy
+    if (!coverCtl) { try { coverCtl = window.nbStart3DMark ? window.nbStart3DMark(sp.querySelector('#splash-bg-3d'), sp.querySelector('#splash-icon-3d'), sp.querySelector('#splash-icon-svg')) : null; } catch (e) { coverCtl = null; } if (!coverCtl) window._nbFlatOk(sp.querySelector('#splash-icon-svg')); } // [2026-11-29 07:18 | tour-reboot] the same 3D mark as at startup, on the copy. [2026-12-06 18:25 | splash-3d-only] changed: normally already running since splashCover
     const step = 100 / (ms || 3300);
     coverDone = new Promise(res => { let f = 0; coverIv = setInterval(() => { f = Math.min(1, f + step); _setSplashBarPct(8 + 84 * f); if (f >= 1) { clearInterval(coverIv); res(); } }, 100); });
     return coverDone;
@@ -52855,8 +53247,12 @@ async function _chImSend(p) {
     const sp = coverEl; coverEl = null; clearInterval(coverIv); coverIv = 0; coverDone = null; // [2026-11-29 | tour-exit-splash] reset, or coverStart() thought the splash was already moving on the next exit
     const ctl = coverCtl; coverCtl = null;
     if (!sp) return;
-    _setSplashBarPct(100); sp.classList.add('out');
-    setTimeout(() => { try { if (ctl) ctl.stop(); } catch (e) {} if (sp.parentNode) sp.parentNode.removeChild(sp); }, 460); // [2026-11-29 07:18 | tour-reboot] the copy's 3D mark stops once the splash has faded out
+    // [2026-12-06 18:25 | splash-3d-only] changed: the copy is not dismissed before its 3D mark has turned half a rotation (at most 4.5 s of waiting)
+    const go = () => {
+      _setSplashBarPct(100); sp.classList.add('out');
+      setTimeout(() => { try { if (ctl) ctl.stop(); } catch (e) {} if (sp.parentNode) sp.parentNode.removeChild(sp); }, 460); // [2026-11-29 07:18 | tour-reboot] the copy's 3D mark stops once the splash has faded out
+    };
+    if (ctl && ctl.halfSpin) Promise.race([ctl.halfSpin, new Promise(r => setTimeout(r, 4500))]).then(go); else go();
   }
   async function softReboot() {
     try { if (_ch.open) nbMsgCloseChat(); } catch (e) {}
@@ -55097,348 +55493,7 @@ nbRenderCanvas();
 
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-// Reusable spinning-mark 3D flourish, exposed as window.nbStart3DMark so
-// the splash screen (once at boot) and the Account screen (see
-// _nbStartAcctSplash3D near nbAccountBtnClick) can each run an independent
-// instance against their own canvas/svg trio, starting and stopping on
-// their own schedule. Returns a {stop} controller, or null if the flourish
-// couldn't start (reduced-motion, no THREE, no WebGL, missing elements) —
-// callers should treat null as "the flat SVG/CSS mark stays as-is".
-window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
-  'use strict';
-  // [2026-12-06 | splash-flat-fill] opts.flat: the splash keeps its flat mark at full size from the first frame and the water fills it in place (no 3D mark swapping in and scaling up from nothing). Same springs, same clock; they write --sp-lvl / --sp-rot on the flat mark instead of moving a clipping plane. The 3D background still runs.
-  var flat = !!(opts && opts.flat);
-  var startMs = (opts && opts.startMs) || 0; // [2026-12-06 | splash-handoff] the Account screen's mark carries on from where the splash's mark stopped (same turn and wobble), so the two are one mark
-  try {
-    if (window._nbSt ? window._nbSt('reduceMotion') : (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return null;
-    if (typeof THREE === 'undefined') return null;
-    if (!bgCanvas || !iconCanvas || !iconSvg) return null;
 
-    var testGl;
-    try { testGl = bgCanvas.getContext('webgl') || bgCanvas.getContext('experimental-webgl'); }
-    catch (e) { testGl = null; }
-    if (!testGl) return null;
-
-    var theme = document.body.classList.contains('night') ? 'night'
-              : document.body.classList.contains('pink') ? 'pink'
-              : 'default';
-    var THEME = {
-      default: { particle: 0xffb066, icon: 0xd9a35c, key: 0xffdcae },
-      night:   { particle: 0x8fb4ff, icon: 0xc9d6f0, key: 0x9fb8ff },
-      pink:    { particle: 0xffb3d1, icon: 0xf3c9d8, key: 0xffd6e6 }
-    }[theme];
-
-    function dotTexture() {
-      var c = document.createElement('canvas');
-      c.width = c.height = 64;
-      var ctx = c.getContext('2d');
-      var g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(.4, 'rgba(255,255,255,.6)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 64, 64);
-      return new THREE.CanvasTexture(c);
-    }
-
-    // ---- Ambient drifting particle field, full-viewport, behind everything ----
-    var bgRenderer, bgScene, bgCamera, particles;
-    function initBg() {
-      bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: false });
-      bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      var w = window.innerWidth, h = window.innerHeight;
-      bgRenderer.setSize(w, h, false);
-      bgScene = new THREE.Scene();
-      bgCamera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
-      bgCamera.position.z = 20;
-
-      var COUNT = 42;
-      var geo = new THREE.BufferGeometry();
-      var positions = new Float32Array(COUNT * 3);
-      var speeds = new Float32Array(COUNT);
-      var sways = new Float32Array(COUNT);
-      for (var i = 0; i < COUNT; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 26;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 22;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
-        speeds[i] = 0.35 + Math.random() * 0.5;
-        sways[i] = Math.random() * Math.PI * 2;
-      }
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      var mat = new THREE.PointsMaterial({
-        size: 0.5,
-        map: dotTexture(),
-        color: THEME.particle,
-        transparent: true,
-        opacity: 0.5,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending
-      });
-      particles = new THREE.Points(geo, mat);
-      particles.userData.speeds = speeds;
-      particles.userData.sways = sways;
-      bgScene.add(particles);
-      bgCanvas.classList.add('on');
-    }
-
-    function tickBg(dt, t) {
-      var pos = particles.geometry.attributes.position;
-      var speeds = particles.userData.speeds, sways = particles.userData.sways;
-      for (var i = 0; i < pos.count; i++) {
-        var y = pos.getY(i) + speeds[i] * dt * 0.6;
-        if (y > 12) y = -12;
-        var x = pos.getX(i) + Math.sin(t * 0.5 + sways[i]) * dt * 0.15;
-        pos.setY(i, y);
-        pos.setX(i, x);
-      }
-      pos.needsUpdate = true;
-      bgRenderer.render(bgScene, bgCamera);
-    }
-
-    // ---- Small rotating 3D mark replacing the flat SVG icon ----
-    // The SVG bars are fill:none, stroke-width:13 — i.e. rounded-rect
-    // *outlines*, not solid shapes. A 13-wide stroke straddles the
-    // path's edge (6.5 out, 6.5 in), so the actual outer/inner bounds
-    // of each rendered ring are the 54x27 rx6 rect expanded/shrunk by
-    // 6.5 on every side. Reproduced here as a rounded-rect shape with a
-    // rounded-rect hole, at 1/15 scale, then extruded for depth.
-    var iconRenderer, iconScene, iconCamera, iconGroup;
-    // [2026-12-06 09:35 | splash-water] Water infill for the 3D mark. The mark is drawn twice: a faint ghost, and the white mark cut by a clipping plane that stays level in the world while the mark spins (so it reads as water inside it). The plane rises with the loading bar (setLevel) and tilts a little to and fro, so the surface sloshes. The Account screen's mark starts full, so the water does not play twice.
-    var waterPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
-    var lvl = 0, lvlTarget = 0, followed = false, lvlV = 0, ang = 0, angV = 0;
-    function roundedRectPath(w, h, r) {
-      var x = -w / 2, y = -h / 2;
-      var s = new THREE.Path();
-      if (r <= 0) {
-        s.moveTo(x, y);
-        s.lineTo(x + w, y);
-        s.lineTo(x + w, y + h);
-        s.lineTo(x, y + h);
-        s.lineTo(x, y);
-        return s;
-      }
-      s.moveTo(x + r, y);
-      s.lineTo(x + w - r, y);
-      s.quadraticCurveTo(x + w, y, x + w, y + r);
-      s.lineTo(x + w, y + h - r);
-      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      s.lineTo(x + r, y + h);
-      s.quadraticCurveTo(x, y + h, x, y + h - r);
-      s.lineTo(x, y + r);
-      s.quadraticCurveTo(x, y, x + r, y);
-      return s;
-    }
-    function ringBarShape() {
-      var STROKE = 13 / 15; // 0.867
-      var outerW = 54 / 15 + STROKE, outerH = 27 / 15 + STROKE, outerR = 6 / 15 + STROKE / 2;
-      var innerW = 54 / 15 - STROKE, innerH = 27 / 15 - STROKE, innerR = Math.max(0, 6 / 15 - STROKE / 2);
-      var outer = new THREE.Shape(roundedRectPath(outerW, outerH, outerR).getPoints());
-      outer.holes.push(roundedRectPath(innerW, innerH, innerR));
-      return outer;
-    }
-    function makeBar(mat) {
-      var geo = new THREE.ExtrudeGeometry(ringBarShape(), {
-        depth: 0.6,
-        bevelEnabled: true,
-        bevelThickness: 0.1,
-        bevelSize: 0.1,
-        bevelSegments: 3,
-        curveSegments: 12
-      });
-      geo.center();
-      return new THREE.Mesh(geo, mat);
-    }
-    function initIcon() {
-      iconRenderer = new THREE.WebGLRenderer({ canvas: iconCanvas, alpha: true, antialias: true });
-      iconRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      // [2026-12-06 | splash-3d-inplace] the 3D mark is drawn 1.188x larger than its box (the canvas overhangs it evenly) so it matches the flat mark's size: the flat mark fades into it in place instead of shrinking
-      var baseSz = parseInt(iconSvg.getAttribute('width'), 10) || 120, sideSz = Math.round(baseSz * 1.188);
-      iconCanvas.style.width = iconCanvas.style.height = sideSz + 'px';
-      iconCanvas.style.left = iconCanvas.style.top = (-(sideSz - baseSz) / 2) + 'px';
-      iconRenderer.setSize(sideSz, sideSz, false);
-      iconRenderer.localClippingEnabled = true;
-      iconScene = new THREE.Scene();
-      iconCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-      // Pulled back enough that the ring bars' larger bounding radius
-      // (outer edges now extend past the original rect by half the
-      // stroke width on every side) stays inside the frustum through
-      // the whole spin, not just at rest.
-      iconCamera.position.set(0, 0, 14.5);
-
-      iconScene.add(new THREE.AmbientLight(0xffffff, 0.6));
-      var key = new THREE.DirectionalLight(THEME.key, 1.0);
-      key.position.set(3, 4, 5);
-      iconScene.add(key);
-      var fill = new THREE.DirectionalLight(0x88aaff, 0.3);
-      fill.position.set(-4, -2, 3);
-      iconScene.add(fill);
-
-      // Pure white, matching the flat SVG's stroke="white" — a touch of
-      // emissive keeps it reading as bright white rather than grey once
-      // it's shaded, while metalness/roughness still pick up highlights
-      // as it rotates.
-      var mat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.12,
-        metalness: 0.2,
-        roughness: 0.35,
-        side: THREE.DoubleSide,
-        clippingPlanes: [waterPlane]
-      });
-      var ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false });
-      iconGroup = new THREE.Group();
-      var ANGLE = -0.96; // ~55°, matching the SVG's rotate(55 ...)
-      var ghost1 = makeBar(ghostMat);
-      ghost1.rotation.z = ANGLE;
-      ghost1.position.set(-0.8, 0.65, -0.15);
-      iconGroup.add(ghost1);
-      var ghost2 = makeBar(ghostMat);
-      ghost2.rotation.z = ANGLE;
-      ghost2.position.set(0.8, -0.65, 0.15);
-      iconGroup.add(ghost2);
-      var bar1 = makeBar(mat);
-      bar1.rotation.z = ANGLE;
-      bar1.position.set(-0.8, 0.65, -0.15);
-      iconGroup.add(bar1);
-      var bar2 = makeBar(mat);
-      bar2.rotation.z = ANGLE;
-      bar2.position.set(0.8, -0.65, 0.15);
-      iconGroup.add(bar2);
-      iconGroup.scale.setScalar(1); // [2026-12-06 | splash-3d-inplace] no zoom-in: full size from the first frame
-      iconScene.add(iconGroup);
-
-      iconCanvas.classList.add('on');
-      iconSvg.classList.add('hidden-3d');
-    }
-
-    var ICON_ENTRANCE = 850;
-    var ROT_SPEED = 0.0009; // rad/ms
-    // How long the mark takes to turn a half rotation (Math.PI rad) at
-    // ROT_SPEED — callers (see the splash-only wiring below) can await
-    // this to make sure the spin is actually visible before tearing the
-    // splash down, rather than guessing a fixed delay that'd drift out
-    // of sync if ROT_SPEED ever changes.
-    var HALF_SPIN_MS = Math.PI / ROT_SPEED;
-    // [2026-12-06 | splash-fill-steady] changed: the half turn is counted on the mark's own clock (frames drawn, each at most 50 ms), not wall time, so a stall while the page loads no longer eats it. Resolved in loop().
-    var halfSpinResolve = null, halfSpin = new Promise(function (resolve) { halfSpinResolve = resolve; });
-    function easeOutBack(x) {
-      // Gentler overshoot than the textbook constant (1.70158) — enough
-      // to feel springy without the peak scale pushing the mark's edges
-      // past the frustum we sized above.
-      var c1 = 1.15, c3 = c1 + 1;
-      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-    }
-    // [2026-12-06 09:43 | splash-water] changed: bouncy. The level is a spring (it lags the bar, can overshoot the top a little and settle back) and the surface tilt is a second spring pushed by how fast the level moves, so the water leans as it rises and rocks to rest when it stops.
-    function tickWater(elapsed, dt) {
-      var target = followed ? lvlTarget : Math.min(1, elapsed / 1500);
-      var W = 6.5, Z = 0.35; // level spring: speed and damping
-      lvlV += ((target - lvl) * W * W - 2 * Z * W * lvlV) * dt;
-      lvl += lvlV * dt;
-      lvl = Math.max(-0.05, Math.min(1.1, lvl));
-      if (Math.abs(target - lvl) < 0.002 && Math.abs(lvlV) < 0.01) { lvl = target; lvlV = 0; }
-      var AW = 9, AZ = 0.25; // tilt spring
-      var force = Math.max(-0.1, Math.min(0.1, lvlV * 0.35)) + Math.sin(elapsed * 0.003) * 0.05;
-      angV += ((force - ang) * AW * AW - 2 * AZ * AW * angV) * dt;
-      ang += angV * dt;
-      if (flat) {
-        var calmF = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl)))));
-        var aF = lvl >= 0.999 ? 0 : Math.max(-0.16, Math.min(0.16, ang * calmF));
-        iconSvg.style.setProperty('--sp-lvl', String(lvl));
-        iconSvg.style.setProperty('--sp-rot', aF + 'rad');
-        return;
-      }
-      if (lvl >= 0.999) { waterPlane.normal.set(0, -1, 0); waterPlane.constant = 99; return; } // full: nothing is cut
-      var calm = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl))))); // flat at the very start and end
-      var a = Math.max(-0.16, Math.min(0.16, ang * calm));
-      waterPlane.normal.set(Math.sin(a), -Math.cos(a), 0);
-      waterPlane.constant = -4 + 8 * lvl;
-    }
-    function tickIcon(elapsed, dt) {
-      tickWater(elapsed, dt);
-      iconGroup.rotation.y = elapsed * ROT_SPEED;
-      iconGroup.rotation.x = Math.sin(elapsed * 0.0006) * 0.12;
-      iconRenderer.render(iconScene, iconCamera);
-    }
-
-    // ---- Loop + teardown ----
-    // [2026-12-06 | splash-fill-steady] The clock starts at the first frame actually drawn and only counts frames (each capped at 50 ms). It used to start when this was set up, before the WebGL set-up and the rest of the page's start-up: after the stall the first frame found most of the half turn already gone, so the fill ran in a rush.
-    var raf = null, running = true, clockMs = startMs, started = false, lastT = 0, bgLost = false;
-    function loop(now) {
-      if (!running) return;
-      var dt = 0;
-      if (started) dt = Math.min((now - lastT) / 1000, 0.05); else started = true;
-      lastT = now;
-      clockMs += dt * 1000;
-      var elapsed = clockMs;
-      if (elapsed >= HALF_SPIN_MS && halfSpinResolve) { halfSpinResolve(); halfSpinResolve = null; }
-      if (!bgLost) tickBg(dt, elapsed / 1000);
-      if (flat) tickWater(elapsed, dt); else tickIcon(elapsed, dt);
-      raf = requestAnimationFrame(loop);
-    }
-    var ctlRef = null;
-    function stopSplash3D() {
-      running = false;
-      if (flat) window._nbFlatSpring = false;
-      try { var wl = window._nbWaterCtls, wi = wl ? wl.indexOf(ctlRef) : -1; if (wi >= 0) wl.splice(wi, 1); } catch (e) {}
-      if (raf) cancelAnimationFrame(raf);
-      try {
-        if (particles) { particles.geometry.dispose(); particles.material.dispose(); particles.material.map.dispose(); }
-        if (iconGroup) iconGroup.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
-        if (iconRenderer) { iconRenderer.dispose(); iconRenderer.material && iconRenderer.material.dispose(); }
-        if (bgRenderer) bgRenderer.dispose();
-      } catch (e) { /* best-effort cleanup, never block splash teardown */ }
-    }
-
-    initBg();
-    if (!flat) initIcon();
-    if (flat) window._nbFlatSpring = true; // the spring in tickWater owns --sp-lvl; _setSplashBarPct must not write it
-    // If the GPU drops either WebGL context (memory pressure, app switch), the canvases go blank and the flat logo stays hidden: fall back to the flat mark.
-    function onGlLost(e) {
-      try { e.preventDefault(); } catch (err) {}
-      if (flat) { bgLost = true; try { bgCanvas.classList.remove('on'); } catch (err) {} return; } // the flat mark does not need the GPU: the fill and the clock carry on
-      stopSplash3D();
-      try { iconCanvas.classList.remove('on'); bgCanvas.classList.remove('on'); iconSvg.classList.remove('hidden-3d'); } catch (err) {}
-    }
-    bgCanvas.addEventListener('webglcontextlost', onGlLost);
-    if (!flat) iconCanvas.addEventListener('webglcontextlost', onGlLost);
-    raf = requestAnimationFrame(loop);
-    if (startMs && !flat) { try { tickBg(0, clockMs / 1000); tickIcon(clockMs, 0); } catch (e) {} } // draw once now, so the mark is on screen in the very first paint of the hand-off
-
-    // [2026-11-13 12:35 | splash-bar] progress(): how far the mark has turned toward its half rotation, 0 to 1; the splash bar follows it
-    function progress() { return Math.min(1, clockMs * ROT_SPEED / Math.PI); }
-    ctlRef = { stop: stopSplash3D, halfSpin: halfSpin, progress: progress, clock: function () { return clockMs; }, setLevel: function (f) { f = Math.max(0, Math.min(1, f)); if (f >= 1 && lvlTarget < 1 && followed) lvlV += 0.9; /* a surge as it reaches the top, so it bounces */ followed = true; lvlTarget = f; } };
-    // [2026-12-06 09:35 | splash-water] Only the startup splash (and its tour-exit copy) follow the bar; they start from where it already is.
-    if (iconSvg.id === 'splash-icon-svg') { (window._nbWaterCtls = window._nbWaterCtls || []).push(ctlRef); followed = true; lvlTarget = window._nbSplashLvl || 0; }
-    else { followed = true; lvlTarget = 1; lvl = 1; } // the Account screen (the launch sign-in) shows the full mark: the water is the splash's, so it is not played again
-  } catch (e) {
-    // Any failure here (old WebView, blocked CDN, etc.) just means the
-    // flat SVG/CSS mark that already rendered stays as-is.
-    console.error('3D mark flourish failed to init:', e);
-    return null;
-  }
-};
-
-// Splash boots its own instance immediately and tears it down the instant
-// hideSplash() starts the fade-out, rather than lingering after removal
-// from the DOM. hideSplash() is defined earlier in this file and runs
-// once boot finishes.
-(function () {
-  var splashCtl = window.nbStart3DMark(
-    document.getElementById('splash-bg-3d'),
-    document.getElementById('splash-icon-3d'),
-    document.getElementById('splash-icon-svg')
-  );
-  window._nbSplashCtl = splashCtl;
-  if (!splashCtl) _nbFlatWaterStart(); // [2026-12-06 09:46 | splash-water] no 3D mark: the flat mark's water bounces instead (unless reduced motion)
-  var release = window._nbSplashRelease || function () {};
-  // No 3D (reduced motion, no WebGL, failed init): nothing to wait for. Otherwise hideSplash() is released once the half rotation is done.
-  if (!splashCtl) release(); else Promise.resolve(splashCtl.halfSpin).then(release);
-})();
-
-</script>
 
 
 <script>
