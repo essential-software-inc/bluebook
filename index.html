@@ -3068,6 +3068,12 @@ html[data-splash="2"] { --splash-img: var(--splash-img-2) }
   display: none;
   z-index: 9998;
 }
+/* [2026-12-06 | splash-handoff] On a fresh launch the splash keeps its place over the sign-in screen for a moment but loses its own background, so its bar, tagline and footer disperse over the sign-in's photo while the sign-in's logo and name travel up into place (see _nbHandoffRun). */
+/* [2026-12-06 | splash-handoff] changed: it is the splash that goes see-through (not the sign-in), so the sign-in's own photo stays opaque underneath and the app behind never shows through. */
+html body #splash.nb-handoff.nb-handoff.nb-handoff { background: none !important }
+html body #splash.nb-handoff.nb-handoff.nb-handoff::after { display: none !important }
+#splash.nb-handoff #splash-slides { display: none !important }
+#account-screen.nb-handoff #acct-icon-svg, #account-screen.nb-handoff #acct-icon-3d { transition: none }
 
 #account-screen.open {
   display: flex;
@@ -4171,6 +4177,7 @@ body.night #st-ads-card .ad-prog-row.met .ad-prog-bar > i { background: #4aa36a 
 #account-screen-inner { margin-top: 0; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; justify-content: flex-start;
   padding-top: clamp(1rem, calc((var(--splash-h, 100dvh) - 34rem) / 2), 12dvh); padding-bottom: 1.5rem }
 #account-screen-inner::-webkit-scrollbar { display: none }
+#account-screen-inner:has(#account-setup:not([style*="none"])), #account-screen-inner:has(#account-security:not([style*="none"])) { height: calc(100% - 4.6rem) } /* [2026-12-06 | signin-sections] set-up and security scroll above the pinned Terms line instead of under it */
 #account-screen #auth-msg:empty { display: none } /* [2026-12-03 | signin-slider-box] no reserved blank line: the logo no longer moves with the card, so the space is not needed */
 #auth-slider { margin-top: .6rem }
 /* [2026-12-03 | signin-two-boxes] Two separate glass boxes, each slides the other out, edge to edge. #auth-view is as wide as the screen (100vw, pulled out of the centred card) so a box leaves at the screen edge, not at the card edge; #account-screen-inner clips the rest. Each cell is one view wide, so _nbAuthGo's translateX(-100%) and the swipe are unchanged; the box sits in the cell with the card's width (320px max, 1.5rem side margin). Padding below keeps the shadows from being clipped. */
@@ -4217,6 +4224,27 @@ body.nb-reduce-motion #auth-track { transition: none }
 #setup-qr svg { display: block; width: 168px; height: 168px }
 #setup-key { margin-top: .5rem; color: #fff; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; letter-spacing: .06em; word-break: break-all; user-select: all; -webkit-user-select: all }
 .acct-btn { width: 100%; margin-top: .5rem }
+/* [2026-12-06 | signin-sections] The authenticator set-up and Password and authenticator panels were one long card. Same pattern as the sign-in form: two boxes side by side (.ps-box), the track follows a swipe, dots below. Each panel's view is as wide as the screen so a box leaves at the screen edge. */
+.ps-view { width: 100vw; margin: .6rem 0 -1.5rem calc(50% - 50vw); padding: 0 0 1.5rem; overflow: hidden; overflow: clip; touch-action: pan-y }
+.ps-track { display: flex; align-items: stretch; transition: transform .28s cubic-bezier(.4, 0, .2, 1) }
+.ps-track.dragging { transition: none }
+.ps-slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; display: flex; padding: 0 max(1.5rem, calc((100vw - 320px) / 2)) }
+.ps-box { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: .45rem; padding: .7rem; border-radius: 18px; background: rgba(0, 0, 0, .25) }
+.ps-box .auth-note, .ps-box .acct-field, .ps-box .acct-btn, .ps-box .sec-h, .ps-box #setup-qr, .ps-box #setup-key { margin-top: 0 }
+.ps-box #setup-qr { align-self: center }
+.ps-box #setup-qr svg { width: 118px; height: 118px }
+#account-screen-inner:has(#account-setup:not([style*="none"])), #account-screen-inner:has(#account-security:not([style*="none"])) { padding-bottom: .2rem }
+.ps-nav { display: flex; justify-content: center; align-items: center; min-height: 2rem; margin-top: 0 }
+.ps-nav3 { display: grid; grid-template-columns: 1fr auto 1fr }
+.ps-nav3 .ps-dots { grid-column: 2 }
+.ps-nav3 .auth-link { grid-column: 3; justify-self: end; padding: .3rem .2rem; white-space: nowrap }
+.ps-dots { margin: 0 }
+#account-screen .ps-dots .nb-carousel-dot { background: rgba(255,255,255,.5) }
+#account-screen .ps-dots .nb-carousel-dot.active { background: #fff }
+body.nb-reduce-motion .ps-track { transition: none }
+@media (prefers-reduced-motion: reduce) { .ps-track { transition: none } }
+#account-screen-card:has(#account-setup:not([style*="none"])), #account-screen-card:has(#account-security:not([style*="none"])) { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important }
+#setup-title { margin-bottom: .1rem }
 
 /* Custom checkbox (.nb-chk): the invite "also subscribe" option on the sign-in screen and in Settings.
    Drawn instead of the native control: soft glass box with an inset edge when empty, a filled box with a check that
@@ -5604,6 +5632,9 @@ body #account-screen #account-signin-btn:active,body #account-screen #account-si
 /* [2026-12-03 | signin-both-modes] glass look of the two boxes; their structure and the rest of the sign-in layout is in the main stylesheet now (so classic mode swipes too) */
 #auth-slider .auth-box { border-radius: 20px; background: linear-gradient(155deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.06) 45%,rgba(255,255,255,.12) 100%); border: 1px solid rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 1px 0 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(255,255,255,.14), 0 8px 24px rgba(0,0,0,.14) }
 
+/* [2026-12-06 | signin-sections] glass look of the set-up and security boxes, same as the sign-in boxes */
+.ps-box { border-radius: 20px; background: linear-gradient(155deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.06) 45%,rgba(255,255,255,.12) 100%); border: 1px solid rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 1px 0 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(255,255,255,.14), 0 8px 24px rgba(0,0,0,.14) }
+
 /* ===== Onboarding carousel: soft glass overlay ===== */
 .nb-carousel-viewport{box-sizing:border-box;border-radius:18px;box-shadow:0 8px 24px rgba(20,30,50,.18),0 1px 3px rgba(20,30,50,.1);isolation:isolate}
 .nb-carousel-viewport::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 40%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
@@ -5775,31 +5806,51 @@ window.addEventListener('load',function(){if(document.getElementById('splash'))f
       </div>
       <div id="account-setup" style="display:none">
         <div id="setup-title">Protect your account</div>
-        <div class="auth-note">If you forget your password, a code from an authenticator app is how you get back in. It takes a minute.</div>
-        <div class="auth-note"><b>1.</b> Install an authenticator app if you don&rsquo;t have one (Google Authenticator, Microsoft Authenticator, 2FAS, Aegis).</div>
-        <div class="auth-note"><b>2.</b> Add Bluebook to it:</div>
-        <button type="button" class="rdlg-cancel acct-btn" onclick="nbAuthSetupOpenApp()">Add to my authenticator app</button>
-        <div class="auth-note">On another device? Scan this, or type the key.</div>
-        <div id="setup-qr"></div>
-        <div id="setup-key"></div>
-        <button type="button" class="rdlg-cancel acct-btn" onclick="nbAuthSetupCopy()">Copy key</button>
-        <div class="auth-note"><b>3.</b> Type the 6-digit code it shows:</div>
-        <input id="setup-code" class="acct-field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" onkeydown="if(event.key==='Enter')nbAuthSetupConfirm()">
+        <!-- [2026-12-06 | signin-sections] two boxes side by side like the sign-in form: box 1 explains and hands the key to the authenticator app, box 2 has the QR code, the key and the 6-digit code. Swipe, dots or Next. -->
+        <div class="auth-note" id="setup-note">Add Bluebook to an authenticator app.</div>
+        <div class="ps-view" id="setup-view">
+          <div class="ps-track" id="setup-track">
+            <div class="ps-slide" id="setup-s1"><div class="ps-box">
+              <div class="auth-note">If you forget your password, a code from an authenticator app is how you get back in. It takes a minute.</div>
+              <div class="auth-note"><b>1.</b> Install an authenticator app if you don&rsquo;t have one (Google Authenticator, Microsoft Authenticator, 2FAS, Aegis).</div>
+              <div class="auth-note"><b>2.</b> Add Bluebook to it:</div>
+              <button type="button" class="rdlg-cancel acct-btn" onclick="nbAuthSetupOpenApp()">Add to my authenticator app</button>
+            </div></div>
+            <div class="ps-slide" id="setup-s2" inert aria-hidden="true"><div class="ps-box">
+              <div class="auth-note">Scan this with your authenticator app. Or copy the key and paste it there.</div>
+              <div id="setup-qr"></div>
+              <div id="setup-key"></div>
+              <button type="button" class="rdlg-cancel acct-btn" onclick="nbAuthSetupCopy()">Copy key</button>
+              <div class="auth-note"><b>3.</b> Type the 6-digit code it shows:</div>
+              <input id="setup-code" class="acct-field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" onkeydown="if(event.key==='Enter')nbAuthSetupPrimary()">
+            </div></div>
+          </div>
+        </div>
+        <div class="ps-nav ps-nav3"><div class="nb-carousel-dots ps-dots" id="setup-dots"><button type="button" class="nb-carousel-dot active" aria-label="Add to app" onclick="_nbPsGo('setup',0)"></button><button type="button" class="nb-carousel-dot" aria-label="Code" onclick="_nbPsGo('setup',1)"></button></div><a class="auth-link" id="setup-later" onclick="nbAuthSetupLater()">Do this later</a></div>
         <div id="setup-msg" role="alert"></div>
-        <button type="button" class="rdlg-ok rdlg-ok--blue acct-btn" id="setup-confirm" onclick="nbAuthSetupConfirm()">Confirm</button>
-        <a class="auth-link" onclick="nbAuthSetupLater()">Do this later</a>
+        <button type="button" class="rdlg-ok rdlg-ok--blue acct-btn" id="setup-confirm" onclick="nbAuthSetupPrimary()">Next</button>
       </div>
       <div id="account-security" style="display:none">
         <div id="sec-has-pw">
-          <div class="sec-h">Change password</div>
-          <input id="sec-old" class="acct-field" type="password" autocomplete="current-password" maxlength="128" placeholder="Current password">
-          <input id="sec-new" class="acct-field" type="password" autocomplete="new-password" maxlength="128" placeholder="New password">
-          <input id="sec-new2" class="acct-field" type="password" autocomplete="new-password" maxlength="128" placeholder="Repeat new password">
-          <button type="button" class="rdlg-cancel acct-btn" id="sec-change-btn" onclick="nbAuthChangePassword()">Change password</button>
-          <div class="sec-h">Authenticator</div>
-          <div id="sec-totp-status" class="auth-note"></div>
-          <input id="sec-totp-pw" class="acct-field" type="password" autocomplete="current-password" maxlength="128" placeholder="Your password">
-          <button type="button" class="rdlg-cancel acct-btn" id="sec-totp-btn" onclick="nbAuthReplaceTotp()">Set up a new authenticator</button>
+          <!-- [2026-12-06 | signin-sections] box 1 Change password, box 2 Authenticator -->
+          <div class="ps-view" id="sec-view">
+            <div class="ps-track" id="sec-track">
+              <div class="ps-slide" id="sec-s1"><div class="ps-box">
+                <div class="sec-h">Change password</div>
+                <input id="sec-old" class="acct-field" type="password" autocomplete="current-password" maxlength="128" placeholder="Current password">
+                <input id="sec-new" class="acct-field" type="password" autocomplete="new-password" maxlength="128" placeholder="New password">
+                <input id="sec-new2" class="acct-field" type="password" autocomplete="new-password" maxlength="128" placeholder="Repeat new password">
+                <button type="button" class="rdlg-cancel acct-btn" id="sec-change-btn" onclick="nbAuthChangePassword()">Change password</button>
+              </div></div>
+              <div class="ps-slide" id="sec-s2" inert aria-hidden="true"><div class="ps-box">
+                <div class="sec-h">Authenticator</div>
+                <div id="sec-totp-status" class="auth-note"></div>
+                <input id="sec-totp-pw" class="acct-field" type="password" autocomplete="current-password" maxlength="128" placeholder="Your password">
+                <button type="button" class="rdlg-cancel acct-btn" id="sec-totp-btn" onclick="nbAuthReplaceTotp()">Set up a new authenticator</button>
+              </div></div>
+            </div>
+          </div>
+          <div class="ps-nav"><div class="nb-carousel-dots ps-dots" id="sec-dots"><button type="button" class="nb-carousel-dot active" aria-label="Password" onclick="_nbPsGo('sec',0)"></button><button type="button" class="nb-carousel-dot" aria-label="Authenticator" onclick="_nbPsGo('sec',1)"></button></div></div>
         </div>
         <!-- [2026-12-03 | google-signin-removed] add-credentials panel, only for accounts made without a password
         <div id="sec-no-pw" style="display:none">
@@ -6499,7 +6550,7 @@ body.pink #md-hdr .md-ib:active{background:rgba(255,255,255,.22)}
 .md-acts{display:flex;gap:.6rem;margin:0 -.9rem;padding:.5rem .9rem;position:sticky;top:var(--md-sth,0px);z-index:1;background:var(--md-bg)}
 .md-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:44px;box-sizing:border-box;border:1px solid transparent;border-radius:12px;font-weight:700;font-size:.9rem;cursor:pointer;background:var(--md-pri);color:var(--md-prif);box-shadow:var(--md-prish)}
 .md-btn.alt{background:var(--md-sec);color:var(--md-secf);border-color:var(--md-secb);box-shadow:none}
-/* large section heads (Apple Music) — also used for the queue sections */
+/* large section heads — also used for the queue sections */
 .md-gh{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:1.4rem .15rem .55rem}
 .md-acts+.md-card{margin-top:.3rem}
 .md-gh-st{position:sticky;top:calc(var(--md-sth,0px) + var(--md-ah,0px));z-index:1;margin:1rem -.9rem .15rem;padding:.45rem 1.05rem .5rem;background:transparent;transition:background-color .2s,box-shadow .2s}
@@ -6757,7 +6808,7 @@ body.pink #md-hdr{background:#c8365e}
 #md-np.np-docked #md-np-dock{background:color-mix(in srgb,var(--md-bg) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
 #md-np-dock::before{display:none}
 }
-/* top area melts into the list at rest (Spotify / Apple Music style); glass + hairline return once the list scrolls under it */
+/* top area melts into the list at rest (Spotify style); glass + hairline return once the list scrolls under it */
 /* one glass recipe for every theme: same tint strength + blur, so light no longer reads solid white */
 #md-hdr,body.pink #md-hdr,#md-sticky,.md-acts,#md-np-top,#md-np.np-docked #md-np-dock{background:color-mix(in srgb,var(--md-bg) 60%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
 #md-hdr,#md-sticky,.md-acts,#md-np-top,#md-np-dock{transition:background-color .2s,box-shadow .2s,border-color .2s}
@@ -7938,7 +7989,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
     </div>
     <!-- [2026-12-03 04:47 | own-sign-in] changed: Google sign-in wording replaced with username, password and authenticator app; kept word for word the same as LEGAL_DEFAULTS in the Worker -->
     <div id="privacy-body">
-      <p><em>Effective 3 December 2026</em></p>
+      <p><em>Effective 6 December 2026</em></p>
       <p><strong>Bluebook</strong> is published by Essential Software (&ldquo;we&rdquo;, &ldquo;us&rdquo;, and &ldquo;our&rdquo; in this policy), and we're glad you're here. This page explains in plain language what the app stores, where it lives, and what leaves your device.</p>
       <h3>On-device storage</h3>
       <p>Your pages, drafts, images, favourites, playlists, preferences and app settings all stay on your device. There's one exception: when you're signed in, we keep track of which stories you've opened on our servers, under your account (see "Stories, subscriptions &amp; likes" below). For each account signed in on the device, the app also keeps a copy of which notes you've liked and which accounts you subscribe to (signing out clears the subscription copy). It keeps a short queue of any likes or subscriptions you tapped while offline that haven't been sent yet. If you sign in, your notes, along with your favourites, playlists, theme choice and your "All my notes" switches from Settings, are also backed up to our servers (see below). Those switches are kept on your device separately for each account, so one account's choices never touch another account's pages, even on a shared phone.</p>
@@ -8014,7 +8065,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <p>For voice messages, the app asks your device for permission to use the microphone, the same as for voice notes. It only records after you press the mic, and it stops after 5 minutes at most. Nothing goes to us until you send the voice message, and you can delete a recording before you send it.</p>
       <p>We don't read team chats as part of running Bluebook, and we don't listen to voice messages or turn them into text. Team chats aren't part of "Using published pages and comments" above, so we don't use them to build or train anything. Team chats are also not end-to-end encrypted. They're stored on our servers so everyone on the team can read them, so please don't send passwords, payment card numbers, ID numbers or other sensitive details in one.</p>
       <h3>Publishing as an ad</h3>
-      <p>Want more people to see a page? From the Publish sheet's "Publish as Ad" tab, you can turn a page you've already published into an ad. Other people using the app see it as a full-screen ad before a note they open, whether it's from the stories strip, Subscribed, Liked, Media or Go to note. It isn't just for people who have the page's link, like a regular published page. Everyone sees ads, including people who've bought Pro, but never before their own notes. So that ads don't come too often, the app keeps a small count of the notes you've opened and the time of your last ad. It stays on your device and we never see it. You need to sign in to run an ad. Views are bought as described under "In-app purchases" above, and once the purchase is confirmed, we add those views to your account. We also save how many views an ad has used and its status (running, used up, or taken down). To tell you how many different people an ad reached, we save a device ID, a random number that each device makes, keeps, and sends whenever it asks for an ad or a view is counted, whether or not the viewer is signed in. It isn't linked to an account, email address, or anything else that identifies someone. We use it to tell whether a repeat view of an ad came from a device we already counted, and for the activity counts described under "Activity counts" below. We also use it to see how long we've known a device, and to make sure one device isn't shown too many ads. We keep a small count for that and wipe it within a day. We use a random one-time code to check that each view is real. The code isn't linked to you or your device. We delete it when it's used, or after about six hours if it never is. When the app asks for an ad, we also briefly count requests from your IP address to stop spam, the same way we do when you publish. See "Analytics" below too. When you unpublish an ad, it stops being shown right away, though someone whose phone already loaded it might still see it once. Any views it had left go back to your balance. The page itself and its normal link stay as they were, and taking the page down is a separate step from the Publish to Web tab. "External images &amp; embeds" below explains how images, video, audio and social posts inside an ad are loaded. Ads can use images linked from any website, but not images uploaded from your device. Video, audio and social posts have to be added with the editor's own tools (YouTube, Spotify, Audiomack, Apple Music, Instagram, X, TikTok, or Streamable). Voice notes can't be used in ads, because they're recorded on your device. Polls can't be used in ads either, because ads can't collect votes.</p>
+      <p>Want more people to see a page? From the Publish sheet's "Publish as Ad" tab, you can turn a page you've already published into an ad. Other people using the app see it as a full-screen ad before a note they open, whether it's from the stories strip, Subscribed, Liked, Media or Go to note. It isn't just for people who have the page's link, like a regular published page. Everyone sees ads, including people who've bought Pro, but never before their own notes. So that ads don't come too often, the app keeps a small count of the notes you've opened and the time of your last ad. It stays on your device and we never see it. You need to sign in to run an ad. Views are bought as described under "In-app purchases" above, and once the purchase is confirmed, we add those views to your account. We also save how many views an ad has used and its status (running, used up, or taken down). To tell you how many different people an ad reached, we save a device ID, a random number that each device makes, keeps, and sends whenever it asks for an ad or a view is counted, whether or not the viewer is signed in. It isn't linked to an account, email address, or anything else that identifies someone. We use it to tell whether a repeat view of an ad came from a device we already counted, and for the activity counts described under "Activity counts" below. We also use it to see how long we've known a device, and to make sure one device isn't shown too many ads. We keep a small count for that and wipe it within a day. We use a random one-time code to check that each view is real. The code isn't linked to you or your device. We delete it when it's used, or after about six hours if it never is. When the app asks for an ad, we also briefly count requests from your IP address to stop spam, the same way we do when you publish. See "Analytics" below too. When you unpublish an ad, it stops being shown right away, though someone whose phone already loaded it might still see it once. Any views it had left go back to your balance. The page itself and its normal link stay as they were, and taking the page down is a separate step from the Publish to Web tab. "External images &amp; embeds" below explains how images, video, audio and social posts inside an ad are loaded. Ads can use images linked from any website, but not images uploaded from your device. Video, audio and social posts have to be added with the editor's own tools (YouTube, Spotify, Audiomack, Instagram, X, TikTok, or Streamable). Voice notes can't be used in ads, because they're recorded on your device. Polls can't be used in ads either, because ads can't collect votes.</p>
       <h3>Making sure ad views are real (Android)</h3>
       <p>Some people try to fake ad views with scripts. To stop that, the Android app asks Google to confirm that it's the real app, installed from Google Play, on a real phone. When the app needs an ad, it sends Google's answer to our servers, along with a one-time code, the app's name and the same device ID described above. Our servers ask Google if the answer is good, and we don't keep it. If it is, we give the app a pass that lasts about a day, and the app shows that pass each time it asks for an ad. We keep the one-time code for a short time, and the pass (linked to the device ID) for up to about a day. We use them only to limit how often one phone can ask for ads. To help with that, we also briefly count requests for a pass from your IP address, and how many passes each device ID has asked for. We wipe the IP count, and the device count goes after a day. None of this tells us who you are, and it isn't linked to your account.</p>
       <h3>Ad access &amp; invites</h3>
@@ -8027,11 +8078,11 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <h3>When admins step in</h3>
       <p>Sometimes one of our admins has to step in, for example to remove a page, pause an ad, give views back, add or lift a strike, or send an announcement. When that happens, we write a short note about it. It says what was done, which page it was about, the reason, which admin did it, and when. It doesn't include IP addresses, private tokens or email addresses. We delete these notes automatically after about 400 days. They aren't removed early if a page is unpublished or an account is deleted.</p>
       <h3>Alerts</h3>
-      <p>We want you to know what's happening with your account and the app. When one of your pages is reported, or we remove or pause something of yours, change your account's status, or unpublish a page because a refund took back its page space, you'll get an automatic message (an alert) that says why. You also get an alert when someone likes your note or your comment. It says "Someone", never who. You get one when someone comments on your note or replies to your comment too. Those show their name (or "Someone" if they appear as Anonymous) and the first part of what they wrote. We also use alerts for good news and updates, like announcements, new features, a bigger ad package unlocking, a friend adding your invite code, planned maintenance, safety tips, or a change to this policy or the Consumer Terms. They can go to every account or to specific ones, and they're saved, shown and deleted the same way as the others. Alerts show up under Alerts in your library, which only appears once your account has at least one. A number on it shows how many have arrived since you last looked at the list, and the list's title shows how many you have in total. We save the text of each alert (which can name the page or item it's about), when it was sent, and when you deleted it. We also save one marker on your account for the newest alert you've been shown, so the count follows you across your devices. Deleting an alert only removes it from your list. We keep the record, including deleted ones, for up to a year so we can review what was sent to an account. An alert never includes who reported, or the details they wrote, because we don't pass those on. If you delete your account, your alerts and that marker are deleted too.</p>
+      <p>We want you to know what's happening with your account and the app. When one of your pages is reported, or we remove or pause something of yours, change your account's status (that includes deleting it), or unpublish a page, you'll get an automatic message (an alert) that says what happened. It says why too, whenever there's a reason. You also get an alert when someone likes your note or your comment. It says "Someone", never who. You get one when someone comments on your note or replies to your comment too. Those show their name (or "Someone" if they appear as Anonymous) and the first part of what they wrote. We also use alerts for good news and updates, like announcements, new features, a bigger ad package unlocking, a friend adding your invite code, planned maintenance, safety tips, or a change to this policy or the Consumer Terms. They can go to every account or to specific ones, and they're saved, shown and deleted the same way as the others. Alerts show up under Alerts in your library, which only appears once your account has at least one. A number on it shows how many have arrived since you last looked at the list, and the list's title shows how many you have in total. We save the text of each alert (which can name the page or item it's about), when it was sent, and when you deleted it. We also save one marker on your account for the newest alert you've been shown, so the count follows you across your devices. Deleting an alert only removes it from your list. We keep the record, including deleted ones, for up to a year so we can review what was sent to an account. An alert never includes who reported, or the details they wrote, because we don't pass those on. If you delete your account, your alerts and that marker are deleted too.</p>
       <h3>Voice notes</h3>
       <p>When you record a voice note, the app asks your device for permission to use the microphone. It only records after you tap record, and it stops when you tap stop, after 5 minutes, or if you leave the app. The recording is saved inside the note on your device, just like a photo. If you're signed in, it's backed up to your account along with your other notes, and it's deleted if you delete your account. If you publish the note, the recording becomes part of the published page, so anyone with the link can listen. Voice notes can't be used in ads. We don't listen to your recordings or turn them into text. The one exception is a note you publish: its page, recording included, may be used as described under "Using published pages and comments" above. Recordings that only live in your notes or your backup aren't part of that. When you play a voice note, it plays right on your device. Voice messages in a team chat are different: they're sent to our servers when you send them (see "Messages (team chat)" above).</p>
       <h3>External images &amp; embeds</h3>
-      <p>Images you add to a page by URL are loaded straight from their source when the page is built. So are images you add to a team chat by link. Instagram, X, TikTok, Streamable, YouTube, Spotify, Audiomack and Apple Music embeds load straight from those services. We have nothing to do with these third-party hosts, with one exception: when you paste an Instagram share link, an X (t.co) short link or a TikTok short link using the editor's own tools, our server follows the link just to find out which post it points to. It doesn't read the page. It also counts requests from your IP address in a short-lived counter. We only need that count briefly. We then delete it, so it's gone within a day, and it isn't linked to your account. A page published as an ad can use images linked from any website. It can't contain images uploaded from your device or voice notes. Because ads are shown to other people, the website that hosts an image in an ad can see when the ad is shown. We check this automatically before an ad can go live or be updated.</p>
+      <p>Images you add to a page by URL are loaded straight from their source when the page is built. So are images you add to a team chat by link. Instagram, X, TikTok, Streamable, YouTube, Spotify and Audiomack embeds load straight from those services. We have nothing to do with these third-party hosts, with one exception: when you paste an Instagram share link, an X (t.co) short link or a TikTok short link using the editor's own tools, our server follows the link just to find out which post it points to. It doesn't read the page. It also counts requests from your IP address in a short-lived counter. We only need that count briefly. We then delete it, so it's gone within a day, and it isn't linked to your account. A page published as an ad can use images linked from any website. It can't contain images uploaded from your device or voice notes. Because ads are shown to other people, the website that hosts an image in an ad can see when the ad is shown. We check this automatically before an ad can go live or be updated.</p>
       <h3>Linked pages</h3>
       <p>This section is about links inside the app. In preview, tapping a link in a page shows its address in a sheet with a copy option. The app doesn't open or load the linked page, except when the link is the full address of a published note: then it opens that note in the app's story viewer, the same as pasting it in the search box and tapping GO. Nothing is fetched, and we can't see what links a page contains. A published page works a bit differently, depending on how you're viewing it. If someone opens its public address directly, outside the app, they're looking at a plain web page in their own browser, so links inside it are ordinary clickable links that open like any other link on the web. Inside the app, opening a story or a note you found through search shows that same published page in the app's own built-in viewer (see "Stories, subscriptions &amp; likes" below), so you don't leave the app to see it. A link you tap inside that viewer opens in your own browser, which takes you out of the app, unless it's the full address of another published note, which opens in the viewer instead. The app doesn't load the linked page itself, and we have nothing to do with that site, but like any site you open in a browser, it can see your IP address. If the app can't open the link, it copies the address instead.</p>
       <h3>Stories, subscriptions &amp; likes</h3>
@@ -8090,7 +8141,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <ul>
         <li><strong>Text:</strong> headings, subheadings, text, quotes, code, to-do lists and tables</li>
         <li><strong>Photos:</strong> single images, and carousels of up to 10 slides</li>
-        <li><strong>Media:</strong> YouTube videos, Spotify, Audiomack and Apple Music songs, albums and playlists, Streamable videos, and Instagram, X and TikTok posts</li>
+        <li><strong>Media:</strong> YouTube videos, Spotify and Audiomack songs, albums and playlists, Streamable videos, and Instagram, X and TikTok posts</li>
         <li><strong>Voice notes:</strong> record up to 5 minutes right in the note</li>
         <li><strong>Layout:</strong> dividers, spacers, panels (coloured boxes you can type in), buttons, icons and a round scroll to top button</li>
         <li><strong>Navigation:</strong> nav bars that link to other pages in your note, to links, or to pop-up messages</li>
@@ -8190,7 +8241,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
     </div>
     <!-- [2026-12-03 04:47 | own-sign-in] changed: Google sign-in wording replaced with username, password and authenticator app; kept word for word the same as LEGAL_DEFAULTS in the Worker -->
     <div id="cterms-body">
-      <p><em>Effective 3 December 2026</em></p>
+      <p><em>Effective 6 December 2026</em></p>
       <p>Welcome to <strong>Bluebook</strong>! It&rsquo;s published by Essential Software (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;). By using it, you agree to these terms, which are here to keep the app fair and safe for everyone. We've written them in plain language.</p>
       <h3>Who Can Use Bluebook</h3>
       <p>You need to be at least 13 to use Bluebook, or older if the rules where you live say so. If you're under 18, please read these terms with a parent or guardian and make sure they're OK with you using the app.</p>
@@ -8216,7 +8267,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <h3>Community Verification</h3>
       <p>Authors who meet our rules can ask their subscribers to vote on whether an address should be their verified name. A vote is about the display name the author had when it started, and they can't change it until the vote is over. A tick from a vote means their subscribers said the name looks right for them. It does not mean we have checked who they really are. Please answer honestly. Choose &ldquo;No, they&rsquo;re pretending to be someone&rdquo; only if you think the author is pretending. Don't ask people to vote a certain way, and don't use fake accounts to answer. We decide how many answers are needed and how they are counted, and we may change this at any time. If a vote fails, the author has to wait before asking again. We may remove a tick, a vote result or an account if a vote was not fair.</p>
       <h3>Reports, Alerts &amp; Suspension</h3>
-      <p>Anyone can report a published page. We may send you an automatic message with the reason when one of your pages is reported, when we remove or pause something of yours (a profile picture, display name, page, story or ad), when we change the status of your account, or when we unpublish a page because a refund took back its page space. That way you know what happened and why. These messages show up under Alerts in your library. We may also use Alerts to share announcements and updates about the app, like new features, maintenance, or changes to these terms. A profile picture that looks like it's pretending to be someone else may be removed. <strong>To keep the app safe for everyone, lots of reports about your content, or repeated rule-breaking, can lead to your account being suspended. When we remove or pause pages, stories, ads, profile pictures or display names, and when we suspend accounts, those count as strikes on your account for 60 days (unless we excuse one). Strikes affect which ad packages you can start (see Ad Access &amp; Invites below).</strong> A suspended account is signed out everywhere and can't sign in. Alerts are for your information, and you can delete them from your own list. We keep a record of the alerts we've sent to an account, including deleted ones, for up to a year, so we can run the service and keep it safe.</p>
+      <p>Anyone can report a published page. We may send you an automatic message with the reason when one of your pages is reported, when we remove or pause something of yours (a profile picture, display name, page, story or ad), when we change the status of your account (that includes deleting it), or when we unpublish a page (for example, because a refund took back its page space). That way you know what happened and, where there's a reason, why. These messages show up under Alerts in your library. We may also use Alerts to share announcements and updates about the app, like new features, maintenance, or changes to these terms. A profile picture that looks like it's pretending to be someone else may be removed. <strong>To keep the app safe for everyone, lots of reports about your content, or repeated rule-breaking, can lead to your account being suspended. When we remove or pause pages, stories, ads, profile pictures or display names, and when we suspend accounts, those count as strikes on your account for 60 days (unless we excuse one). Strikes affect which ad packages you can start (see Ad Access &amp; Invites below).</strong> If we excuse a strike, or count it again later, we'll tell you why in an alert. If we unpublish a page and no rule was broken, that isn't a strike. A suspended account is signed out everywhere and can't sign in, so you might only see the alert about it if we lift the suspension. Alerts are for your information, and you can delete them from your own list. We keep a record of the alerts we've sent to an account, including deleted ones, for up to a year, so we can run the service and keep it safe.</p>
       <h3>Teams (shared editing)</h3>
       <p>You can invite other Bluebook users to edit a page you've published. Only invite people you trust: an editor can change everything on the page except its payments, and can't remove its polls or forms or change a poll's options, and what they save goes live straight away. You stay responsible for the page, including what editors add to it. You can remove an editor, or go back to an earlier version, at any time. If you accept an invitation to edit someone else's page, you agree not to add anything that breaks these terms, and you can leave whenever you like. If the author lets editors see the team, the other editors will see your display name and profile picture (unless you appear as Anonymous), so think about that before you say yes. Anything you add to a page you edit belongs to its author's page, and ends up deleted if they unpublish it. We may remove a team, or an editor, for the same reasons we may remove a page. Each team also has a chat, and the rules for it are under "Messages (team chat)" below.</p>
       <p>The author can also turn off &ldquo;Anyone can find this page&rdquo;. When it&rsquo;s off, the page doesn&rsquo;t show up in Stories, in other people&rsquo;s Subscribed feeds, or in the author&rsquo;s list of pages or previous and next pages. Only the author and the editors can open its link. Everyone else sees a &ldquo;page not found&rdquo; message. Turning it off doesn&rsquo;t change these terms. You&rsquo;re still looking after the page, and we can still check it or remove it, as explained in &ldquo;Reports, Alerts &amp; Suspension&rdquo;.</p>
@@ -8227,7 +8278,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <p>A chat doesn't keep everything forever. Each chat keeps its newest 1,500 messages. Images and voice messages stay for as long as their message does, but when an old message gets cleared out, its image or recording goes with it. So don't use the chat to store things. If you want to keep something, put it in the note. When a team ends, because the author unpublishes the page or deletes their account, its chat is deleted too. If you leave a team, or you're removed, you lose the chat, but your messages stay in it. We can't promise every message will arrive or stay available (see "No Promises &amp; Limits on Our Responsibility" below).</p>
       <p>If someone is being unkind in a chat, you can leave the team, or the author can remove them. You can also tell us at the address under Contact. We may remove an editor or a team, or suspend an account, for the same reasons we may remove a page. An account that's suspended, or waiting to be deleted, can't send, react to or delete messages. See the Privacy Policy's "Messages (team chat)" section for what we save about your chat messages.</p>
       <h3>Advertising (Publish as Ad)</h3>
-      <p>You can turn a page you've already published into an ad, and buy a set number of views through Google Play Billing (handled for us by RevenueCat; see the Privacy Policy's "In-app purchases" section). To be allowed as an ad, a page has to follow these rules. Images must be linked from a website, not uploaded from your device. It can't have voice notes (those are recorded on your device) or polls (ads can't collect votes). A page can also have video, audio, and social-post embeds added with the editor's own tools. YouTube, Spotify, Audiomack, Apple Music, Instagram, X, TikTok and Streamable are the allowed sources, with one embed per platform at most. Embeds added any other way aren't allowed. Ads still follow the Responsible Use section above. They also can't contain sexual or adult content, or use images, embeds or branding to pretend to be a person, brand or organisation, or to mislead viewers about who or what the ad is from. We check these rules automatically before an ad can go live or be updated. We may refuse or take down an ad that no longer follows them, or that breaks these terms. An ad and its page are the same thing, so reporting one reports the other.</p>
+      <p>You can turn a page you've already published into an ad, and buy a set number of views through Google Play Billing (handled for us by RevenueCat; see the Privacy Policy's "In-app purchases" section). To be allowed as an ad, a page has to follow these rules. Images must be linked from a website, not uploaded from your device. It can't have voice notes (those are recorded on your device) or polls (ads can't collect votes). A page can also have video, audio, and social-post embeds added with the editor's own tools. YouTube, Spotify, Audiomack, Instagram, X, TikTok and Streamable are the allowed sources, with one embed per platform at most. Embeds added any other way aren't allowed. Ads still follow the Responsible Use section above. They also can't contain sexual or adult content, or use images, embeds or branding to pretend to be a person, brand or organisation, or to mislead viewers about who or what the ad is from. We check these rules automatically before an ad can go live or be updated. We may refuse or take down an ad that no longer follows them, or that breaks these terms. An ad and its page are the same thing, so reporting one reports the other.</p>
       <p>A running ad is shown to other people using this app, full-screen, before a note they open. It isn't only for people who have its link. Everyone sees ads, including people who've bought Pro, but not before every note, because the app spaces them out. People can skip an ad once a short countdown finishes, or go back at any time. We can't promise an ad will get any particular number of views in a given time, that the ad service will always be available, or any particular result from an ad being shown.</p>
       <p>A <strong>view</strong> is counted as soon as the ad appears on screen, even if the person goes back before the countdown ends. Every view counts: a repeat view from the same person or device still counts and is still taken from your view balance. Views aren't limited to first-time viewers. Bluebook also shows a separate <strong>unique viewers</strong> number next to your ad's view count, just for your information. It's worked out from a device ID made and stored on each device, which tells us whether a device has already been counted for a given ad (and, separately, is used for the activity counts in the Privacy Policy). It isn't linked to an account or any other identity, and it's sent whether or not you're signed in. Because it identifies a device rather than a person, someone using two devices counts as two unique viewers, and reinstalling the app or clearing its storage makes that device count as new from then on. The unique viewers number doesn't change your view balance or how views are taken from it.</p>
       <p>If Google Play refunds a view purchase, we take those views back out of your balance. If that leaves your balance below zero, your running ads stop, and you can't start a new ad until your balance covers it again.</p>
@@ -8291,7 +8342,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
     <div id="einfo-body">
       <p>Make an illustrated article, a recipe with a video and an ingredient table, a trip plan with a packing checklist, or a how-to with code snippets. Mix in photos, quotes, songs, voice notes, dividers, and more, and set it up exactly how you want. Then keep it to yourself, or publish it and share a link.</p>
       <h3>Add pieces</h3>
-      <p>Scroll the bar at the top and tap what you want to add: a heading, subheading, text, to-do list, quote, code, photo, photo carousel, YouTube video, Spotify song, Audiomack song, Apple Music song, Streamable video, voice note, Instagram, X or TikTok post, table, divider, or spacer. Some pieces let you choose a font, colour, or layout first. The bar has some fun extras too:</p>
+      <p>Scroll the bar at the top and tap what you want to add: a heading, subheading, text, to-do list, quote, code, photo, photo carousel, YouTube video, Spotify song, Audiomack song, Streamable video, voice note, Instagram, X or TikTok post, table, divider, or spacer. Some pieces let you choose a font, colour, or layout first. The bar has some fun extras too:</p>
       <ul>
         <li><b>Panel:</b> a coloured box you can type in. Great for making a title or a note really stand out.</li>
         <li><b>Button:</b> a tappable button with your own words on it.</li>
@@ -11690,9 +11741,6 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
 /* Audiomack player in a media block (song 252px, album or playlist 400px) */
 .blk-media-frame.blk-media-audio.blk-media-am{height:252px}
 .blk-media-frame.blk-media-audio.blk-media-am.blk-media-am-tall{height:400px}
-/* Apple Music player in a media block (song 175px, album or playlist 450px) */
-.blk-media-frame.blk-media-audio.blk-media-ap{height:175px}
-.blk-media-frame.blk-media-audio.blk-media-ap.blk-media-ap-tall{height:450px}
 .blk-media-frame.blk-media-empty{cursor:pointer}
 .blk-media-frame.blk-media-empty iframe{opacity:0}
 .blk-media-frame.blk-media-empty .blk-media-ph{display:block}
@@ -14260,7 +14308,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     <button class="cv-add" type="button" data-rp="1" data-rp-only="1" data-rp-plat="youtube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>YouTube</button>
     <button class="cv-add" type="button" data-rp="1" data-rp-only="1" data-rp-plat="spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.8 9 .8M8 12.8c2.6-.8 5.4-.6 7.6.8M8.6 15.8c2-.5 4-.4 5.6.5"/></svg>Spotify</button>
     <button class="cv-add" type="button" data-rp="1" data-rp-only="1" data-rp-plat="audiomack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.56 .6) scale(.958)" stroke-width="1.88"><path d="M3 12.3L5.2 12 6.8 14.3 9.8 8.8 11 15.7 15.2 6.8 14.4 19.4 20.4 4.4 21.5 13.3"/><circle cx=".9" cy="12" r=".75" fill="currentColor" stroke="none"/></g></svg>Audiomack</button>
-    <button class="cv-add" type="button" data-rp="1" data-rp-only="1" data-rp-plat="applemusic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Apple Music</button>
     </div>
     </div>
     <div class="cv-toolbar-fmt" id="cv-toolbar-fmt" style="display:none">
@@ -16864,7 +16911,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var src = embedSrc || '';
       if (src.indexOf(STREAMABLE_EMBED_BASE) === 0) return 'https://streamable.com/' + src.slice(STREAMABLE_EMBED_BASE.length).split('?')[0];
       if (_audiomackEmbedKind(src)) return _audiomackWatchUrl(src);
-      if (_appleMusicEmbedKind(src)) return _appleMusicWatchUrl(src); // [2026-12-05 19:40 | apple-music]
       var kind = _spotifyEmbedKind(src);
       if (kind) return 'https://open.spotify.com/' + src.slice(SPOTIFY_EMBED_BASE.length).split('?')[0];
       return youTubeWatchUrl(src);
@@ -16942,8 +16988,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
           embed = streamableEmbedUrl(raw);
         } else if (pickHint === 'audiomack') {
           embed = audiomackEmbedUrl(raw); // [2026-12-05 | audiomack]
-        } else if (pickHint === 'applemusic') {
-          embed = appleMusicEmbedUrl(raw); // [2026-12-05 19:40 | apple-music]
         } else {
           embed = pickHint === 'spotify' ? null : youTubeEmbedUrl(raw);
           if (!embed && pickHint !== 'youtube') {
@@ -16952,11 +16996,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
           }
           if (!embed && !pickHint) embed = streamableEmbedUrl(raw);
           if (!embed && !pickHint) embed = audiomackEmbedUrl(raw);
-          if (!embed && !pickHint) embed = appleMusicEmbedUrl(raw);
         }
         if (!embed) {
           var pasted = _pastedUrl(raw);
-          if (pickHint !== 'youtube' && pickHint !== 'streamable' && pickHint !== 'audiomack' && pickHint !== 'applemusic' && _pastedHost(pasted) === 'spotify.link') {
+          if (pickHint !== 'youtube' && pickHint !== 'streamable' && pickHint !== 'audiomack' && _pastedHost(pasted) === 'spotify.link') {
             // Async: guard against the picker being closed (or reopened on
             // another block) while the request is in flight.
             var frameAtStart = targetFrame;
@@ -17014,11 +17057,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       open: function(frame, hint) {
         if (!overlay) build();
         pickHint = hint || '';
-        overlay.querySelector('.img-pick-ph').innerHTML = _phLogos(PH_GLYPH[pickHint] && pickHint !== 'instagram' && pickHint !== 'x' && pickHint !== 'tiktok' ? [pickHint] : ['youtube', 'spotify', 'streamable', 'audiomack', 'applemusic']); // [2026-12-05 20:05 | link-logos]
+        overlay.querySelector('.img-pick-ph').innerHTML = _phLogos(PH_GLYPH[pickHint] && pickHint !== 'instagram' && pickHint !== 'x' && pickHint !== 'tiktok' ? [pickHint] : ['youtube', 'spotify', 'streamable', 'audiomack']); // [2026-12-05 20:05 | link-logos]
         var tip = overlay.querySelector('.img-pick-hint');
         if (tip) {
           tip.style.display = pickHint === 'youtube' || pickHint === 'streamable' ? 'none' : '';
-          tip.textContent = pickHint === 'audiomack' ? 'Tip: Audiomack links work for songs, albums and playlists.' : pickHint === 'applemusic' ? 'Tip: Apple Music links work for songs, albums and playlists.' : pickHint === 'spotify' ? 'Tip: Spotify links work for tracks, albums, playlists and episodes.' : 'Tip: Spotify links work for tracks, albums, playlists and episodes. Audiomack and Apple Music links work for songs, albums and playlists.';
+          tip.textContent = pickHint === 'audiomack' ? 'Tip: Audiomack links work for songs, albums and playlists.' : pickHint === 'spotify' ? 'Tip: Spotify links work for tracks, albums, playlists and episodes.' : 'Tip: Spotify links work for tracks, albums, playlists and episodes. Audiomack links work for songs, albums and playlists.';
         }
         targetFrame = frame;
         var block = frame ? frame.closest('.blk') : null;
@@ -17050,7 +17093,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     spotify: '<circle cx="12" cy="12" r="9"/><path d="M7.500 9.500c3-1 6.500-.8 9.200.8M8 12.500c2.500-.7 5.300-.5 7.600.8M8.500 15.300c2-.5 4.200-.3 6 .7"/>',
     streamable: '<path d="M17 7.500c-1-1.500-2.800-2.500-5-2.500-2.800 0-4.500 1.500-4.500 3.500s1.700 2.800 4.500 3.500 4.500 1.500 4.500 3.500-1.700 3.500-4.500 3.500c-2.200 0-4-1-5-2.500"/>',
     audiomack: '<g transform="translate(1.56 0.6) scale(.958)" stroke-width="1.98"><path d="M3 12.3L5.2 12 6.8 14.3 9.8 8.8 11 15.7 15.2 6.8 14.4 19.4 20.4 4.4 21.5 13.3"/><circle cx=".9" cy="12" r=".75" fill="currentColor" stroke="none"/></g>',
-    applemusic: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="0.7" fill="currentColor"/>',
     x: '<g transform="translate(-2.4 -2.4) scale(1.2)" stroke-width="1.583"><path d="M4.5 4.5h3.5l11.5 15h-3.5z"/><path d="M19 4.5l-5.8 6.3M5 19.5l5.8-6.3"/></g>',
     tiktok: '<g transform="translate(-4.393 -2.143) scale(1.286)" stroke-width="1.478"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.3 2.2 1.8 3.8 4.5 4"/></g>'
@@ -17058,7 +17100,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function _phLogos(keys) {
     return keys.map(function(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + PH_GLYPH[k] + '</svg>'; }).join('');
   }
-  var PASTE_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'instagram.com', 'instagr.am', 'spotify.com', 'spotify.link', 'twitter.com', 'x.com/', 't.co/', 'streamable.com', 'tiktok.com', 'audiomack.com', 'music.apple.com'];
+  var PASTE_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'instagram.com', 'instagr.am', 'spotify.com', 'spotify.link', 'twitter.com', 'x.com/', 't.co/', 'streamable.com', 'tiktok.com', 'audiomack.com'];
   var PASTE_PUNCT = '()[]<>.,;!?' + "'" + '"';
   // Spotify's embeddable content types — all share the same
   // open.spotify.com/<kind>/<id> URL shape.
@@ -17321,35 +17363,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var p = src.slice(AUDIOMACK_EMBED_BASE.length).split('?')[0].split('/');
     return 'https://audiomack.com/' + p[1] + '/' + p[0] + '/' + p[2];
   }
-
-  // [2026-12-05 19:40 | apple-music] Apple Music: a page link is music.apple.com/<country>/<album|song|playlist>/<name>/<id> (the name may be missing), with ?i=<song id> when it points at one song of an album.
-  // The player is the same path on embed.music.apple.com, with the ?i= kept. Lives in the media block, next to Spotify and Audiomack. Artist pages have no player, so they are not accepted.
-  var APPLEMUSIC_EMBED_BASE = 'https://embed.music.apple.com/';
-  var APPLEMUSIC_KINDS = ['album', 'song', 'playlist'];
-  function parseAppleMusicUrl(raw) {
-    var val = _pastedUrl(raw), host = _pastedHost(val);
-    if (host !== 'music.apple.com' && host !== 'embed.music.apple.com') return null;
-    var p = _socialPathParts(val), song = '';
-    try { song = new URL(val.indexOf('://') < 0 ? 'https://' + val : val).searchParams.get('i') || ''; } catch (e) { song = ''; }
-    if (!/^[0-9]{5,}$/.test(song)) song = '';
-    if (p.length < 3 || p.length > 4 || !/^[a-z][a-z]$/.test(p[0]) || APPLEMUSIC_KINDS.indexOf(p[1]) < 0) return null;
-    var id = p[p.length - 1], name = p.length === 4 ? p[2] : '';
-    if (!/^[0-9]{5,}$/.test(id) && !/^pl[.][A-Za-z0-9._-]+$/.test(id)) return null;
-    if (name && !/^[A-Za-z0-9._%~-]+$/.test(name)) return null;
-    return { path: p[0] + '/' + p[1] + '/' + (name ? name + '/' : '') + id, song: song };
-  }
-  function appleMusicEmbedUrl(raw) {
-    var a = parseAppleMusicUrl(raw);
-    return a ? APPLEMUSIC_EMBED_BASE + a.path + (a.song ? '?i=' + a.song : '') : null;
-  }
-  // 'song', 'album' or 'playlist' for an Apple Music embed src, or '' if src isn't one. Drives the media frame's fixed player height.
-  function _appleMusicEmbedKind(src) {
-    if (!src || src.indexOf(APPLEMUSIC_EMBED_BASE) !== 0) return '';
-    var rest = src.slice(APPLEMUSIC_EMBED_BASE.length), k = rest.split('/')[1] || '';
-    if (APPLEMUSIC_KINDS.indexOf(k) < 0) return '';
-    return (k === 'song' || /[?]i=[0-9]+/.test(rest)) ? 'song' : k;
-  }
-  function _appleMusicWatchUrl(src) { return 'https://music.apple.com/' + src.slice(APPLEMUSIC_EMBED_BASE.length); }
 
   // Iframe src / title / extra inline style / allow list for a resolved
   // platform + id, or null for an unknown platform. Instagram and X are the
@@ -17976,14 +17989,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       // in the stylesheet. Track/episode players are short, the rest tall.
       var spKind = _spotifyEmbedKind(src);
       var amKind = _audiomackEmbedKind(src); // [2026-12-05 | audiomack] an Audiomack player is fixed-height too: short for a song, tall for an album or playlist
-      var apKind = _appleMusicEmbedKind(src); // [2026-12-05 19:40 | apple-music] an Apple Music player is fixed-height too: short for a song, tall for an album or playlist
-      wrap.classList.toggle('blk-media-audio', !!spKind || !!amKind || !!apKind);
+      wrap.classList.toggle('blk-media-audio', !!spKind || !!amKind);
       wrap.classList.toggle('blk-media-audio-tall', !!spKind && spKind !== 'track' && spKind !== 'episode');
       wrap.classList.toggle('blk-media-am', !!amKind);
       wrap.classList.toggle('blk-media-am-tall', !!amKind && amKind !== 'song');
-      wrap.classList.toggle('blk-media-ap', !!apKind);
-      wrap.classList.toggle('blk-media-ap-tall', !!apKind && apKind !== 'song');
-      frame.setAttribute('title', spKind ? 'Spotify player' : amKind ? 'Audiomack player' : apKind ? 'Apple Music player' : 'Video');
+      frame.setAttribute('title', spKind ? 'Spotify player' : amKind ? 'Audiomack player' : 'Video');
       // Covers both a fresh URL from mediaPicker (via the dispatched
       // event below) and a restored note whose src was already baked
       // into the saved HTML — this sync() runs on initial wire either
@@ -19317,6 +19327,34 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-06 16:44 | topics: admin-alert-reasons | AI: Claude (app) | Reasons in admin alerts: release, strike counted again, account deletion
+       Start state
+         app: index__20_.html. Worker: index__11_-1.js. Privacy and Terms in the app and LEGAL_DEFAULTS in the Worker matched word for word (compared after trimming the indentation). Admin release alerts gave no reason and release did not ask for one. Counting a strike again gave no reason. Deleting an account gave no alert and asked for no reason.
+       Work done
+         Worker. Release (handleUnpublishInner): the admin dialog has an optional reason field and the button is no longer red, because the Code of Conduct says a release is not a penalty. A reason is saved in the audit trail, added to the owner's alert and to each editor's alert (teamsOnUnpublish now takes byAdmin and says an admin did it). Counting a strike again (handleAdminStrike, strikeAct): needs a reason and the alert shows it. Deleting an account (handleAdminOwnerAction, ownerAct): needs a reason and sends an alert of kind account_deleted. Admin Code of Conduct (COC): the release line and a new line about giving reasons. TECH_NOTES: new section. [2026-12-06 16:44 | admin-alert-reasons]
+         App. Terms (Reports, Alerts and Suspension) and Privacy (Alerts) say alerts cover deleting an account and any unpublishing, that a reason is given where there is one, that excusing or counting a strike again comes with a reason, and that unpublishing a page when no rule was broken is not a strike. Same words in LEGAL_DEFAULTS. [2026-12-06 16:44 | admin-alert-reasons]
+       Improvements
+         Nothing beyond the task.
+       Fixed
+         Alerts that gave no reason for a release, a strike counted again and an account deletion. Editors of a released page now hear that an admin unpublished it.
+       Found
+         Editors of a page that was taken down still get the plain "was unpublished" alert with no reason. Left alone on purpose: the reason is written for the owner and may not suit editors. Say if you want it added.
+         The Effective date in the Terms and Privacy was 3 December 2026. Changed to 6 December 2026 in the app and in LEGAL_DEFAULTS. [2026-12-06 16:44 | admin-alert-reasons]
+       Important details
+         Release reason is optional, not required, because the Code of Conduct says a release is not a penalty. Rejected: requiring one like Take down.
+         Deletion alert uses a new kind, account_deleted. The kind suspended counts as a strike (STRIKE_SQL), which a deletion should not add.
+         Alert wording follows 4A and 4B: plain UK English, short sentences, the words the app already uses (alert, strike, excuse, unpublish).
+       Removed
+         Nothing.
+       Untested
+         Not run on Cloudflare. Checked only that the Worker parses and that the legal text in the app and the Worker is the same. The admin demo page and its mock backend were not provided and were not changed.
+       Depends on
+         The admin demo page (index.html, mock backend): the release dialog, the strike dialog and the Delete account dialog, and the Admin Code of Conduct, must match the Worker. If a version of the Terms or Privacy was published from the admin Legal editor, publish the same words there.
+       Final state
+         Release takes an optional reason. A strike counted again and a deleted account need one. All three alerts show it, and the Terms, Privacy and Admin Code of Conduct say so.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-11-13 19:25 | topics: account-divider-pink | AI: Claude (app) | Show more line in the Account sheet shows in Pink
        Start state
          webapp.html. In Pink, the thin line above Show more in the Account sheet (#logout-more-toggle) was not visible. Its colour was #f0d9e4, almost the same as the pale pink sheet (--sh-bg rgba(255,248,251,.72)).
@@ -19696,12 +19734,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        admin-alert-reasons admin actions that cost an owner something give a reason in the alert: release (optional, not a penalty), counting a strike again, deleting an account; legal text and Admin Code of Conduct to match (Worker and this app)
         splash-water       the splash mark fills like rising water: wavy surface, follows the loading bar, in the flat mark and the 3D mark (this app only)
         find-keyboard      the previous and next arrows of find boxes close the keyboard and keep it closed (this app and the Worker admin legal search)
         about-editor-bar   About now mentions the editor page bar (this app only)
         editor-page-bar    the editor's floating page bar: Statistics, Search, Find and replace, and the Editor page bar setting (this app only)
         words-tone         the friendly, welcoming tone is written into the notes for every word on screen (WORK LOG GUIDE 4B item 8 and the top note) (this app, notes only)
-        apple-music        Apple Music in Add media, the Media space, ads, the Worker and Social links (this app and the Worker)
         social-icons-30    Social links now has 30 logos: Tumblr, Medium, Substack, Ko-fi and Bandcamp added (this app)
         link-logos         Add media and Add post show platform logos in the link field instead of placeholder words (this app)
         media-picker-fit   Add media and Add post: the link field has its own row and Use sits above Cancel; tips per platform; Link logo left out of the social links picker (this app)
@@ -19829,44 +19867,33 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
        Depends on
          Nothing in the Worker. No new data collected; Privacy and Terms unchanged.
 
-     SESSION 2026-12-06 06:10 | topics: apple-music | AI: Claude (chat) | Third audit of the platform lists, tour copy of the swipe-away script
+     SESSION 2026-12-06 12:00 | topics: apple-music-removed, signin-sections | AI: Claude (chat) | Apple Music embeds removed everywhere; sign-in panel split into sections
        Start state
-         The 2026-12-05 20:35 session added Apple Music and fixed the Media nudge regex. Its Final state said nothing was run on a phone and the audit covered only the platform lists.
+         Apple Music embeds (Add media, Media space, ads, Social links logo, Worker frame-src and host lists) did not work as expected. The sign-in glass panel was one very long card.
        Work done
-         Audited every Audiomack and TikTok special case in the app and the Worker for an Apple Music counterpart (Add bar button, paste hosts, parser, embed kind, frame height classes, player title, logo rows, Social links logo, Media space p 'ap', QUICK, ad host list, Worker frame-src, ad host list and stop()). All present. One gap found and fixed below.
-       Fixed
-         The tour's own copy of PLAY_SCRIPT (const PLAY_SCRIPT near tourSwipePage) is meant to be the Worker's script unchanged, but its stop() host list lacked audiomack.com and embed.music.apple.com. Both added, so it is the same as the Worker again.
-       Found
-         Worker, comment only: the notes above PLAY_SCRIPT (embed-autoplay, embed-silence) now name Audiomack and Apple Music; the code already had them. Stamped [2026-12-06 ??:?? | apple-music].
-         Checked, no gaps: the Privacy and Terms in the app match LEGAL_DEFAULTS word for word (text compared after stripping tags); the ad host list is the same eight hosts in the app and the Worker, and TECH_NOTES says eight.
-         EINFO_REPOST_HTML names Instagram, X, TikTok and YouTube only; it never listed the music platforms, so left alone.
-       Final state
-         Not run; the edit is one string in a script text, no syntax change. Try: swipe away from a tour page that has an Audiomack or Apple Music player; the sound should stop.
+         Removed Apple Music from the app and the Worker: the parser and embed helpers, the Add bar button, paste hosts, frame height classes and player title, the Media space source, the Social links logo, the embed host in the ad list, the preview CSP and the Worker CSP and swipe/autoplay scripts, and every mention in the words on screen, Privacy and Terms defaults and notes. The earlier Apple Music log entries were trimmed to match.
        Depends on
-         Worker (worker.js) changed in comments only; uploading it is optional.
+         Upload the new Worker (index.js) so the embed host is no longer allowed on published pages. A saved note that still holds an Apple Music frame shows an empty frame there.
 
-     SESSION 2026-12-05 20:35 | topics: media-picker-fit, words-tone, apple-music, social-icons-30, link-logos | AI: Claude (chat) | Add media and Add post sheets fit, Apple Music, five more logos, tone written into the notes
+     SESSION 2026-12-05 20:35 | topics: media-picker-fit, words-tone, social-icons-30, link-logos | AI: Claude (chat) | Add media and Add post sheets fit, five more logos, tone written into the notes
        Start state
-         The Add media placeholder ran past the link field, the tip said only Spotify has playlists, the social links picker offered a Link logo next to Website, and there was no Apple Music anywhere.
+         The Add media placeholder ran past the link field, the tip said only Spotify has playlists, and the social links picker offered a Link logo next to Website.
        Work done
-         Sheets: SL_ORDER no longer lists link (SL_P keeps it, as the fallback for an unknown logo). Add media and Add post: the Use button moved out of the row to a full-width .img-pick-use above Cancel (rule next to .img-pick-cancel; the image, link and chat pickers keep .img-pick-url-go). The link fields show a row of platform logos instead of placeholder words (.img-pick-ph, PH_GLYPH and _phLogos beside PASTE_HOSTS; the input keeps a one-space placeholder so :placeholder-shown hides the row once something is typed; .img-pick-url-row got position:relative). Add media shows YouTube, Spotify, Streamable, Audiomack and Apple Music (just the one when opened from a platform button); Add post shows Instagram, X and TikTok. The media tip is per platform and hidden for YouTube and Streamable.
-         Apple Music, in Media and Social links. Media block: parseAppleMusicUrl, appleMusicEmbedUrl, _appleMusicEmbedKind (beside the Audiomack ones), the applyUrl branches, the Add bar button (data-rp-plat applemusic), PASTE_HOSTS, wireMedia classes and the .blk-media-ap rules (song 175px, album or playlist 450px). A page link music.apple.com/<country>/<album|song|playlist>/<name>/<id> becomes the same path on embed.music.apple.com, with ?i=<song id> kept for one song of an album. Artist pages have no player and are refused. Media space: p 'ap' (PN, PORD, parseLink, QUICK, AD.ap, metaOf, kindLabel, layoutStage, livetx), listed and played like Audiomack. Hosts: embed.music.apple.com is in the app's AD_ALLOWED_EMBED_HOSTS and in the preview CSP frame-src. Social links: an Apple Music logo (a beamed pair of notes) that takes a web address.
+         Sheets: SL_ORDER no longer lists link (SL_P keeps it, as the fallback for an unknown logo). Add media and Add post: the Use button moved out of the row to a full-width .img-pick-use above Cancel (rule next to .img-pick-cancel; the image, link and chat pickers keep .img-pick-url-go). The link fields show a row of platform logos instead of placeholder words (.img-pick-ph, PH_GLYPH and _phLogos beside PASTE_HOSTS; the input keeps a one-space placeholder so :placeholder-shown hides the row once something is typed; .img-pick-url-row got position:relative). Add media shows YouTube, Spotify, Streamable, Audiomack (just the one when opened from a platform button); Add post shows Instagram, X and TikTok. The media tip is per platform and hidden for YouTube and Streamable.
          Social links: five more logos (Tumblr, Medium, Substack, Ko-fi, Bandcamp), so there are 30, five full rows of six. Tumblr, Medium and Ko-fi take a handle; Substack and Bandcamp take a web address.
-         Words: Apple Music is named wherever the embed platforms are listed (Privacy, Terms, the ad sentences, the Write guide, the tour, the autoplay note, the ad message, the Media texts). The ad messages in AD_ELIGIBILITY_MESSAGES and AD_CHECK_FAILED_MSG were softened to the 4B item 8 tone. Added WORK LOG GUIDE 4B item 8 (tone) and a line in the top note.
+         Words: The ad messages in AD_ELIGIBILITY_MESSAGES and AD_CHECK_FAILED_MSG were softened to the 4B item 8 tone. Added WORK LOG GUIDE 4B item 8 (tone) and a line in the top note.
        Important details
          The placeholder is set in open(), so a change in build() alone does nothing. The Use button has its own class instead of overriding .img-pick-url-go. The logo row copies the SL_P drawings because the pickers cannot see that table; Streamable has no Social links logo, so its S is drawn only in PH_GLYPH.
-         Apple Music's embed has no event we can listen to, so Media cannot show a progress bar for it, the same as Audiomack.
        Fixed (later in the session)
-         The Worker's swipe-away script (stop()) lists the hosts it reloads to stop sound. Audiomack was missing from it, so an Audiomack player kept playing after a swipe to the next page. Now audiomack.com and embed.music.apple.com are both in it.
-         _nbNudgeHasMedia (the test behind the Media nudge) matched only YouTube, Spotify, Audiomack and Streamable links, so a note with just an Apple Music link never showed the nudge. music.apple.com added to its regex.
+         The Worker's swipe-away script (stop()) lists the hosts it reloads to stop sound. Audiomack was missing from it, so an Audiomack player kept playing after a swipe to the next page. Now audiomack.com is in it.
        Fixed (second pass)
-         The logo search in Social links matched only each logo's display name, so typing kofi or applemusic found nothing. data-sq now holds the name and the key.
+         The logo search in Social links matched only each logo's display name, so typing kofi found nothing. data-sq now holds the name and the key.
        Found
          The TikTok session's note about a Share help text that lists what a page can hold (Instagram, X, Streamable, YouTube, or Spotify) could not be matched to any text in the app or the Worker this time, so nothing was changed for it.
        Final state
-         Scripts pass a syntax check, and so does the Worker. Not run on a phone. Try: Add media with each platform's link (a song, an album with ?i=, a playlist, and a music.apple.com/<country>/song/ link, which was not tested against Apple's player; if it shows blank, those links need turning into album ?i= ones), a Spotify short link (Use disabled while it resolves), the logo row hiding when you paste; Add post; Social links (the five new logos, Apple Music with a web address); Publish as Ad with an Apple Music embed; the published page; Media (an Apple Music link in a note, opens, Open on Apple Music).
+         Scripts pass a syntax check, and so does the Worker. Not run on a phone. Try: Add media with each platform's link (a song, an album, a playlist), a Spotify short link (Use disabled while it resolves), the logo row hiding when you paste; Add post; Social links (the five new logos); the published page.
        Depends on
-         Worker index.js: AD_ALLOWED_EMBED_HOSTS, frame-src, stop() (Audiomack and Apple Music), TECH_NOTES (eight hosts) and LEGAL_DEFAULTS (the three sentences) changed. The three sentences match the app word for word. Upload the new Worker (worker.js) or Apple Music embeds are blocked on published pages and in ads. The public Privacy page (index.html) and the admin demo were not uploaded and may still list the old hosts.
+         Worker index.js: AD_ALLOWED_EMBED_HOSTS, frame-src, stop() (Audiomack), TECH_NOTES (seven hosts) and LEGAL_DEFAULTS (the three sentences) changed. The three sentences match the app word for word.
 
      SESSION 2026-12-03 15:30 | topics: signin-slides, signin-steady | AI: Claude (chat) | Sign-in card as two boxes side by side
        Start state
@@ -24749,7 +24776,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      A wrapping row of logo buttons, each a child link (a.blk-sl-it with data-sl-p = the platform and an href). Size, colour and shape are written inline on every item by applySocialLinks, so the exported page keeps them with no script.
      Block settings: data-sl-z size, data-sl-s style, data-sl-r shape, data-sl-c colour (empty = each brand's own), data-sl-g gap, data-sl-a position. */
   // [2026-12-05 20:05 | social-icons-30] changed: added Tumblr, Medium, Substack, Ko-fi and Bandcamp (30 logos, five full rows of six in the picker); Tumblr, Medium and Ko-fi take a handle, Substack and Bandcamp (each writer or band has its own address) take a web address; all five are drawn in the line style
-  // [2026-12-05 19:40 | apple-music] changed: added Apple Music (25 logos); no handle form, a typed value is a web address; the logo is a beamed pair of notes in the line style
   // [2026-12-05 | audiomack] changed: added Audiomack (25 logos); a handle becomes audiomack.com/<handle>; the logo is the real mark's shape (a waveform with a lead-in dot) redrawn in the line style, scaled like the other wide logos
   // [2026-11-02 00:09 | social-links] data table: each platform's name, brand colour, profile address start and logo drawing
   // [2026-11-02 00:47 | social-links] changed: added Reddit, Bluesky, Patreon, SoundCloud and Dribbble (24 logos, four full rows in the picker)
@@ -24775,7 +24801,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     patreon: { n: 'Patreon', c: '#ff424d', b: 'https://patreon.com/', g: '<g transform="translate(-3 -2.4) scale(1.2)" stroke-width="1.583"><circle cx="15" cy="9.5" r="5"/><path d="M5 4.5v15"/></g>' },
     soundcloud: { n: 'SoundCloud', c: '#ff5500', b: 'https://soundcloud.com/', g: '<g transform="translate(-1.267 -2.807) scale(1.076)" stroke-width="1.765"><path d="M10.5 18.5h7.300a3.200 3.200 0 0 0 .3-6.400A5.300 5.300 0 0 0 10.500 9.800z"/><path d="M3.500 15v3.500M6 13v5.500M8.300 11.500v7"/></g>' },
     audiomack: { n: 'Audiomack', c: '#ffa200', b: 'https://audiomack.com/', g: '<g transform="translate(1.56 0.6) scale(.958)" stroke-width="1.98"><path d="M3 12.3L5.2 12 6.8 14.3 9.8 8.8 11 15.7 15.2 6.8 14.4 19.4 20.4 4.4 21.5 13.3"/><circle cx=".9" cy="12" r=".75" fill="currentColor" stroke="none"/></g>' },
-    applemusic: { n: 'Apple Music', c: '#fa243c', b: '', g: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>' },
     tumblr: { n: 'Tumblr', c: '#36465d', b: 'https://tumblr.com/', g: '<path d="M14.500 20.500c-3 0-5-1.500-5-5V10H6.500V7c2.300-.8 3.500-2.500 3.700-4.500H13V7h4.500v3H13v5c0 1.300.7 2 2 2 .6 0 1.200-.2 1.800-.5l.7 2.800c-.8.6-1.700 1.200-3 1.200z"/>' },
     medium: { n: 'Medium', c: '#111111', b: 'https://medium.com/@', g: '<g transform="translate(-.5 0)"><circle cx="8" cy="12" r="4.500"/><ellipse cx="16.500" cy="12" rx="2" ry="4.500"/><path d="M21.500 8v8"/></g>' },
     substack: { n: 'Substack', c: '#ff6719', b: '', g: '<g transform="translate(0 -.5)"><path d="M4 4.500h16M4 9h16"/><path d="M4 13.500v7l8-4 8 4v-7z"/></g>' },
@@ -24788,7 +24813,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     link: { n: 'Link', c: '#5b5bd6', b: '', g: '<g transform="translate(-1.707 -1.707) scale(1.142)" stroke-width="1.663"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></g>' }
   };
   // [2026-11-02 00:09 | social-links] order of the Add a logo chips, and the size, gap and shape tables
-  var SL_ORDER = ['instagram', 'facebook', 'x', 'youtube', 'tiktok', 'linkedin', 'github', 'pinterest', 'snapchat', 'threads', 'whatsapp', 'telegram', 'spotify', 'twitch', 'discord', 'reddit', 'tumblr', 'medium', 'substack', 'bluesky', 'patreon', 'kofi', 'soundcloud', 'audiomack', 'applemusic', 'bandcamp', 'dribbble', 'email', 'phone', 'website'];
+  var SL_ORDER = ['instagram', 'facebook', 'x', 'youtube', 'tiktok', 'linkedin', 'github', 'pinterest', 'snapchat', 'threads', 'whatsapp', 'telegram', 'spotify', 'twitch', 'discord', 'reddit', 'tumblr', 'medium', 'substack', 'bluesky', 'patreon', 'kofi', 'soundcloud', 'audiomack', 'bandcamp', 'dribbble', 'email', 'phone', 'website'];
   var SL_SZ = { s: 36, m: 48, l: 60, xl: 76 };
   var SL_GAP = { s: 8, m: 14, l: 22 };
   var SL_SHAPES = [['sharp', 'Sharp'], ['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle']];
@@ -29949,12 +29974,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   });
 
   // Repost only: one add button per platform. Instagram/X use the social block,
-  // YouTube/Spotify/Streamable/Audiomack/Apple Music use the media block; the link sheet opens straight away. The delay
+  // YouTube/Spotify/Streamable/Audiomack use the media block; the link sheet opens straight away. The delay
   // lets finishInsert()'s caption focus land first so the link field keeps focus.
   document.querySelectorAll('.cv-add[data-rp-plat]').forEach(function(btn) {
     btn.addEventListener('click', function() {
       var plat = btn.dataset.rpPlat;
-      var isMedia = plat === 'youtube' || plat === 'spotify' || plat === 'streamable' || plat === 'audiomack' || plat === 'applemusic';
+      var isMedia = plat === 'youtube' || plat === 'spotify' || plat === 'streamable' || plat === 'audiomack';
       var node = insertBlock(isMedia ? 'media' : 'social');
       if (!node) return;
       setTimeout(function() {
@@ -32303,7 +32328,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       // [2026-11-25 22:20 | swipe-setting] Reader setting, kept on this phone. Turns the sideways swipe between stories in the viewer on or off.
       { t: 'sw', k: 'storySwipe', l: 'Swipe between notes', s: 'In the viewer, swipe left or right to go to the next or previous note. It follows the list you opened the note from (the Stories strip, Subscribed, Liked or Published), in the order shown. A carousel, table or video on the page still takes its own swipes. Turn off if swipes get in the way.' },
       // [2026-11-25 22:12 | embed-autoplay] Reader setting, kept on this phone. Off by default. Only for pages opened in the viewer (never the editor): the page asks (nb-autoplay) and the answer carries the setting (see _nbAutoPlayMsg).
-      { t: 'sw', k: 'autoplayEmbed', l: 'Autoplay video', s: 'When a page opens in the viewer, start the first YouTube or Streamable video on it. Spotify, Audiomack, Apple Music, Instagram, TikTok and X embeds can\u2019t be started this way and are skipped. Pages in the editor never autoplay.' }]],
+      { t: 'sw', k: 'autoplayEmbed', l: 'Autoplay video', s: 'When a page opens in the viewer, start the first YouTube or Streamable video on it. Spotify, Audiomack, Instagram, TikTok and X embeds can\u2019t be started this way and are skipped. Pages in the editor never autoplay.' }]],
     ['Navigation', [
       { t: 'chips', k: 'startOn', l: 'Open Bluebook on', o: [['library', 'Library'], ['write', 'Write'], ['share', 'Share'], ['last', 'Last screen']] },
       { t: 'sw', k: 'msgAlways', l: 'Always show Messages button', s: 'Keep the Messages button in the bottom bar all the time. Off shows it only when you have a note in Teams.', after: () => nbMsgNavSync() }]],
@@ -32661,35 +32686,41 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
 })();
 // [2026-12-06 09:46 | splash-water] The flat mark's water bounces like the 3D one: the same two springs (level and tilt), run in JS and written to --sp-lvl and --sp-rot. Only when the 3D mark did not start and reduced motion is off; with reduced motion the water just follows the bar, set in _setSplashBarPct.
 function _nbFlatWaterStart() {
+  // [2026-12-06 | splash-flat-fill] changed: the clock (window._nbFlatMs) starts at the first frame actually drawn and counts frames only (each at most 50 ms), also with reduced motion (then the water just follows the bar). bootSplash reads it instead of counting from its own start.
   try {
     const sv = document.getElementById('splash-icon-svg');
-    if (!sv || window._nbFlatSpring) return;
+    if (!sv || window._nbFlatSpring || window._nbFlatClockOn) return;
     let reduced = false;
     try { reduced = !!(window._nbSt ? window._nbSt('reduceMotion') : (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)); } catch (e) {}
-    if (reduced || document.body.classList.contains('nb-reduce-motion')) return;
-    window._nbFlatSpring = true;
-    let lvl = 0, lvlV = 0, ang = 0, angV = 0, prevTarget = 0, last = performance.now(), t0 = last;
+    if (document.body.classList.contains('nb-reduce-motion')) reduced = true;
+    window._nbFlatClockOn = true; window._nbFlatMs = 0;
+    if (!reduced) window._nbFlatSpring = true;
+    let lvl = 0, lvlV = 0, ang = 0, angV = 0, prevTarget = 0, last = 0, started = false, ms = 0;
     const W = 6.5, Z = 0.35, AW = 9, AZ = 0.25;
+    function end() { window._nbFlatSpring = false; window._nbFlatClockOn = false; }
     function frame(now) {
-      if (!document.getElementById('splash-icon-svg') || !document.getElementById('splash')) { window._nbFlatSpring = false; return; }
-      const dt = Math.min((now - last) / 1000, 0.05), el = now - t0; last = now;
+      if (!document.getElementById('splash-icon-svg') || !document.getElementById('splash')) { end(); return; }
+      let dt = 0;
+      if (started) dt = Math.min((now - last) / 1000, 0.05); else started = true;
+      last = now; ms += dt * 1000; window._nbFlatMs = ms;
       const target = window._nbSplashLvl || 0;
+      if (reduced) { if (target >= 1) { end(); return; } requestAnimationFrame(frame); return; }
       if (target >= 1 && prevTarget < 1) lvlV += 0.9; // a surge at the top, so it bounces
       prevTarget = target;
       lvlV += ((target - lvl) * W * W - 2 * Z * W * lvlV) * dt;
       lvl = Math.max(-0.05, Math.min(1.1, lvl + lvlV * dt));
-      const force = Math.max(-0.1, Math.min(0.1, lvlV * 0.35)) + Math.sin(el * 0.003) * 0.05;
+      const force = Math.max(-0.1, Math.min(0.1, lvlV * 0.35)) + Math.sin(ms * 0.003) * 0.05;
       angV += ((force - ang) * AW * AW - 2 * AZ * AW * angV) * dt;
       ang += angV * dt;
       const calm = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl)))));
       const a = lvl >= 0.999 ? 0 : Math.max(-0.16, Math.min(0.16, ang * calm));
       sv.style.setProperty('--sp-lvl', String(lvl));
       sv.style.setProperty('--sp-rot', a + 'rad');
-      if (target >= 1 && Math.abs(lvl - 1) < 0.002 && Math.abs(lvlV) < 0.01 && Math.abs(ang) < 0.01) { sv.style.setProperty('--sp-lvl', '1'); sv.style.setProperty('--sp-rot', '0rad'); window._nbFlatSpring = false; return; }
+      if (target >= 1 && Math.abs(lvl - 1) < 0.002 && Math.abs(lvlV) < 0.01 && Math.abs(ang) < 0.01) { sv.style.setProperty('--sp-lvl', '1'); sv.style.setProperty('--sp-rot', '0rad'); end(); return; }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-  } catch (e) { window._nbFlatSpring = false; }
+  } catch (e) { window._nbFlatSpring = false; window._nbFlatClockOn = false; }
 }
 function _setSplashBarPct(pct) {
   const bar = document.getElementById('splash-bar-fill');
@@ -32813,7 +32844,7 @@ let _einfoEditorHtml = null, _einfoEditorTitle = null;
 // [2026-11-27 07:13 | tiktok] changed: TikTok is named in the first line and in Add something.
 const EINFO_REPOST_HTML = `<p>Found something worth sharing on Instagram, X, TikTok, or YouTube? Instead of sending each post, clip, or song separately, paste them all into one note, put them in the order you want, and add a caption or two. Then publish it and send your friends the link.</p>
       <h3>Add something</h3>
-      <p>Scroll the bar at the top and tap what you want to add: text, a photo, a photo carousel, or a post, video, or song from Instagram, X, TikTok, Streamable, YouTube, Spotify, Audiomack, or Apple Music. For posts, videos, and songs, all you need is the link: copy it, then paste it in.</p>
+      <p>Scroll the bar at the top and tap what you want to add: text, a photo, a photo carousel, or a post, video, or song from Instagram, X, TikTok, Streamable, YouTube, Spotify, or Audiomack. For posts, videos, and songs, all you need is the link: copy it, then paste it in.</p>
       <h3>Move things around</h3>
       <ul>
         <li>Press and hold the six dots in a piece's top-right corner, then slide it where you want it.</li>
@@ -36504,10 +36535,57 @@ function _nbAuthShowSetup(ctx) {
   _nbAuthSetupCtx = ctx; _nbAuthView = 'setup';
   _nbAu('setup-qr').innerHTML = _nbQrSvg(ctx.setup.uri);
   _nbAu('setup-key').textContent = ctx.setup.secret.replace(/(.{4})(?=.)/g, '$1 ');
-  _nbAu('setup-code').value = ''; _nbAuthMsg('setup-msg', '');
+  _nbAu('setup-code').value = ''; _nbAuthMsg('setup-msg', ''); _nbPsGo('setup', 0);
   _nbAuthSyncPanels();
   try { _nbAu('account-screen').scrollTop = 0; _nbAu('account-screen-inner').scrollTop = 0; } catch (e) {} // [2026-12-03 | signin-steady] the inner box is what scrolls
 }
+// [2026-12-06 | signin-sections] Two-box panels (authenticator set-up: 'setup', Password and authenticator: 'sec'). Same behaviour as the sign-in form's _nbAuthGo and swipe: the box off screen is inert, the track follows the finger and snaps at 18% of the width.
+const _nbPs = { setup: 0, sec: 0 };
+const _nbPsHints = { setup: ['Add Bluebook to an authenticator app.', 'Type the 6-digit code it shows.'] };
+function _nbPsGo(p, i, focusId) {
+  i = i ? 1 : 0; _nbPs[p] = i;
+  const tr = _nbAu(p + '-track'), s1 = _nbAu(p + '-s1'), s2 = _nbAu(p + '-s2'), dots = _nbAu(p + '-dots');
+  if (!tr || !s1 || !s2) return;
+  tr.style.transform = i ? 'translateX(-100%)' : '';
+  s1.inert = !!i; s2.inert = !i; s1.setAttribute('aria-hidden', i ? 'true' : 'false'); s2.setAttribute('aria-hidden', i ? 'false' : 'true');
+  if (dots) { dots.children[0].classList.toggle('active', !i); dots.children[1].classList.toggle('active', !!i); }
+  _nbPsHint(p, i);
+  if (p === 'setup') { const b = _nbAu('setup-confirm'); if (b && !b.disabled) b.textContent = i ? 'Confirm' : 'Next'; }
+  if (focusId) setTimeout(function () { const e = _nbAu(focusId); if (e) { try { e.focus({ preventScroll: true }); } catch (x) {} } }, 300);
+}
+function _nbPsHint(p, i) { const h = _nbPsHints[p], n = _nbAu(p + '-note'); if (h && n) n.textContent = h[i ? 1 : 0]; }
+(function () {
+  ['setup', 'sec'].forEach(function (p) {
+    const v = document.getElementById(p + '-view'), tr = document.getElementById(p + '-track'); if (!v || !tr) return;
+    let down = false, drag = false, x0 = 0, y0 = 0, dx = 0, id = 0;
+    v.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; down = true; drag = false; x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; });
+    v.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      let mx = e.clientX - x0; const my = e.clientY - y0;
+      if (!drag) {
+        if (Math.abs(mx) < 8 || Math.abs(mx) < Math.abs(my) * 1.5) return;
+        drag = true; tr.classList.add('dragging'); try { v.setPointerCapture(id); } catch (x) {}
+        try { const a = document.activeElement; if (a && a.blur && v.contains(a)) a.blur(); } catch (x) {}
+      }
+      if (_nbPs[p] === 0 && mx > 0) mx = 0;
+      if (_nbPs[p] === 1 && mx < 0) mx = 0;
+      dx = mx;
+      _nbPsHint(p, dx < 0 ? 1 : dx > 0 ? 0 : _nbPs[p]);
+      tr.style.transform = 'translateX(calc(-' + (_nbPs[p] * 100) + '% + ' + dx + 'px))';
+    });
+    const end = function () {
+      if (!down) return; down = false;
+      if (!drag) return; drag = false;
+      tr.classList.remove('dragging');
+      const th = v.getBoundingClientRect().width * 0.18;
+      _nbPsGo(p, dx < -th ? 1 : dx > th ? 0 : _nbPs[p]);
+    };
+    v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end);
+    v.addEventListener('scroll', function () { v.scrollLeft = 0; }, { passive: true });
+  });
+})();
+// Next on box 1, Confirm on box 2.
+function nbAuthSetupPrimary() { if (!_nbPs.setup) { _nbPsGo('setup', 1, 'setup-code'); return; } nbAuthSetupConfirm(); }
 function nbAuthSetupOpenApp() {
   const ctx = _nbAuthSetupCtx; if (!ctx) return;
   const a = document.createElement('a'); a.href = ctx.setup.uri; a.rel = 'noopener';
@@ -36543,7 +36621,7 @@ async function nbAuthSetupLater() {
 // ---- Settings > Password and authenticator ----
 async function nbAuthSecurityOpen() {
   if (!nbIsSignedIn()) { openAccountScreen(); return; }
-  _nbAuthView = 'security';
+  _nbAuthView = 'security'; _nbPsGo('sec', 0);
   openAccountScreen();
   _nbAuthMsg('sec-msg', '');
   await _nbAuthSecurityRefresh();
@@ -38033,16 +38111,72 @@ function nbAccountBtnClick() {
 let _acctSplash3DCtl = null;
 function _nbStartAcctSplash3D() {
   if (_acctSplash3DCtl || typeof window.nbStart3DMark !== 'function') return;
+  const ho = window._nbHandoffMs || 0; window._nbHandoffMs = 0;
   _acctSplash3DCtl = window.nbStart3DMark(
     document.getElementById('acct-bg-3d'),
     document.getElementById('acct-icon-3d'),
-    document.getElementById('acct-icon-svg')
+    document.getElementById('acct-icon-svg'),
+    ho ? { startMs: ho } : undefined
   );
+}
+// [2026-12-06 | splash-handoff] On a fresh launch the splash's logo and name move up into the sign-in screen's logo and name, instead of fading out with the splash while the sign-in's own appear after a pause. The sign-in's mark and name are animated from where the splash's were (position and size) to their own place; the splash's are hidden in the same frame, so it reads as one mark moving. The rest of the sign-in fades in behind.
+function _nbHandoffMeasure() {
+  try {
+    const w = document.getElementById('splash-icon-wrap'), n = document.getElementById('splash-name');
+    if (!w || !n) return null;
+    const a = w.getBoundingClientRect(), b = n.getBoundingClientRect();
+    return a.width && b.width ? { w: a, n: b } : null;
+  } catch (e) { return null; }
+}
+function _nbHandoffClear() { // a later, ordinary opening of the screen plays its own entrance again
+  try {
+    const nm = document.getElementById('account-screen-name'); if (nm) { nm.style.animation = ''; nm.style.opacity = ''; }
+    const f = document.getElementById('acct-sp-fill'); if (f) { f.style.animation = ''; f.style.clipPath = ''; }
+    ['account-screen-copyright', 'account-screen-consideration'].forEach(id => { const e = document.getElementById(id); if (e) { e.style.animation = ''; e.style.opacity = ''; } });
+  } catch (e) {}
+}
+function _nbHandoffRun(m) {
+  const sc = document.getElementById('account-screen');
+  if (!m || !sc || !sc.classList.contains('open')) return;
+  const wrap = document.getElementById('acct-icon-wrap'), nm = document.getElementById('account-screen-name');
+  if (!wrap || !nm) return;
+  const aw = wrap.getBoundingClientRect(), an = nm.getBoundingClientRect();
+  if (!aw.width || !an.width) return;
+  let still = false;
+  try { still = !!(window._nbSt ? window._nbSt('reduceMotion') : (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)); } catch (e) {}
+  if (document.body.classList.contains('nb-reduce-motion')) still = true;
+  if (still || !wrap.animate) return;
+  // Already full and already there: no fill-up and no name pop, which are the entrance for an ordinary opening.
+  nm.style.animation = 'none'; nm.style.opacity = '1';
+  const fl = document.getElementById('acct-sp-fill'); if (fl) { fl.style.animation = 'none'; fl.style.clipPath = 'none'; }
+  ['splash-icon-wrap', 'splash-name'].forEach(id => { const e = document.getElementById(id); if (e) e.style.visibility = 'hidden'; });
+  sc.classList.add('nb-handoff');
+  const spl = document.getElementById('splash'); if (spl) spl.classList.add('nb-handoff'); // see-through, so the sign-in's opaque photo is what shows behind (never the app)
+  const ease = 'cubic-bezier(.22,.8,.25,1)', MS = 720;
+  function move(el, from, to) {
+    const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2), k = from.width / to.width;
+    el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: MS, easing: ease });
+  }
+  move(wrap, m.w, aw); move(nm, m.n, an);
+  // [2026-12-06 | splash-handoff] The rest of the two screens switch the same way. Splash side: the tagline drifts down and the bar shrinks away as they fade, the footer line drops out; the copyright is the same line in the same place on both screens, so it simply stays (the sign-in's is shown at once, the splash's hidden). Sign-in side: the card rises in, the footer line slides up where the splash's was, the back button and the particles fade in.
+  const go = (id, frames, o) => { const e = document.getElementById(id); if (e && e.animate) e.animate(frames, Object.assign({ easing: ease, fill: 'both' }, o)); return e; };
+  go('splash-tagline', [{ opacity: 1, transform: 'translateX(-50%) translateY(0)' }, { opacity: 0, transform: 'translateX(-50%) translateY(22px)' }], { duration: 380 });
+  go('splash-bar-wrap', [{ opacity: 1, transform: 'translateX(-50%) scaleX(1)' }, { opacity: 0, transform: 'translateX(-50%) scaleX(.15)' }], { duration: 340 });
+  go('splash-consideration', [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 320 });
+  const spc = document.getElementById('splash-copyright'); if (spc) spc.style.visibility = 'hidden';
+  const acp = document.getElementById('account-screen-copyright'); if (acp) { acp.style.animation = 'none'; acp.style.opacity = '1'; }
+  const acn = document.getElementById('account-screen-consideration'); if (acn) { acn.style.animation = 'none'; acn.style.opacity = '1'; }
+  go('account-screen-consideration', [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 460, delay: 220, fill: 'backwards' });
+  go('account-screen-card', [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 560, delay: 200, fill: 'backwards' });
+  go('account-screen-back-btn', [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 380, delay: 320, fill: 'backwards' });
+  go('acct-bg-3d', [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out', fill: 'backwards' });
+  setTimeout(() => { try { sc.classList.remove('nb-handoff'); } catch (e) {} }, 480); // the splash has faded out and been removed by now (420 ms)
 }
 function _nbStopAcctSplash3D() {
   if (_acctSplash3DCtl) { _acctSplash3DCtl.stop(); _acctSplash3DCtl = null; }
 }
 function openAccountScreen(focusInvite) {
+  if (!window._nbHandoffMs) _nbHandoffClear();
   try { _nbSelDrop(); } catch (e) {} // the Account screen covers the Library; don't leave its selection FABs floating over it
   try { if (window._nbSplashBgRefresh) window._nbSplashBgRefresh(); } catch (e) {} // re-decode the background before it shows
   nbRenderAccountDialog();
@@ -38369,7 +38503,14 @@ async function hideSplash() {
   // Every fresh launch lands on the sign-in screen (signed in or not) until Back is
   // tapped; a quick resume from the background keeps whatever screen they were on.
   // Opened last so the scroll lock it takes isn't undone by unlockScroll() above.
-  if (!window.__nbIsLikelyResume) { window._nbLaunchHold = true; openAccountScreen(); }
+  if (!window.__nbIsLikelyResume) {
+    window._nbLaunchHold = true;
+    let ho = null;
+    try { ho = _nbHandoffMeasure(); window._nbHandoffMs = ho && window._nbSplashCtl && window._nbSplashCtl.clock ? window._nbSplashCtl.clock() : 0; } catch (e) { ho = null; window._nbHandoffMs = 0; }
+    openAccountScreen();
+    try { _nbHandoffRun(ho); } catch (e) {}
+    window._nbHandoffMs = 0;
+  }
 }
 // Matches the original's boot sequence: a 3200ms minimum floor for the
 // splash (so the name/tagline/copyright don't flash by unread on a fast
@@ -38414,27 +38555,31 @@ async function hideSplash() {
   // the theme IIFE above from the timestamp _nbBindAppResumeListener
   // records). A real fresh launch still gets the full sequence.
   const isResume = !!window.__nbIsLikelyResume;
-  const minSplashPromise = new Promise(resolve => setTimeout(resolve, isResume ? 0 : 3200));
+  // [2026-12-06 | splash-3d-inplace] changed: the 3.2 s floor starts when the mark's animation starts (its first drawn frame), not when boot begins; minStart(ms) is called from the poll below, or at once when the wait ends without an animation.
+  let minStart = null;
+  const minSplashPromise = isResume ? new Promise(resolve => setTimeout(resolve, 0)) : new Promise(resolve => { minStart = ms => { minStart = null; setTimeout(resolve, ms); }; });
   const bootWorkPromise = (async () => {
     if (isResume) { _setSplashBarPct(92); return; }
     // [2026-11-13 12:35 | splash-bar] changed: the bar follows the 3D mark's turn (8% to 92% over the half rotation) instead of a random timer, so it no longer finishes before the logo does
     // 3D not started yet: bar waits at 8%. No 3D (reduced motion, no WebGL): it follows the clock over the same half-rotation time. The hold releasing (half turn done, or its 8 s cap) also counts as done, except with no 3D, where the hold is released at once.
     let held = false;
     try { window._nbSplashHold.then(() => { held = true; }); } catch (e) { held = true; }
-    const barT0 = performance.now();
     await new Promise(res => {
       const iv = setInterval(() => {
         const ctl = window._nbSplashCtl;
         let f = 0;
+        if (minStart && ((ctl && ctl.progress && ctl.progress() > 0) || (window._nbFlatMs || 0) > 0)) minStart(3200);
         if (ctl && ctl.progress) f = ctl.progress();
-        else if (ctl === null) f = Math.min(1, (performance.now() - barT0) / 3500);
+        else if (ctl === null) f = Math.min(1, (window._nbFlatMs || 0) / 3500); // [2026-12-06 | splash-flat-fill] the flat mark's clock, which starts at its first drawn frame
         if (held && ctl !== null) f = 1;
         _setSplashBarPct(8 + 84 * f);
         if (f >= 1) { clearInterval(iv); res(); }
       }, 50);
     });
   })();
-  await Promise.all([bootWorkPromise, minSplashPromise]);
+  await bootWorkPromise;
+  if (minStart) minStart(0);
+  await minSplashPromise;
   _setSplashBarPct(100);
   setTimeout(hideSplash, isResume ? 0 : 200);
 })();
@@ -41083,7 +41228,7 @@ function _pubTeamsHistView(open) {
 // Look at an earlier version before restoring it: the page opens full screen in the story viewer, with Restore in its header.
 // The frame has no same-origin right and the page gets a policy that blocks every network call, so an old page's scripts can run (carousels, tabs) but can't reach the app or send anything out.
 let _pubTeamsPrevV = null, _pubTeamsPrevUrl = null;
-const _PUB_TM_PREV_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data: blob:; font-src data:; media-src data: blob:; frame-src https://www.youtube.com https://www.instagram.com https://open.spotify.com https://audiomack.com https://www.audiomack.com https://platform.twitter.com https://streamable.com https://www.tiktok.com https://embed.music.apple.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const _PUB_TM_PREV_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data: blob:; font-src data:; media-src data: blob:; frame-src https://www.youtube.com https://www.instagram.com https://open.spotify.com https://audiomack.com https://www.audiomack.com https://platform.twitter.com https://streamable.com https://www.tiktok.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const _NB_SV_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';
 function _pubTeamsVerWhen(v) { try { return new Date(v.savedAt || v.ts).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
 async function _pubTeamsPreview(v, btn) {
@@ -46679,12 +46824,11 @@ function _pubCopyUrl() {
 // identical rather than "close enough".
 // Mirrors the worker's AD_ALLOWED_EMBED_HOSTS — see that file for why this
 // is an exact host match (the src is always generated by our own parsers,
-// never typed in by hand). Write and Share ads allow the same eight hosts.
+// never typed in by hand). Write and Share ads allow the same seven hosts.
 // [2026-11-27 07:09 | tiktok] changed: www.tiktok.com added, so a TikTok post is allowed in an ad like Instagram and X (the Worker list has it too).
 const AD_ALLOWED_EMBED_HOSTS = new Set([
   'www.youtube.com', 'www.instagram.com', 'open.spotify.com',
   'audiomack.com',         // audiomackEmbedUrl()
-  'embed.music.apple.com', // appleMusicEmbedUrl()
   'platform.twitter.com',  // _socialEmbedSpec('x')
   'www.tiktok.com',        // _socialEmbedSpec('tiktok')
   'streamable.com'         // streamableEmbedUrl()
@@ -46735,7 +46879,7 @@ const AD_ELIGIBILITY_MESSAGES = {
   'pay-not-allowed': 'Please remove any payment blocks. Ads can\u2019t ask for payments.',
   'invalid-image-src': 'One of your images has a link we can\u2019t use. Please check it.',
   'invalid-embed-src': 'One of your media or post embeds has a link we can\u2019t use. Please check it.',
-  'non-allowed-embed': 'For an ad, please add your media and posts with the editor\u2019s own tools. YouTube, Spotify, Audiomack, Apple Music, Instagram, X, TikTok and Streamable all work.',
+  'non-allowed-embed': 'For an ad, please add your media and posts with the editor\u2019s own tools. YouTube, Spotify, Audiomack, Instagram, X, TikTok and Streamable all work.',
   'duplicate-platform-embed': 'An ad can have one embed from each platform. Please remove the extra one.',
   'parse-failed': AD_CHECK_FAILED_MSG
 };
@@ -49425,7 +49569,7 @@ function _nbNudgeHasMedia(notes) {
   const key = notes.map(function (n) { return n.id + ':' + (n.updatedAt || 0); }).join(',');
   const m = _nbNudgeMemo.__media;
   if (m && m.k === key) return m.v;
-  const re = /youtu\.be|youtube\.com|youtube-nocookie\.com|spotify\.com|audiomack\.com|music\.apple\.com|streamable\.com/i;
+  const re = /youtu\.be|youtube\.com|youtube-nocookie\.com|spotify\.com|audiomack\.com|streamable\.com/i;
   const v = notes.some(function (n) { return re.test(n.content || ''); });
   _nbNudgeMemo.__media = { k: key, v: v };
   return v;
@@ -49685,7 +49829,7 @@ function _nbNudgeList(st, notes, now) {
       label: 'Turn on', go: function () { window._nbStPut('autoplayEmbed', true); try { window._nbStRefresh(); } catch (x) {} _nbNudgeSeen('autoplay'); showToast('Autoplay is on'); nbNudgeRender(); } });
   }
   if (!(st.seen && st.seen.media) && _nbNudgeHasMedia(notes)) {
-    L.push({ id: 'media', title: 'Play your media in one place', body: 'Some of your notes have YouTube, Spotify, Audiomack, Apple Music or Streamable links. Media gathers them into one list.',
+    L.push({ id: 'media', title: 'Play your media in one place', body: 'Some of your notes have YouTube, Spotify, Audiomack or Streamable links. Media gathers them into one list.',
       label: 'Open Media', go: function () { nbOpenMedia(); } });
   }
   if (window.nbLock && !window.nbLock.enabled() && notes.length >= 3) {
@@ -51544,8 +51688,7 @@ async function _chImSend(p) {
   const ME_SUB = 'tour-user', ME_ID = 'tour-u0';
   // [2026-11-28 | tour-swipe] The real Worker adds the page side of the note swipe (SWIPE_SCRIPT) and of Autoplay (PLAY_SCRIPT) to every page it serves. The tour's sample pages are built here, so they had neither and never sent nb-sw. These are the Worker's own scripts, copied unchanged (keep them in step with the Worker).
   const SWIPE_SCRIPT = "<script>(function(){var d=document,W=window;if(W.parent===W)return;var on=false,st=null,mode=0;function tell(p,x,v){try{W.parent.postMessage({type:\"nb-sw\",p:p,x:x||0,v:v||0},\"*\")}catch(e){}}W.addEventListener(\"message\",function(e){var m=e.data;if(e.source===W.parent&&m&&m.type===\"nb-sw-cfg\")on=m.on===true});function owned(el,dx){for(;el&&el!==d.documentElement;el=el.parentElement){var n=el.nodeName;if(n===\"INPUT\"||n===\"TEXTAREA\"||n===\"SELECT\"||n===\"VIDEO\"||n===\"AUDIO\"||n===\"CANVAS\"||n===\"IFRAME\"||el.isContentEditable||(el.hasAttribute&&el.hasAttribute(\"data-nb-noswipe\")))return true;var ox=W.getComputedStyle(el).overflowX;if((ox===\"auto\"||ox===\"scroll\")&&el.scrollWidth>el.clientWidth+1){var mx=el.scrollWidth-el.clientWidth;if(dx<0?el.scrollLeft<mx-1:el.scrollLeft>1)return true}}return false}function flush(){if(st){st.raf=0;tell(\"m\",st.dx-st.bx)}}d.addEventListener(\"touchstart\",function(e){st=null;mode=0;if(!on||e.touches.length!==1)return;var t=e.touches[0];st={x:t.screenX,y:t.clientY,el:e.target,lx:t.screenX,lt:Date.now(),v:0,dx:0,bx:0,raf:0}},{passive:true,capture:true});d.addEventListener(\"touchmove\",function(e){if(!st||mode===2)return;if(e.touches.length!==1){if(mode===1)tell(\"c\");mode=2;return}var t=e.touches[0],dx=t.screenX-st.x,dy=t.clientY-st.y;if(mode===0){var ax=Math.abs(dx),ay=Math.abs(dy);if(ax<10&&ay<10)return;if(ay>=ax||owned(st.el,dx)){mode=2;return}mode=1;st.bx=dx;tell(\"s\")}if(e.cancelable)e.preventDefault();var n=Date.now();if(n>st.lt)st.v=(t.screenX-st.lx)/(n-st.lt);st.lx=t.screenX;st.lt=n;st.dx=dx;if(!st.raf)st.raf=W.requestAnimationFrame(flush)},{passive:false,capture:true});d.addEventListener(\"touchend\",function(){if(st&&mode===1)tell(\"e\",st.dx-st.bx,Date.now()-st.lt>80?0:st.v);st=null;mode=0},{passive:true,capture:true});d.addEventListener(\"touchcancel\",function(){if(st&&mode===1)tell(\"c\");st=null;mode=0},{passive:true,capture:true});tell(\"r\")})()<\/script>";
-  // [2026-12-06 06:10 | apple-music] changed: the tour copy of PLAY_SCRIPT now matches the Worker: stop() also reloads audiomack.com and embed.music.apple.com frames, so a song stops on a swipe away in the tour too.
-  const PLAY_SCRIPT = "<script>(function(){var d=document,W=window;if(W.parent===W)return;function go(){var els=d.querySelectorAll(\"iframe\");for(var i=0;i<els.length;i++){var el=els[i],u;try{u=new URL(el.getAttribute(\"src\")||\"\",W.location.href)}catch(x){continue}var h=u.hostname;if(h.indexOf(\"www.\")===0)h=h.slice(4);if(h===\"youtube.com\"||h===\"youtube-nocookie.com\"||h===\"streamable.com\"){if(u.searchParams.get(\"autoplay\")===\"1\")return;u.searchParams.set(\"autoplay\",\"1\");if(h.indexOf(\"youtube\")===0)u.searchParams.set(\"playsinline\",\"1\");el.setAttribute(\"src\",u.toString());return}}}function rl(el){var s=el.getAttribute(\"src\");if(!s)return;el.setAttribute(\"src\",\"about:blank\");setTimeout(function(){el.setAttribute(\"src\",s)},60)}W.addEventListener(\"blur\",function(){setTimeout(function(){var a=d.activeElement;if(a&&a.nodeName===\"IFRAME\")a._nbT=1},0)});function stop(){var els=d.querySelectorAll(\"iframe,video,audio\");for(var i=0;i<els.length;i++){var el=els[i],n=el.nodeName;if(n===\"VIDEO\"||n===\"AUDIO\"){try{el.pause()}catch(x){}continue}var u;try{u=new URL(el.getAttribute(\"src\")||\"\",W.location.href)}catch(x){continue}if(u.searchParams.get(\"autoplay\")===\"1\"){u.searchParams.delete(\"autoplay\");el.setAttribute(\"src\",u.toString());continue}var h=u.hostname;if(h.indexOf(\"www.\")===0)h=h.slice(4);if(el._nbT||h===\"youtube.com\"||h===\"youtube-nocookie.com\"||h===\"open.spotify.com\"||h===\"audiomack.com\"||h===\"embed.music.apple.com\"||h===\"streamable.com\"||h===\"tiktok.com\"){el._nbT=0;rl(el)}}}W.addEventListener(\"message\",function(e){var m=e.data;if(e.source!==W.parent||!m||m.type!==\"nb-autoplay-cfg\")return;if(m.on===false){stop();return}if(m.on!==true)return;if(d.readyState===\"complete\")go();else W.addEventListener(\"load\",go)});try{W.parent.postMessage({type:\"nb-autoplay\"},\"*\")}catch(e){}})()<\/script>";
+  const PLAY_SCRIPT = "<script>(function(){var d=document,W=window;if(W.parent===W)return;function go(){var els=d.querySelectorAll(\"iframe\");for(var i=0;i<els.length;i++){var el=els[i],u;try{u=new URL(el.getAttribute(\"src\")||\"\",W.location.href)}catch(x){continue}var h=u.hostname;if(h.indexOf(\"www.\")===0)h=h.slice(4);if(h===\"youtube.com\"||h===\"youtube-nocookie.com\"||h===\"streamable.com\"){if(u.searchParams.get(\"autoplay\")===\"1\")return;u.searchParams.set(\"autoplay\",\"1\");if(h.indexOf(\"youtube\")===0)u.searchParams.set(\"playsinline\",\"1\");el.setAttribute(\"src\",u.toString());return}}}function rl(el){var s=el.getAttribute(\"src\");if(!s)return;el.setAttribute(\"src\",\"about:blank\");setTimeout(function(){el.setAttribute(\"src\",s)},60)}W.addEventListener(\"blur\",function(){setTimeout(function(){var a=d.activeElement;if(a&&a.nodeName===\"IFRAME\")a._nbT=1},0)});function stop(){var els=d.querySelectorAll(\"iframe,video,audio\");for(var i=0;i<els.length;i++){var el=els[i],n=el.nodeName;if(n===\"VIDEO\"||n===\"AUDIO\"){try{el.pause()}catch(x){}continue}var u;try{u=new URL(el.getAttribute(\"src\")||\"\",W.location.href)}catch(x){continue}if(u.searchParams.get(\"autoplay\")===\"1\"){u.searchParams.delete(\"autoplay\");el.setAttribute(\"src\",u.toString());continue}var h=u.hostname;if(h.indexOf(\"www.\")===0)h=h.slice(4);if(el._nbT||h===\"youtube.com\"||h===\"youtube-nocookie.com\"||h===\"open.spotify.com\"||h===\"audiomack.com\"||h===\"streamable.com\"||h===\"tiktok.com\"){el._nbT=0;rl(el)}}}W.addEventListener(\"message\",function(e){var m=e.data;if(e.source!==W.parent||!m||m.type!==\"nb-autoplay-cfg\")return;if(m.on===false){stop();return}if(m.on!==true)return;if(d.readyState===\"complete\")go();else W.addEventListener(\"load\",go)});try{W.parent.postMessage({type:\"nb-autoplay\"},\"*\")}catch(e){}})()<\/script>";
   const tourSwipePage = html => { const tag = SWIPE_SCRIPT + PLAY_SCRIPT, i = html.lastIndexOf('</body>'); return i < 0 ? html + tag : html.slice(0, i) + tag + html.slice(i); };
   // [2026-11-29 | tour-comments] The Worker adds the comments button and sheet to every page that has Show comments on. The tour's sample pages are built here, so they had none. These are the Worker's own
   // COMMENTS_PAGE_CSS / _HTML / _JS, copied unchanged (keep them in step with the Worker). The sheet talks to the app through the nb-cm messages, which the stand-in server below answers.
@@ -54963,8 +55106,11 @@ nbRenderCanvas();
 // their own schedule. Returns a {stop} controller, or null if the flourish
 // couldn't start (reduced-motion, no THREE, no WebGL, missing elements) —
 // callers should treat null as "the flat SVG/CSS mark stays as-is".
-window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
+window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
   'use strict';
+  // [2026-12-06 | splash-flat-fill] opts.flat: the splash keeps its flat mark at full size from the first frame and the water fills it in place (no 3D mark swapping in and scaling up from nothing). Same springs, same clock; they write --sp-lvl / --sp-rot on the flat mark instead of moving a clipping plane. The 3D background still runs.
+  var flat = !!(opts && opts.flat);
+  var startMs = (opts && opts.startMs) || 0; // [2026-12-06 | splash-handoff] the Account screen's mark carries on from where the splash's mark stopped (same turn and wobble), so the two are one mark
   try {
     if (window._nbSt ? window._nbSt('reduceMotion') : (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return null;
     if (typeof THREE === 'undefined') return null;
@@ -55107,7 +55253,11 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
     function initIcon() {
       iconRenderer = new THREE.WebGLRenderer({ canvas: iconCanvas, alpha: true, antialias: true });
       iconRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      iconRenderer.setSize(120, 120, false);
+      // [2026-12-06 | splash-3d-inplace] the 3D mark is drawn 1.188x larger than its box (the canvas overhangs it evenly) so it matches the flat mark's size: the flat mark fades into it in place instead of shrinking
+      var baseSz = parseInt(iconSvg.getAttribute('width'), 10) || 120, sideSz = Math.round(baseSz * 1.188);
+      iconCanvas.style.width = iconCanvas.style.height = sideSz + 'px';
+      iconCanvas.style.left = iconCanvas.style.top = (-(sideSz - baseSz) / 2) + 'px';
+      iconRenderer.setSize(sideSz, sideSz, false);
       iconRenderer.localClippingEnabled = true;
       iconScene = new THREE.Scene();
       iconCamera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -55157,7 +55307,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
       bar2.rotation.z = ANGLE;
       bar2.position.set(0.8, -0.65, 0.15);
       iconGroup.add(bar2);
-      iconGroup.scale.setScalar(0.001);
+      iconGroup.scale.setScalar(1); // [2026-12-06 | splash-3d-inplace] no zoom-in: full size from the first frame
       iconScene.add(iconGroup);
 
       iconCanvas.classList.add('on');
@@ -55172,7 +55322,8 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
     // splash down, rather than guessing a fixed delay that'd drift out
     // of sync if ROT_SPEED ever changes.
     var HALF_SPIN_MS = Math.PI / ROT_SPEED;
-    var halfSpin = new Promise(function (resolve) { setTimeout(resolve, HALF_SPIN_MS); });
+    // [2026-12-06 | splash-fill-steady] changed: the half turn is counted on the mark's own clock (frames drawn, each at most 50 ms), not wall time, so a stall while the page loads no longer eats it. Resolved in loop().
+    var halfSpinResolve = null, halfSpin = new Promise(function (resolve) { halfSpinResolve = resolve; });
     function easeOutBack(x) {
       // Gentler overshoot than the textbook constant (1.70158) — enough
       // to feel springy without the peak scale pushing the mark's edges
@@ -55192,6 +55343,13 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
       var force = Math.max(-0.1, Math.min(0.1, lvlV * 0.35)) + Math.sin(elapsed * 0.003) * 0.05;
       angV += ((force - ang) * AW * AW - 2 * AZ * AW * angV) * dt;
       ang += angV * dt;
+      if (flat) {
+        var calmF = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl)))));
+        var aF = lvl >= 0.999 ? 0 : Math.max(-0.16, Math.min(0.16, ang * calmF));
+        iconSvg.style.setProperty('--sp-lvl', String(lvl));
+        iconSvg.style.setProperty('--sp-rot', aF + 'rad');
+        return;
+      }
       if (lvl >= 0.999) { waterPlane.normal.set(0, -1, 0); waterPlane.constant = 99; return; } // full: nothing is cut
       var calm = Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, lvl))))); // flat at the very start and end
       var a = Math.max(-0.16, Math.min(0.16, ang * calm));
@@ -55200,27 +55358,30 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
     }
     function tickIcon(elapsed, dt) {
       tickWater(elapsed, dt);
-      var p = Math.min(1, elapsed / ICON_ENTRANCE);
-      iconGroup.scale.setScalar(Math.max(0.001, easeOutBack(p)));
       iconGroup.rotation.y = elapsed * ROT_SPEED;
       iconGroup.rotation.x = Math.sin(elapsed * 0.0006) * 0.12;
       iconRenderer.render(iconScene, iconCamera);
     }
 
     // ---- Loop + teardown ----
-    var raf = null, running = true, startT = performance.now(), lastT = startT;
+    // [2026-12-06 | splash-fill-steady] The clock starts at the first frame actually drawn and only counts frames (each capped at 50 ms). It used to start when this was set up, before the WebGL set-up and the rest of the page's start-up: after the stall the first frame found most of the half turn already gone, so the fill ran in a rush.
+    var raf = null, running = true, clockMs = startMs, started = false, lastT = 0, bgLost = false;
     function loop(now) {
       if (!running) return;
-      var dt = Math.min((now - lastT) / 1000, 0.05);
+      var dt = 0;
+      if (started) dt = Math.min((now - lastT) / 1000, 0.05); else started = true;
       lastT = now;
-      var elapsed = now - startT;
-      tickBg(dt, elapsed / 1000);
-      tickIcon(elapsed, dt);
+      clockMs += dt * 1000;
+      var elapsed = clockMs;
+      if (elapsed >= HALF_SPIN_MS && halfSpinResolve) { halfSpinResolve(); halfSpinResolve = null; }
+      if (!bgLost) tickBg(dt, elapsed / 1000);
+      if (flat) tickWater(elapsed, dt); else tickIcon(elapsed, dt);
       raf = requestAnimationFrame(loop);
     }
     var ctlRef = null;
     function stopSplash3D() {
       running = false;
+      if (flat) window._nbFlatSpring = false;
       try { var wl = window._nbWaterCtls, wi = wl ? wl.indexOf(ctlRef) : -1; if (wi >= 0) wl.splice(wi, 1); } catch (e) {}
       if (raf) cancelAnimationFrame(raf);
       try {
@@ -55232,20 +55393,23 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg) {
     }
 
     initBg();
-    initIcon();
+    if (!flat) initIcon();
+    if (flat) window._nbFlatSpring = true; // the spring in tickWater owns --sp-lvl; _setSplashBarPct must not write it
     // If the GPU drops either WebGL context (memory pressure, app switch), the canvases go blank and the flat logo stays hidden: fall back to the flat mark.
     function onGlLost(e) {
       try { e.preventDefault(); } catch (err) {}
+      if (flat) { bgLost = true; try { bgCanvas.classList.remove('on'); } catch (err) {} return; } // the flat mark does not need the GPU: the fill and the clock carry on
       stopSplash3D();
       try { iconCanvas.classList.remove('on'); bgCanvas.classList.remove('on'); iconSvg.classList.remove('hidden-3d'); } catch (err) {}
     }
     bgCanvas.addEventListener('webglcontextlost', onGlLost);
-    iconCanvas.addEventListener('webglcontextlost', onGlLost);
+    if (!flat) iconCanvas.addEventListener('webglcontextlost', onGlLost);
     raf = requestAnimationFrame(loop);
+    if (startMs && !flat) { try { tickBg(0, clockMs / 1000); tickIcon(clockMs, 0); } catch (e) {} } // draw once now, so the mark is on screen in the very first paint of the hand-off
 
     // [2026-11-13 12:35 | splash-bar] progress(): how far the mark has turned toward its half rotation, 0 to 1; the splash bar follows it
-    function progress() { return Math.min(1, (performance.now() - startT) * ROT_SPEED / Math.PI); }
-    ctlRef = { stop: stopSplash3D, halfSpin: halfSpin, progress: progress, setLevel: function (f) { f = Math.max(0, Math.min(1, f)); if (f >= 1 && lvlTarget < 1 && followed) lvlV += 0.9; /* a surge as it reaches the top, so it bounces */ followed = true; lvlTarget = f; } };
+    function progress() { return Math.min(1, clockMs * ROT_SPEED / Math.PI); }
+    ctlRef = { stop: stopSplash3D, halfSpin: halfSpin, progress: progress, clock: function () { return clockMs; }, setLevel: function (f) { f = Math.max(0, Math.min(1, f)); if (f >= 1 && lvlTarget < 1 && followed) lvlV += 0.9; /* a surge as it reaches the top, so it bounces */ followed = true; lvlTarget = f; } };
     // [2026-12-06 09:35 | splash-water] Only the startup splash (and its tour-exit copy) follow the bar; they start from where it already is.
     if (iconSvg.id === 'splash-icon-svg') { (window._nbWaterCtls = window._nbWaterCtls || []).push(ctlRef); followed = true; lvlTarget = window._nbSplashLvl || 0; }
     else { followed = true; lvlTarget = 1; lvl = 1; } // the Account screen (the launch sign-in) shows the full mark: the water is the splash's, so it is not played again
@@ -55283,7 +55447,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
 </script>
 <script id="md-js">
 /* ===================== Media space =====================
-   Opened from the dashes on the Library title. Scans every note's embeds and links (YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram,
+   Opened from the dashes on the Library title. Scans every note's embeds and links (YouTube, Spotify, Audiomack, Streamable, Instagram,
    X, TikTok) into a library, with playlists, a mini-player and a now-playing screen. One iframe lives in #md-stage for the whole session,
    so the mini-player and the full screen share it. Per-source adapters talk to the embeds by postMessage. A progress bar is
    only ever shown when the source has actually reported a position; sources that can't report (Instagram, X, TikTok) get no bar. */
@@ -55294,12 +55458,11 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   var RK = nbEmbedRetryKit(); // shared with the editor's embed retry (host script, above NB_PRISTINE_TEMPLATE)
   var META_KEY = 'nb_media_meta_v1';
   // [2026-11-27 07:09 | tiktok] TikTok posts are listed like Instagram and X posts. SOC marks the sources that show as a post in a frame.
-  var PN = { yt: 'YouTube', sp: 'Spotify', am: 'Audiomack', ap: 'Apple Music', st: 'Streamable', ig: 'Instagram', x: 'X', tt: 'TikTok', va: 'Voice notes' };
-  var PORD = ['va', 'sp', 'am', 'ap', 'yt', 'st', 'ig', 'x', 'tt'];
+  var PN = { yt: 'YouTube', sp: 'Spotify', am: 'Audiomack', st: 'Streamable', ig: 'Instagram', x: 'X', tt: 'TikTok', va: 'Voice notes' };
+  var PORD = ['va', 'sp', 'am', 'yt', 'st', 'ig', 'x', 'tt'];
   var SOC = { ig: 1, x: 1, tt: 1 };
   // [2026-12-05 | audiomack] Audiomack songs, albums and playlists are listed like Spotify ones and play in Audiomack's own player in a frame (no title lookup, no progress bar), the way TikTok posts do.
   var AMK = { song: 'Song', album: 'Album', playlist: 'Playlist' };
-  // [2026-12-05 20:20 | apple-music] Apple Music songs, albums and playlists (p 'ap') are listed and played exactly like Audiomack ones: Apple's own embed player in a frame, no title lookup, no progress bar. AMK names their kinds too.
   var SPK = { track: 'Song', episode: 'Episode', album: 'Album', playlist: 'Playlist', show: 'Podcast', artist: 'Artist' };
   var TABS = [['audio', 'Audio', 'audio'], ['videos', 'Videos', 'video'], ['albums', 'Albums', 'album'], ['playlists', 'Playlists', '']];
 
@@ -55418,16 +55581,6 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
       if (['song', 'album', 'playlist'].indexOf(ak) < 0 || !okp.test(aa || '') || !okp.test(asl || '')) return null;
       return mk('am', ak === 'song' ? 'audio' : 'album', aa + '/' + asl, ak, 'https://audiomack.com/' + aa + '/' + ak + '/' + asl);
     }
-    // [2026-12-05 20:20 | apple-music] Apple Music song, album and playlist links, and the embed.music.apple.com address an Apple Music block is saved with (?i=<song id> keeps one song of an album). A song is audio; an album or playlist is an album.
-    if (host === 'music.apple.com' || host === 'embed.music.apple.com') {
-      var ac = P[0] || '', akd = P[1] || '', aid = P[P.length - 1] || '', asg = P.length === 4 ? P[2] : '', ai = u.searchParams.get('i') || '';
-      if (P.length < 3 || P.length > 4 || !/^[a-z][a-z]$/.test(ac) || ['album', 'song', 'playlist'].indexOf(akd) < 0) return null;
-      if (!/^[0-9]{5,}$/.test(aid) && !/^pl[.][A-Za-z0-9._-]+$/.test(aid)) return null;
-      if (asg && !/^[A-Za-z0-9._%~-]+$/.test(asg)) return null;
-      if (!/^[0-9]{5,}$/.test(ai)) ai = '';
-      var apath = ac + '/' + akd + '/' + (asg ? asg + '/' : '') + aid + (ai ? '?i=' + ai : '');
-      return mk('ap', (akd === 'song' || ai) ? 'audio' : 'album', apath, (akd === 'song' || ai) ? 'song' : akd, 'https://music.apple.com/' + apath);
-    }
     if (host === 'streamable.com') {
       id = (['e', 'o', 's'].indexOf(P[0]) >= 0) ? (P[1] || '') : (P[0] || '');
       if (!/^[A-Za-z0-9]{4,12}$/.test(id) || ['login', 'signup', 'upload', 'about', 'privacy', 'terms', 'contact', 'pricing', 'help', 'settings', 'account', 'profile'].indexOf(id.toLowerCase()) >= 0) return null;
@@ -55457,7 +55610,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   }
 
   // [2026-11-27 07:09 | tiktok] changed: tiktok added, so TikTok links are found in notes.
-  var QUICK = /youtu|spotify|audiomack|music\.apple\.com|streamable|instagram|instagr\.am|twitter\.com|x\.com|tiktok/i;
+  var QUICK = /youtu|spotify|audiomack|streamable|instagram|instagr\.am|twitter\.com|x\.com|tiktok/i;
   // Reads the media links out of a list of { id, title, content } notes.
   var SCACHE = new Map(); // note id -> { c: content it was parsed from, r: found links }
   function scanNotes(notes) {
@@ -55709,8 +55862,8 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   /* ---------- metadata ---------- */
   function getIt(k) { return MD.items.get(k) || MD.pit.get(k) || null; }
   // [2026-11-27 07:09 | tiktok] changed: posts are told apart with SOC (Instagram, X, TikTok), so TikTok has no title lookup and reads as a Post.
-  function metaOf(it) { return (SOC[it.p] || it.p === 'va' || it.p === 'am' || it.p === 'ap') ? {} : (meta[it.k] || {}); }
-  function kindLabel(it) { return (it.p === 'am' || it.p === 'ap') ? (AMK[it.spk] || PN[it.p]) : it.p === 'sp' ? (SPK[it.spk] || 'Spotify') : SOC[it.p] ? 'Post' : 'Video'; }
+  function metaOf(it) { return (SOC[it.p] || it.p === 'va' || it.p === 'am') ? {} : (meta[it.k] || {}); }
+  function kindLabel(it) { return it.p === 'am' ? (AMK[it.spk] || PN[it.p]) : it.p === 'sp' ? (SPK[it.spk] || 'Spotify') : SOC[it.p] ? 'Post' : 'Video'; }
   // The note's title only stands in for a missing video/post title when the note holds just that one item; with several, each would show the same name.
   function titleOf(it) { if (it.p === 'va') return it.cap || ((it.nc > 1 ? '' : it.noteTitle) || 'Voice note'); var m = metaOf(it); return m.t || (it.nc > 1 ? '' : it.noteTitle) || (PN[it.p] + ' ' + kindLabel(it).toLowerCase()); }
   function subOf(it) {
@@ -55817,7 +55970,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   }
   function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function emptyHtml(icon, title, body, cta) {
-    if (cta && MD.scanning) return '<div class="md-empty scanning"><div class="md-ei">' + icon + '</div><b>Scanning your notes\u2026</b><span>Looking for voice notes and YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram, X and TikTok links.</span><button class="md-btn busy" data-act="scan" aria-busy="true"><i class="md-spin" aria-hidden="true"></i>Scanning\u2026</button></div>';
+    if (cta && MD.scanning) return '<div class="md-empty scanning"><div class="md-ei">' + icon + '</div><b>Scanning your notes\u2026</b><span>Looking for voice notes and YouTube, Spotify, Audiomack, Streamable, Instagram, X and TikTok links.</span><button class="md-btn busy" data-act="scan" aria-busy="true"><i class="md-spin" aria-hidden="true"></i>Scanning\u2026</button></div>';
     return '<div class="md-empty"><div class="md-ei">' + icon + '</div><b>' + esc(title) + '</b><span>' + esc(body) + '</span>' + (cta ? '<button class="md-btn" data-act="scan">' + esc(cta) + '</button>' : '') + '</div>';
   }
 
@@ -55962,11 +56115,6 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     am: {
       cap: false,
       src: function (it) { return 'https://audiomack.com/embed/' + it.spk + '/' + it.id; }
-    },
-    // [2026-12-05 20:20 | apple-music] Apple Music's own embed player in a frame, no progress bar (it cannot report one). it.id is <country>/<album|song|playlist>/<name>/<id>, with ?i=<song id> for one song of an album.
-    ap: {
-      cap: false,
-      src: function (it) { return 'https://embed.music.apple.com/' + it.id; }
     }
   };
   /* Voice notes play through one native audio element, kept for the whole session so auto-advance may start the next recording. */
@@ -56039,7 +56187,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     var np = $('md-np');
     np.classList.remove('np-audio', 'np-video', 'np-social', 'np-empty');
     // [2026-11-27 07:09 | tiktok] changed: SOC covers TikTok too.
-    np.classList.add((it.p === 'sp' || it.p === 'va') ? 'np-audio' : (SOC[it.p] || it.p === 'am' || it.p === 'ap') ? 'np-social' : 'np-video');
+    np.classList.add((it.p === 'sp' || it.p === 'va') ? 'np-audio' : (SOC[it.p] || it.p === 'am') ? 'np-social' : 'np-video');
     np.classList.toggle('np-nocap', !AD[it.p].cap);
     $('md-stage').style.height = it.p === 'sp' ? ((it.spk === 'track' || it.spk === 'episode') ? '80px' : '152px') : '';
   }
@@ -56277,7 +56425,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     np.classList.toggle('has-prog', ps.dur > 0); // not tied to a live player: a stopped or reloading track keeps its bar (at 0)
     $('md-np-ctx').textContent = MD.queue.ctx || 'Media';
     // [2026-11-27 07:09 | tiktok] changed: TikTok posts are videos, so they get the video line like Instagram.
-    $('md-np-livetx').textContent = (it.p === 'ig' || it.p === 'tt') ? 'Playing in the post. Use the video\u2019s own controls.' : (it.p === 'am' || it.p === 'ap') ? 'Playing in the player. Use its own controls.' : 'Playing in the post. Use its own controls.';
+    $('md-np-livetx').textContent = (it.p === 'ig' || it.p === 'tt') ? 'Playing in the post. Use the video\u2019s own controls.' : it.p === 'am' ? 'Playing in the player. Use its own controls.' : 'Playing in the post. Use its own controls.';
     var big = $('md-c-pp'); big.hidden = !ad.cap; big.innerHTML = ps.playing ? IC.pause(30) : IC.play(30);
     $('md-c-shuf').innerHTML = IC.shuf(22); $('md-c-shuf').classList.toggle('on', MD.queue.shuffle);
     $('md-c-rep').innerHTML = MD.queue.repeat === 'one' ? IC.rep1(22) : IC.rep(22); $('md-c-rep').classList.toggle('on', MD.queue.repeat !== 'off');
@@ -56317,7 +56465,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   }
   // Likes empty states match Notes: same Scan library button and the same scanning state (also shown while the list first loads).
   function likesEmpty(icon, title, body) {
-    if ((LK.busy && !LK.quiet) || MD.scanning) return '<div class="md-empty scanning"><div class="md-ei">' + icon + '</div><b>Scanning your likes\u2026</b><span>Looking for voice notes and YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram, X and TikTok links.</span><button class="md-btn busy" data-act="scan" aria-busy="true"><i class="md-spin" aria-hidden="true"></i>Scanning\u2026</button></div>';
+    if ((LK.busy && !LK.quiet) || MD.scanning) return '<div class="md-empty scanning"><div class="md-ei">' + icon + '</div><b>Scanning your likes\u2026</b><span>Looking for voice notes and YouTube, Spotify, Audiomack, Streamable, Instagram, X and TikTok links.</span><button class="md-btn busy" data-act="scan" aria-busy="true"><i class="md-spin" aria-hidden="true"></i>Scanning\u2026</button></div>';
     return emptyHtml(icon, title, body, 'Scan library');
   }
   function rowHtml(it, ctx) {
@@ -56464,7 +56612,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
           atiles += '<div class="md-pt" data-act="openal" data-id="' + esc(a.id) + '" role="button"><div class="md-pc">' + (f0 ? thumbHtml(f0, 'fill', true) : '<div class="md-th md-th-fill"><div class="md-ph" style="background:' + bg(a.id) + '">' + IC.disc(22) + '</div></div>') + '</div>' +
             '<div class="md-t">' + esc(a.title) + '</div><div class="md-s">' + a.keys.length + ' items</div></div>';
         });
-        if (!MD.al.length && !itemsOfType('album').length) h = MD.src === 'likes' ? likesEmpty(IC.disc(40), 'No albums in your likes', 'A liked note with two or more media links, or a Spotify, Audiomack or Apple Music album or playlist link, shows up here.') : emptyHtml(IC.disc(40), 'No albums yet', 'A note with two or more media links, or a Spotify, Audiomack or Apple Music album or playlist link, shows up here.', 'Scan library');
+        if (!MD.al.length && !itemsOfType('album').length) h = MD.src === 'likes' ? likesEmpty(IC.disc(40), 'No albums in your likes', 'A liked note with two or more media links, or a Spotify or Audiomack album or playlist link, shows up here.') : emptyHtml(IC.disc(40), 'No albums yet', 'A note with two or more media links, or a Spotify or Audiomack album or playlist link, shows up here.', 'Scan library');
         else if (!atiles && !spa.length) h = emptyHtml(IC.note(40), 'No matches', 'Try a different search.');
         else h = (atiles ? '<div class="md-pgrid">' + atiles + '</div>' : '') +
           (spa.length ? '<div class="md-gh">Album &amp; playlist links<small>' + spa.length + (spa.length === 1 ? ' item' : ' items') + '</small></div><div class="md-card">' + spa.map(function (it) { return rowHtml(it); }).join('') + '</div>' : '');
@@ -56473,7 +56621,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
         MD.viewKeys = []; groups.forEach(function (g) { g.items.forEach(function (it) { MD.viewKeys.push(it.k); }); });
         MD.viewCtx = TABS.filter(function (t) { return t[0] === MD.tab; })[0][1];
         if (!all.length) {
-          h = MD.src === 'likes' ? likesEmpty(MD.tab === 'audio' ? IC.note(40) : IC.vid(40), MD.tab === 'audio' ? 'No audio in your likes' : 'No videos in your likes', 'Voice notes and YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram, X and TikTok links in notes you\u2019ve liked show up here.') : emptyHtml(MD.tab === 'audio' ? IC.note(40) : MD.tab === 'albums' ? IC.disc(40) : IC.vid(40), (MD.tab === 'audio' ? 'No audio yet' : 'No videos yet'), (MD.tab === 'audio' ? 'Record a voice note, or add YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram, X or TikTok links to a note, and they show up here.' : 'Add YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram, X or TikTok links to a note and they show up here.'), 'Scan library');
+          h = MD.src === 'likes' ? likesEmpty(MD.tab === 'audio' ? IC.note(40) : IC.vid(40), MD.tab === 'audio' ? 'No audio in your likes' : 'No videos in your likes', 'Voice notes and YouTube, Spotify, Audiomack, Streamable, Instagram, X and TikTok links in notes you\u2019ve liked show up here.') : emptyHtml(MD.tab === 'audio' ? IC.note(40) : MD.tab === 'albums' ? IC.disc(40) : IC.vid(40), (MD.tab === 'audio' ? 'No audio yet' : 'No videos yet'), (MD.tab === 'audio' ? 'Record a voice note, or add YouTube, Spotify, Audiomack, Streamable, Instagram, X or TikTok links to a note, and they show up here.' : 'Add YouTube, Spotify, Audiomack, Streamable, Instagram, X or TikTok links to a note and they show up here.'), 'Scan library');
         } else if (!list.length) {
           h = emptyHtml(IC.note(40), 'No matches', 'Try a different search.');
         } else {
@@ -56808,7 +56956,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
       box.classList.add('scanning');
       var tt = box.querySelector('b'), ss = box.querySelector('span');
       if (tt) tt.textContent = lk ? 'Scanning your likes\u2026' : 'Scanning your notes\u2026';
-      if (ss) ss.textContent = 'Looking for voice notes and YouTube, Spotify, Audiomack, Apple Music, Streamable, Instagram, X and TikTok links.';
+      if (ss) ss.textContent = 'Looking for voice notes and YouTube, Spotify, Audiomack, Streamable, Instagram, X and TikTok links.';
     }
     if (btn) { btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true'); btn.innerHTML = '<i class="md-spin" aria-hidden="true"></i>Scanning\u2026'; }
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
