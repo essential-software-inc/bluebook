@@ -12077,14 +12077,14 @@ html.nb-repost .blk-h-grip{display:none !important}
 .cv-pbar-b svg,.cv-pf-b svg{width:16px;height:16px}
 .cv-pbar-b:hover,.cv-pbar-b:active,.cv-pf-b:hover:not(:disabled),.cv-pf-b:active:not(:disabled){color:#5b5bd6}
 .cv-pbar-b.cv-pbar-on{background:rgba(91,91,214,.14);color:#5b5bd6}
-.cv-pfind{position:fixed;left:50%;bottom:calc(1.1rem + 38px + .55rem);transform:translateX(-50%);width:min(calc(100% - 1.8rem),420px);box-sizing:border-box;display:flex;flex-direction:column;gap:.4rem;padding:.5rem;border-radius:20px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 12px 32px -10px rgba(0,0,0,.4);color:#1c1c1a;z-index:31}
-.cv-pf-row{display:flex;align-items:center;gap:.3rem}
+.cv-pfind{position:fixed;left:50%;bottom:calc(1.1rem + 38px + .55rem);transform:translateX(-50%);width:max-content;max-width:min(calc(100% - 1.8rem),420px);box-sizing:border-box;display:grid;grid-template-columns:minmax(0,10rem) auto;align-items:center;column-gap:.3rem;row-gap:.4rem;padding:.5rem;border-radius:20px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 12px 32px -10px rgba(0,0,0,.4);color:#1c1c1a;z-index:31}
+.cv-pf-row{display:contents}
 .cv-pf-row[hidden]{display:none}
-.cv-pf-side{flex:none;width:calc(4.8rem + 102px + .9rem);display:flex;align-items:center;gap:.3rem}
+.cv-pf-side{flex:none;width:auto;display:flex;align-items:center;gap:.3rem}
 .cv-pf-side .cv-pf-t{flex:auto;min-width:0;padding:0 .45rem;white-space:nowrap}
-.cv-pf-in{flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 .8rem;border:1px solid rgba(28,28,26,.14);border-radius:999px;background:rgba(255,255,255,.85);color:inherit;font-family:inherit;font-size:.9rem;outline:none}
+.cv-pf-in{flex:1;width:100%;min-width:0;height:36px;box-sizing:border-box;padding:0 .8rem;border:1px solid rgba(28,28,26,.14);border-radius:999px;background:rgba(255,255,255,.85);color:inherit;font-family:inherit;font-size:.9rem;outline:none}
 .cv-pf-in:focus{border-color:#5b5bd6}
-.cv-pf-n{flex:1;min-width:0;text-align:center;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv-pf-n{flex:none;padding:0 .35rem;text-align:center;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cv-pf-n[data-none]{color:rgba(28,28,26,.6)}
 .cv-pf-b:disabled,.cv-pf-t:disabled{opacity:.35;cursor:default}
 .cv-pf-t{height:34px;flex:1;padding:0 .8rem;border:1px solid rgba(28,28,26,.14);border-radius:999px;background:transparent;color:inherit;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -32556,7 +32556,10 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   function ui(kind) {
     const c = KINDS[kind], s = st[kind], n = s.marks.length, q = s.q.trim();
     const lab = $(c.p + '-n'), pv = $(c.p + '-prev'), nx = $(c.p + '-next');
-    if (lab) lab.textContent = q.length < 2 ? '' : (n ? (s.cur + 1) + ' of ' + n : 'No matches');
+    if (lab) {
+      const setLab = () => { lab.textContent = q.length < 2 ? '' : (n ? (s.cur + 1) + ' of ' + n : 'No matches'); };
+      if (window._nbMorphWidth) window._nbMorphWidth(lab, setLab); else setLab();
+    }
     if (pv) pv.disabled = !n;
     if (nx) nx.disabled = !n;
   }
@@ -40055,6 +40058,30 @@ function _pubClearMorph(el) {
   el.classList.remove('nb-morphing');
   ['transition', 'flex-grow', 'flex-shrink', 'min-width', 'flex-basis'].forEach(k => el.style.removeProperty(k));
 }
+// Search count labels in the dialogs ("3 / 12", "No matches") change width with their text. Runs `mutate` (which sets the label)
+// and eases the label's width from the old size to the new one, same duration and easing as _pubMorphRow, so the bar slides
+// instead of jumping. Pins are removed afterwards. Off under reduced motion.
+window._nbMorphWidth = function (el, mutate) {
+  if (!el || !el.isConnected || _nbMotionOff()) { mutate(); return; }
+  clearTimeout(el._nbMwT);
+  const props = ['transition', 'width', 'box-sizing', 'min-width', 'overflow', 'white-space'];
+  const before = el.getBoundingClientRect().width; // mid-animation this is the current width, so quick typing stays smooth
+  props.forEach(k => el.style.removeProperty(k));
+  mutate();
+  const after = el.getBoundingClientRect().width;
+  if (!before || !after || Math.abs(after - before) < 1) return;
+  const s = el.style;
+  s.setProperty('transition', 'none', 'important');
+  s.setProperty('box-sizing', 'border-box', 'important'); // the measured widths include padding
+  s.setProperty('min-width', '0', 'important');
+  s.setProperty('overflow', 'hidden', 'important');
+  s.setProperty('white-space', 'nowrap', 'important');
+  s.setProperty('width', before + 'px', 'important');
+  void el.offsetWidth; // commit the starting width before transitioning
+  s.setProperty('transition', 'width ' + _NB_MORPH_MS + 'ms cubic-bezier(.34,1.2,.5,1)', 'important');
+  s.setProperty('width', after + 'px', 'important');
+  el._nbMwT = setTimeout(() => props.forEach(k => el.style.removeProperty(k)), _NB_MORPH_MS + 60);
+};
 // Generic button effects, for every <button> / [role=button] in the app (present now or added later):
 //  1. press: squash on pointer-down, springy overshoot on release (Web Animations on the `scale` property, so it
 //     can't clash with a button's own transform/transition rules); 2. a ripple from the tap point; 3. whenever a
