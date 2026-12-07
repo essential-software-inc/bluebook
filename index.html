@@ -4228,9 +4228,9 @@ body.nb-reduce-motion #auth-track { transition: none }
 #auth-msg:empty, #setup-msg:empty, #sec-msg:empty, #auth-note:empty { display: none }
 #auth-note, .auth-note { margin-top: .4rem; color: #fff; opacity: .85; font-size: .72rem; line-height: 1.4 }
 #account-setup, #account-security { text-align: center; margin-bottom: .6rem }
-#setup-title, .sec-h { color: #fff; font-size: .95rem; font-weight: 800; margin-top: .3rem }
+#setup-title, .sec-h { color: #fff; font-size: .95rem; font-weight: 800; margin-top: 0 } /* [2026-12-07 | setup-qr-tight] was .3rem: Protect your account now sits right under the QR (.sec-h sets its own top margin below) */
 .sec-h { font-size: .82rem; margin-top: .9rem }
-#setup-qr { display: block; flex: none; padding: 8px; border-radius: 12px; background: #fff; line-height: 0 } /* [2026-12-06 | setup-qr-top] now sits in the logo's place above the name, not inside the glass box */
+#setup-qr { display: block; flex: none; padding: 8px; margin-bottom: -.5rem; border-radius: 12px; background: #fff; line-height: 0 } /* [2026-12-06 | setup-qr-top] now sits in the logo's place above the name, not inside the glass box */
 #setup-qr svg { display: block; width: 132px; height: 132px }
 #setup-key { margin-top: .5rem; color: #fff; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; letter-spacing: .06em; word-break: break-all; user-select: all; -webkit-user-select: all }
 .acct-btn { width: 100%; margin-top: .5rem }
@@ -37177,7 +37177,14 @@ function nbAuthSetupPrimary() { if (!_nbPs.setup) { _nbPsGo('setup', 1, 'setup-c
 function nbAuthSetupOpenApp() {
   const ctx = _nbAuthSetupCtx; if (!ctx) return;
   const a = document.createElement('a'); a.href = ctx.setup.uri; a.rel = 'noopener';
+  // [2026-12-07 | setup-open-app-fallback] If no app takes the link the page never loses focus, so after a moment say so instead of doing nothing.
+  let left = false; const gone = () => { left = true; };
+  document.addEventListener('visibilitychange', gone); window.addEventListener('blur', gone); window.addEventListener('pagehide', gone);
   document.body.appendChild(a); a.click(); a.remove(); // hands the link to whichever authenticator app the phone has
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', gone); window.removeEventListener('blur', gone); window.removeEventListener('pagehide', gone);
+    if (!left && !document.hidden) showToast('No authenticator app found');
+  }, 1500);
 }
 async function nbAuthSetupCopy() {
   const ctx = _nbAuthSetupCtx; if (!ctx) return;
@@ -37287,7 +37294,7 @@ function _nbAuthSyncPanels() {
   const signedIn = nbIsSignedIn(), setup = _nbAuthView === 'setup', sec = signedIn && _nbAuthView === 'security';
   const show = (id, on) => { const e = _nbAu(id); if (e) e.style.display = on ? '' : 'none'; };
   show('account-setup', setup);
-  show('setup-qr', setup); show('acct-icon-wrap', !setup); // [2026-12-06 | setup-qr-top] the QR takes the logo's place while the set-up shows
+  show('setup-qr', setup); show('acct-icon-wrap', !setup); show('account-screen-name', !setup); // [2026-12-07 | setup-qr-tight] no Bluebook name under the QR, so Protect your account sits right below it; // [2026-12-06 | setup-qr-top] the QR takes the logo's place while the set-up shows
   show('account-security', !setup && sec);
   if (setup || sec) ['account-signedin-body', 'account-signedout-btns', 'account-signedin-btns'].forEach(id => show(id, false));
 }
