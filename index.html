@@ -6157,7 +6157,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
     <div id="account-screen-name">Bluebook</div>
     <div id="account-screen-card">
       <div class="rdlg-body" id="account-signedin-body" style="display:none;text-align:center">
-        Signed in as <b id="account-email"></b>. Notes are backed up to your account.
+        Signed in as <b id="account-username"></b>. Notes are backed up to your account.
       </div>
       <div id="account-signedout-btns">
         <div id="account-auth">
@@ -8213,7 +8213,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
 <div id="signout-overlay">
   <div id="signout-dialog" style="z-index:911" role="dialog" aria-modal="true" aria-labelledby="signout-dialog-title">
     <div class="rdlg-title" id="signout-dialog-title">Sign out?</div>
-    <div class="rdlg-body">You&rsquo;ll need to sign in again to sync notes to <b id="signout-confirm-email"></b>. Notes already saved on this device aren&rsquo;t affected.</div>
+    <div class="rdlg-body">You&rsquo;ll need to sign in again to sync notes to <b id="signout-confirm-username"></b>. Notes already saved on this device aren&rsquo;t affected.</div>
     <div class="rdlg-btns">
       <button class="rdlg-cancel" id="signout-dialog-cancel">Cancel</button>
       <button class="rdlg-ok rdlg-ok--blue" id="signout-dialog-confirm">Sign out</button>
@@ -8335,7 +8335,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
         </div>
         <div id="logout-profile-name-status"></div>
       </div>
-      <div class="rdlg-body">Signing out means you&rsquo;ll need to sign in again to sync notes to <b id="logout-email"></b>. Notes already saved on this device aren&rsquo;t affected.</div>
+      <div class="rdlg-body">Signing out means you&rsquo;ll need to sign in again to sync notes to <b id="logout-username"></b>. Notes already saved on this device aren&rsquo;t affected.</div>
       <a class="rdlg-more-toggle" id="logout-more-toggle" onclick="toggleLogoutMore()">
         <span id="logout-more-label">Show more</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -8609,7 +8609,7 @@ body.nb-reduce-motion #einfo-dialog {animation:none}
       <ul>
         <li>Everything is stored on your device, and it works fully offline</li>
         <li>Optional <strong>app lock</strong> with a PIN or password and a recovery question</li>
-        <li>Hide your email address inside the app</li>
+        <li>Hide your username inside the app</li>
         <li>Optional sign-in with cloud sync across devices</li>
         <li>Back up your notes to a file and restore them later</li>
         <li>Light, Dark and Pink themes, an optional Glass mode, and a reduce-motion setting</li>
@@ -32825,7 +32825,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   // [2026-11-03 08:38 | floating-nav] [2026-11-04 17:52 | floating-nav] changed: Floating page arrows is on by default (floatPageNav: true). A phone that already saved the setting keeps its own choice.
   // [2026-11-24 13:45 | eye-care] Eye care is off by default (eyeCare: false).
   // [2026-12-06 06:23 | editor-page-bar] Editor page bar is on by default (edPageBar: true). A phone that already saved its settings gets the default for this one, because it was never saved.
-  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, floatPageNav: true, edPageBar: true, storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskEmail: false, msgAlways: false, nudges: true };
+  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, floatPageNav: true, edPageBar: true, storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true };
   let S = null, lastPoll = 0;
   function load() {
     try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
@@ -32852,18 +32852,14 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   window._nbStRaw = function (k) { if (!S) load(); return S[k]; };
   window._nbStPut = function (k, v) { put(k, v); classes(); };
   window._nbStReset = function () { S = null; try { classes(); } catch (e) {} }; // [2026-11-29 | tour-reboot] forget the cached settings: the next read comes from storage again
-  // Best practice for masking: keep the first character and the domain (so the account is still recognisable),
-  // replace the rest of the name with a fixed run of asterisks so its length isn't revealed. Anything that isn't an email is left alone.
-  // _nbMaskedEmail always masks (used for the setting's own preview); _nbMaskEmail only masks while the setting is on.
-  window._nbMaskedEmail = function (e) {
-    e = String(e == null ? '' : e);
-    const at = e.lastIndexOf('@');
-    if (at === 0 && e.length > 1) return '@' + e.charAt(1) + '*****'; // [2026-12-03 05:49 | own-sign-in] a username (@sam) is masked too
-    if (at < 1) return e;
-    return e.charAt(0) + '*****' + e.slice(at);
+  // Masks a username (@sam becomes @s*****): keep the first letter, replace the rest with a fixed run of asterisks so its length isn't revealed.
+  // _nbMaskedUsername always masks (used for the setting's own preview); _nbMaskUsername only masks while the setting is on.
+  window._nbMaskedUsername = function (u) {
+    u = String(u == null ? '' : u);
+    return (u.charAt(0) === '@' && u.length > 1) ? '@' + u.charAt(1) + '*****' : u;
   };
-  window._nbMaskEmail = function (e) {
-    return window._nbSt('maskEmail') ? window._nbMaskedEmail(e) : String(e == null ? '' : e);
+  window._nbMaskUsername = function (e) {
+    return window._nbSt('maskUsername') ? window._nbMaskedUsername(e) : String(e == null ? '' : e);
   };
   window._nbStSort = function (list) {
     const s = window._nbSt('sort'); if (s === 'default') return list;
@@ -32956,7 +32952,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'link', l: 'Verification', s: 'Ask your subscribers to vote on a verified tick', show: () => nbIsSignedIn() && !(nbAccount() || {}).reviewer, go: () => nbVerifyOpen() }, // [2026-12-03 12:34 | community-verify]
       { t: 'link', l: 'Password and authenticator', s: 'Change your password, or set up the app that resets it', show: () => nbIsSignedIn() && !(nbAccount() || {}).reviewer, go: () => nbAuthSecurityOpen() },
       // [2026-12-03 05:49 | own-sign-in] changed: the row speaks about the username for an account with no email
-      { t: 'sw', k: 'maskEmail', l: 'Hide email or username', s: () => { const a = nbAccount(); const nm = (a && !a.email && a.username) ? 'username' : 'email'; const ex = (a && a.email) ? window._nbMaskedEmail(a.email) : (a && a.username) ? window._nbMaskedEmail('@' + a.username) : 'b*****@gmail.com'; return 'Show your ' + nm + ' as ' + ex + ' everywhere in the app: Settings, the account sheet, sign-out prompts and sign-in messages.'; }, after: () => { try { if (typeof window._nbStRefresh === 'function') window._nbStRefresh(); } catch (e) {} } },
+      { t: 'sw', k: 'maskUsername', l: 'Hide username', s: () => { const a = nbAccount(); const ex = (a && a.username) ? window._nbMaskedUsername('@' + a.username) : '@s*****'; return 'Show your username as ' + ex + ' everywhere in the app: Settings, the account sheet, sign-out prompts and sign-in messages.'; }, after: () => { try { if (typeof window._nbStRefresh === 'function') window._nbStRefresh(); } catch (e) {} } },
       { t: 'link', l: 'Display name', show: () => nbIsSignedIn(), s: () => _nbLoadCachedProfileName() || 'Not set', go: () => nbSettingsEditDisplayName() },
       { t: 'info', l: 'Subscribers', show: () => nbIsSignedIn(), s: () => _nbStAcctText('count') },
       { t: 'info', l: 'Likes', show: () => nbIsSignedIn(), s: () => _nbStAcctText('likes') },
@@ -34012,7 +34008,7 @@ async function nbRestorePurchases() {
 // //   value or every /auth/google call will fail verification.
 // const NB_GOOGLE_WEB_CLIENT_ID = '41762787149-mkbeh1mus5e5v2gbkvnfh1fgblmkkfvj.apps.googleusercontent.com';
 const NB_SESSION_KEY = 'nbSessionToken';
-const NB_ACCOUNT_KEY = 'nbAccount'; // JSON: { sub, email }
+const NB_ACCOUNT_KEY = 'nbAccount'; // JSON: { sub, username, authorId }
 // Same cap the worker enforces on PUT /sync/notes (see note-publish's
 // MAX_SYNC_BYTES) — checked here too so a too-large backup fails fast
 // with a clear toast instead of a generic network error after the upload.
@@ -36940,11 +36936,11 @@ return qrcode;
 const NB_PW_ITER = 300000; // the stretch; the Worker's free plan has no CPU to spare for it, a phone does
 const _nbAu = id => document.getElementById(id);
 let _nbAuthM = 'login', _nbAuthView = 'form', _nbAuthSetupCtx = null, _nbAuthSlide = 0; // [2026-12-03 | signin-slides] which of the two boxes shows
-// The account's name for people: its email (masked while that setting is on), or @username for an account made with a password.
+// The account's name for people: its @username (masked while that setting is on).
 function _nbAccountLabel(a) {
   if (!a) return '';
-  const s = a.email || (a.username ? '@' + a.username : '');
-  return window._nbMaskEmail ? window._nbMaskEmail(s) : s;
+  const s = a.username ? '@' + a.username : '';
+  return window._nbMaskUsername ? window._nbMaskUsername(s) : s;
 }
 async function _nbPwDerive(username, password) {
   if (!(window.crypto && crypto.subtle)) throw new Error('this device cannot sign in securely');
@@ -37404,7 +37400,7 @@ async function _nbFinishSignIn(data) {
   try {
     localStorage.setItem(NB_SESSION_KEY, data.sessionToken);
     _nbSyncEtag = null; _nbSyncBaseline = null; _nbLastPushedPayload = null; _nbLastPushedEtag = null; // a new session never inherits another account's baseline
-    localStorage.setItem(NB_ACCOUNT_KEY, JSON.stringify({ sub: data.sub, email: data.email || undefined, username: data.username || undefined, authorId: data.authorId || undefined, reviewer: data.reviewer ? true : undefined }));
+    localStorage.setItem(NB_ACCOUNT_KEY, JSON.stringify({ sub: data.sub, username: data.username || undefined, authorId: data.authorId || undefined, reviewer: data.reviewer ? true : undefined }));
   } catch (e) { // [2026-11-29 07:27 | blocked-storage] changed: a refused write used to pass as a signed-in app with no session; now the attempt fails and is reported like any failed sign-in
     try { localStorage.removeItem(NB_SESSION_KEY); localStorage.removeItem(NB_ACCOUNT_KEY); } catch (e2) {}
     throw new Error('sign-in could not be kept on this device');
@@ -38695,7 +38691,7 @@ function nbRenderAccountDialog() {
   document.getElementById('account-signedin-body').style.display = signedIn ? '' : 'none';
   document.getElementById('account-signedout-btns').style.display = signedIn ? 'none' : '';
   document.getElementById('account-signedin-btns').style.display = signedIn ? '' : 'none';
-  if (signedIn && acct) document.getElementById('account-email').textContent = _nbAccountLabel(acct);
+  if (signedIn && acct) document.getElementById('account-username').textContent = _nbAccountLabel(acct);
   _nbAuthSyncPanels(); // [2026-12-03 | own-sign-in] the set-up and security panels replace the rest while one is up
 }
 // Header account icon: signed-out taps go straight to the full-screen
@@ -38827,8 +38823,8 @@ function closeAccountScreen() {
 // persists across opens/closes.
 function openLogoutConfirm() {
   const acct = nbAccount();
-  const emailEl = document.getElementById('logout-email');
-  if (emailEl) emailEl.textContent = (acct && _nbAccountLabel(acct)) || 'your account';
+  const nameEl = document.getElementById('logout-username');
+  if (nameEl) nameEl.textContent = (acct && _nbAccountLabel(acct)) || 'your account';
   const nameInput = document.getElementById('logout-profile-name-input');
   const nameStatus = document.getElementById('logout-profile-name-status');
   const nameEditBtn = document.getElementById('logout-profile-name-edit-btn');
@@ -38925,7 +38921,7 @@ function openSettingsSignOutConfirm() {
   const cancelBtn = document.getElementById('signout-dialog-cancel');
   const confirmBtn = document.getElementById('signout-dialog-confirm');
   const acct = nbAccount();
-  document.getElementById('signout-confirm-email').textContent = (acct && _nbAccountLabel(acct)) || 'your account';
+  document.getElementById('signout-confirm-username').textContent = (acct && _nbAccountLabel(acct)) || 'your account';
   confirmBtn.disabled = false;
   confirmBtn.textContent = 'Sign out';
   delete confirmBtn.dataset.origLabel;
@@ -38953,7 +38949,7 @@ function openSignOutConfirm() {
   const cancelBtn = document.getElementById('signout-dialog-cancel');
   const confirmBtn = document.getElementById('signout-dialog-confirm');
   const acct = nbAccount();
-  document.getElementById('signout-confirm-email').textContent = (acct && _nbAccountLabel(acct)) || 'your account';
+  document.getElementById('signout-confirm-username').textContent = (acct && _nbAccountLabel(acct)) || 'your account';
   confirmBtn.disabled = false;
   confirmBtn.textContent = 'Sign out';
   acctOv.classList.remove('open');
@@ -41422,7 +41418,7 @@ function nbVerifiedInfo(ev) {
   if (_nbVerifiedInfoOpen) return;
   _nbVerifiedInfoOpen = true;
   document.body.classList.add('nb-tick-dlg');
-  _nbAskConfirm('About the tick', 'A tick can show next to an author or a page. It means the account signed in with the email we invited. We can\u2019t check who is behind it, so it doesn\u2019t mean they are who they say or that what they share is true or safe.', 'Got it', undefined, undefined, false, true, true)
+  _nbAskConfirm('About the tick', 'A tick can show next to an author or a page. It means the account behind it is the one we invited. We can\u2019t check who is behind it, so it doesn\u2019t mean they are who they say or that what they share is true or safe.', 'Got it', undefined, undefined, false, true, true)
     .then(() => {}, () => {}).then(() => { _nbVerifiedInfoOpen = false; document.body.classList.remove('nb-tick-dlg'); });
 }
 // Generic yes/no on the same shared dialog, so it follows the Light/Night/Pink theme like every other
@@ -47189,7 +47185,7 @@ nbAddReconnectJob(() => _nbSpDlgPacks.failed() && !!_pgSizeCtx, () => _nbSpDlgPa
 // one, else the account email's.
 function _nbAvatarFallbackLetter() {
   const acct = nbAccount();
-  const src = (_nbLoadCachedProfileName() || (acct && (acct.email || acct.username)) || '').trim();
+  const src = (_nbLoadCachedProfileName() || (acct && acct.username) || '').trim();
   return src ? src.charAt(0).toUpperCase() : '?';
 }
 // Captures how the avatar is currently displayed (which of image/fallback
@@ -50118,7 +50114,7 @@ const NB_NUDGE_SETTINGS = [
   { k: 'hideDashes', bad: function (v) { return v === true; }, title: 'Media icon is hidden', body: 'The sidebar icon beside the Library title is hidden. Tapping the title still opens Media.', label: 'Show icon', fix: false, done: 'Media icon is showing' },
   { k: 'hideLibCount', bad: function (v) { return v === true; }, title: 'Library counts are hidden', body: 'The note counts on the category pills are hidden.', label: 'Show counts', fix: false, done: 'Library counts are showing', after: function () { buildCatBar(); } },
   { k: 'hideMdCount', bad: function (v) { return v === true; }, title: 'Media counts are hidden', body: 'The counts on the Media tabs are hidden.', label: 'Show counts', fix: false, done: 'Media counts are showing' },
-  { k: 'maskEmail', need: function () { return nbIsSignedIn(); }, bad: function (v) { return v === true; }, title: 'Your email or username is hidden', body: 'Your email or username is masked everywhere in the app.', label: 'Show it', fix: false, done: 'Your account name is showing' },
+  { k: 'maskUsername', need: function () { return nbIsSignedIn(); }, bad: function (v) { return v === true; }, title: 'Your username is hidden', body: 'Your username is masked everywhere in the app.', label: 'Show it', fix: false, done: 'Your account name is showing' },
   { k: 'images', bad: function (v) { return v === false; }, title: 'Image previews are off', body: 'Note cards show no photos. Turn previews back on if images look missing.', label: 'Turn on', fix: true, done: 'Image previews are on', after: function () { nbRenderNotesScreen(); } },
   { k: 'stories', bad: function (v) { return v === false; }, title: 'Stories strip is off', body: 'Stories no longer show above your notes in All.', label: 'Turn on', fix: true, done: 'Stories strip is on', after: function () { _nbSyncStoriesStripVisibility(); } },
   { k: 'mediaSwipe', bad: function (v) { return v === false; }, title: 'Media swipe is off', body: 'Swiping in from the left edge no longer opens Media.', label: 'Turn on', fix: true, done: 'Media swipe is on' },
@@ -53334,7 +53330,7 @@ async function _chImSend(p) {
     PUBS = notes.filter(x => x.publishedSlug && !x.teamRole); // your own published notes: the Published tab and its count
     PUBS.forEach(x => { const st = cmGet(x.publishedSlug); x.showComments = !!(st && st.show); x.allowComments = true; }); // [2026-11-29 | tour-comments] the Publish sheet's switches start where the sample comments are
     fake.set('nbSessionToken', 'tour-session');
-    fake.set('nbAccount', JSON.stringify({ sub: ME_SUB, email: 'jordan.ellis@example.com', authorId: ME_ID }));
+    fake.set('nbAccount', JSON.stringify({ sub: ME_SUB, username: 'jordan', authorId: ME_ID }));
     fake.set('nb_notes_v1', JSON.stringify(notes));
     fake.set('nb_seeded_ids_v1', JSON.stringify(notes.map(x => x.id).concat(['n_demo_snowleopard'])));
     fake.set('nb_favorites_v1', JSON.stringify(['tour_lisbon', 'tour_garden']));
