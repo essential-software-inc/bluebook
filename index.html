@@ -37627,9 +37627,19 @@ async function nbAuthSecurityOpen() {
   _nbAuthMsg('sec-msg', '');
   await _nbAuthSecurityRefresh();
 }
-async function _nbAuthSecurityRefresh() {
+// [2026-12-08 | auth-offline] The status load retries itself like the other screens: 5, 10 and 15 s while the panel is showing, and again (800 ms, 2.5 s, 6 s) when the phone comes back online, since 'online' can fire before the connection is usable.
+let _nbSecFailed = false, _nbSecTries = 0, _nbSecRetryT = null, _nbSecSeq = 0, _nbSecOnlineToken = 0;
+function _nbSecShowing() { const e = document.getElementById('account-security'); return !!e && e.style.display !== 'none' && _nbAuthView === 'security' && nbIsSignedIn(); }
+async function _nbAuthSecurityRefresh(auto) {
+  if (!auto) _nbSecTries = 0; // a fresh open gets a fresh set of automatic retries
+  clearTimeout(_nbSecRetryT);
+  const seq = ++_nbSecSeq;
   let st = null, stErr = null;
   try { st = await _nbAuthCall('/auth/status', null, nbSessionToken(), 'GET', true); } catch (e) { stErr = e; _nbLog('auth status', e); }
+  if (seq !== _nbSecSeq) return; // a newer refresh owns the panel
+  if (!st && _nbSecTries < 3 && _nbSecShowing()) { _nbSecTries++; _nbSecRetryT = setTimeout(() => { if (_nbSecShowing()) _nbAuthSecurityRefresh(true); }, 5000 * _nbSecTries); }
+  if (st && _nbSecFailed) _nbAuthMsg('sec-msg', ''); // the load error is gone now that it worked
+  _nbSecFailed = !st;
   // [2026-12-08 | auth-offline] changed: when the status can't be loaded (no connection) the panel stays visible with a note, instead of hiding everything and leaving only Done. Accounts always have a password now.
   const has = st ? !!st.hasPassword : true;
   if (!st) _nbAuthMsg('sec-msg', _nbAuthErrText(stErr)); // the real reason: no connection, or a server error
@@ -37644,6 +37654,16 @@ async function _nbAuthSecurityRefresh() {
   if (st && st.username && a && !a.username) { try { a.username = st.username; localStorage.setItem(NB_ACCOUNT_KEY, JSON.stringify(a)); } catch (e) {} }
 }
 function _nbAuthSecurityBack() { _nbAuthView = 'security'; _nbAuthSyncPanels(); _nbAuthSecurityRefresh(); }
+window.addEventListener('online', () => {
+  const token = ++_nbSecOnlineToken, delays = [800, 2500, 6000];
+  (function attempt(i) {
+    setTimeout(async () => {
+      if (token !== _nbSecOnlineToken || !_nbSecFailed || !_nbSecShowing()) return;
+      await _nbAuthSecurityRefresh();
+      if (_nbSecFailed && i + 1 < delays.length) attempt(i + 1);
+    }, delays[i]);
+  })(0);
+});
 async function nbAuthChangePassword() {
   const a = nbAccount(), username = a && a.username;
   const oldP = _nbAu('sec-old').value, newP = _nbAu('sec-new').value, newP2 = _nbAu('sec-new2').value;
