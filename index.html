@@ -4171,9 +4171,8 @@ body.night #st-ads-card .ad-prog-row.met .ad-prog-bar > i { background: #4aa36a 
 #account-invite-wrap { margin-bottom: .8rem; text-align: center }
 #account-invite-wrap.signing-in { opacity: .45; transition: opacity .15s }
 #account-invite-wrap.signing-in input { caret-color: transparent }
-#auth-tabs.signing-in, #auth-forgot.signing-in, #auth-back.signing-in, #auth-dots.signing-in, #auth-s1.signing-in, #auth-s2-reset.signing-in, #setup-view.signing-in, #setup-dots.signing-in, #setup-later.signing-in { opacity: .45; transition: opacity .15s }
-#sec-view.signing-in, #sec-dots.signing-in { opacity: .45; transition: opacity .15s }
-#setup-view.signing-in input, #sec-view.signing-in input, #auth-s1.signing-in input, #auth-s2-reset.signing-in input { caret-color: transparent }
+#auth-tabs.signing-in, #auth-forgot.signing-in, #auth-back.signing-in, #auth-dots.signing-in, #setup-view.signing-in, #setup-dots.signing-in, #setup-later.signing-in { opacity: .45; transition: opacity .15s }
+#setup-view.signing-in input { caret-color: transparent }
 #account-invite-toggle { display: inline-block; color: rgba(255, 255, 255, 0.4); font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 0.7rem; font-weight: 400; letter-spacing: 0.05em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; padding: .3rem .5rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s }
 #account-invite-toggle:active { color: rgba(255, 255, 255, 0.7) }
 #account-invite-fields { display: none; margin-top: .55rem }
@@ -6195,7 +6194,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
           <div id="account-invite-fields">
             <input id="account-invite-input" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Invite code" oninput="nbSigninInviteInput(this.value)">
             <label id="account-invite-follow-row"><input type="checkbox" class="nb-chk" id="account-invite-follow" checked onchange="nbSigninInviteInput(document.getElementById('account-invite-input').value)"> Also subscribe to my friend</label>
-            <div id="account-invite-msg">Enter the full code.</div>
+            <div id="account-invite-msg">We&rsquo;ll add it when you sign in.</div>
           </div>
         </div>
                 </div>
@@ -37443,13 +37442,7 @@ function _nbAuthGo(i, focusId) {
 // (min-height on #account-auth) so the card is as tall as the tallest, whichever one shows. The message line is reserved in CSS. Runs when the screen opens and on each mode change.
 // [2026-12-03 | signin-slides] The card is no longer padded to the tallest mode (that was the blank space). The two boxes of one mode share the taller one's height (flex stretch), so the dots never move between them.
 function _nbAuthFit() { const box = _nbAu('account-auth'); if (box) box.style.minHeight = ''; }
-// [2026-12-08 | signin-own-values] Sign in, Create account and Reset password share the same input elements, so what was typed in one showed in the others. Each mode now keeps its own values: they are stashed when leaving a mode and put back when returning. Reset starts with the username typed in Sign in (Forgot password carries it over).
-const _nbAuthStash = {};
-const _NB_AUTH_FIELD_IDS = ['auth-user', 'auth-pass', 'auth-pass2', 'auth-code', 'auth-rpass', 'auth-rpass2'];
 function nbAuthMode(m) {
-  const o = {}; _NB_AUTH_FIELD_IDS.forEach(id => { const e = _nbAu(id); o[id] = e ? e.value : ''; }); _nbAuthStash[_nbAuthM] = o;
-  const n = _nbAuthStash[m] || (m === 'reset' ? { 'auth-user': (_nbAuthStash.login || {})['auth-user'] || '' } : {});
-  _NB_AUTH_FIELD_IDS.forEach(id => { const e = _nbAu(id); if (e) e.value = n[id] || ''; });
   _nbAuthM = m; _nbAuthMsg('auth-msg', '');
   _nbAuthLayout(m);
   _nbAu('auth-pass').setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
@@ -37458,7 +37451,6 @@ function nbAuthMode(m) {
 }
 // [2026-12-06 | signin-back-clears] Going back before sign-in has finished clears everything typed or shown for it: the form (the username too), the set-up code, the Settings password boxes, the messages, and the QR and key of a set-up that never finished.
 function _nbAuthClearAll() {
-  Object.keys(_nbAuthStash).forEach(k => { delete _nbAuthStash[k]; });
   ['auth-user', 'auth-pass', 'auth-pass2', 'auth-code', 'auth-rpass', 'auth-rpass2', 'setup-code', 'sec-old', 'sec-new', 'sec-new2', 'sec-totp-pw'].forEach(id => { const e = _nbAu(id); if (e) e.value = ''; });
   ['auth-msg', 'setup-msg', 'sec-msg'].forEach(id => _nbAuthMsg(id, ''));
   const q = _nbAu('setup-qr'), k = _nbAu('setup-key'); if (q) q.innerHTML = ''; if (k) k.textContent = '';
@@ -39242,7 +39234,6 @@ function closeAccountScreen() {
   document.getElementById('account-screen').classList.remove('open');
   _nbAuthView = 'form'; _nbAuthSetupCtx = null; // [2026-12-03 | own-sign-in] the next time it opens it starts on the form
   _nbAuthClearAll(); // [2026-12-06 | signin-back-clears] sign-in that was not finished leaves nothing behind
-  if (!nbIsSignedIn()) _nbAuthClearInvite(); // [2026-12-08 | signin-invite-clears] the invite code was the one thing left behind (it is saved for a later redeem); after a successful sign-in the session is set by now, so it is kept for _nbRedeemPendingInvite
   unlockScroll();
   _nbStopAcctSplash3D();
   _nbReleaseToastHold(true);
@@ -41425,7 +41416,6 @@ function _pubApplyBtnLoading(btn, loading, loadingLabel) {
   _pubLockSiblingSecondaries(btn, loading);
   if (btn.id === 'account-signin-btn') _nbLockSigninInvite(loading);
   if (btn.id === 'setup-confirm') _nbLockGroup('setup', loading);
-  if (btn.id === 'sec-change-btn' || btn.id === 'sec-totp-btn') _nbLockGroup('sec', loading);
   if (loading) {
     btn.dataset.origLabel = btn.textContent;
     btn.innerHTML = '<span class="com-spinner"></span>' + loadingLabel;
@@ -48100,21 +48090,17 @@ const NB_PENDING_INVITE_FOLLOW_KEY = 'nbPendingInviteFollow';
 // While Google sign-in is in flight the invite UI is inert: dimmed, can't focus/toggle/edit, and any tap shows a toast.
 // (Not `disabled`, which would swallow the click before we could toast.)
 // Same lock for the rest of the sign-in screen (tabs, Forgot password, Back, dots) and for the authenticator set-up screen (box swipe, dots, Do this later) while its request runs.
-const _NB_LOCK_GROUPS = { signin: ['auth-tabs', 'auth-forgot', 'auth-back', 'auth-dots', 'auth-s1', 'auth-s2-reset'], setup: ['setup-view', 'setup-dots', 'setup-later'], sec: ['sec-view', 'sec-dots'] }; // [2026-12-08 | sec-fields-locked] Settings > Password and authenticator: same lock while its request runs
+const _NB_LOCK_GROUPS = { signin: ['auth-tabs', 'auth-forgot', 'auth-back', 'auth-dots'], setup: ['setup-view', 'setup-dots', 'setup-later'] };
 const _NB_LOCK_MSG = {
   'auth-tabs': 'Sign in and Create account are locked while signing in.',
   'auth-forgot': 'Forgot password is locked while signing in.',
   'auth-back': 'Back is locked while signing in.',
   'auth-dots': 'Switching boxes is locked while signing in.',
-  'auth-s1': 'Username and password are locked while signing in.', // [2026-12-08 | signin-fields-locked] the fields stayed tappable and editable during the request
-  'auth-s2-reset': 'New password is locked while signing in.',
-  'sec-view': 'Please wait. These boxes are locked for a moment.',
-  'sec-dots': 'Please wait. Switching boxes is locked for a moment.',
   'setup-view': 'Please wait. The key and code are locked for a moment.',
   'setup-dots': 'Please wait. Switching boxes is locked for a moment.',
   'setup-later': 'Please wait. Do this later is locked for a moment.'
 };
-const _NB_LOCK_SEL = '#auth-tabs, #auth-forgot, #auth-back, #auth-dots, #auth-s1, #auth-s2-reset, #setup-view, #setup-dots, #setup-later, #sec-view, #sec-dots';
+const _NB_LOCK_SEL = '#auth-tabs, #auth-forgot, #auth-back, #auth-dots, #setup-view, #setup-dots, #setup-later';
 function _nbLockGroup(g, on) {
   (_NB_LOCK_GROUPS[g] || []).forEach(id => {
     const e = document.getElementById(id); if (!e) return;
@@ -48169,18 +48155,12 @@ function nbToggleSigninInvite(noFocus) {
   const open = f.style.display === 'block';
   f.style.display = open ? 'none' : 'block';
   document.getElementById('account-invite-toggle').style.display = open ? '' : 'none';
-  if (!open) { const i = document.getElementById('account-invite-input'); try { i.value = localStorage.getItem(NB_PENDING_INVITE_KEY) || i.value; const fc = document.getElementById('account-invite-follow'); const fv = localStorage.getItem(NB_PENDING_INVITE_FOLLOW_KEY); if (fc && fv !== null) fc.checked = fv === '1'; } catch (e) {} _nbInviteHasCode(); _nbInviteMsgSync(); if (!noFocus) setTimeout(() => i.focus(), 50); }
+  if (!open) { const i = document.getElementById('account-invite-input'); try { i.value = localStorage.getItem(NB_PENDING_INVITE_KEY) || i.value; const fc = document.getElementById('account-invite-follow'); const fv = localStorage.getItem(NB_PENDING_INVITE_FOLLOW_KEY); if (fc && fv !== null) fc.checked = fv === '1'; } catch (e) {} _nbInviteHasCode(); if (!noFocus) setTimeout(() => i.focus(), 50); }
 }
 function _nbInviteHasCode() { const w = document.getElementById('account-invite-wrap'), i = document.getElementById('account-invite-input'); if (w && i) w.classList.toggle('has-code', !!i.value.trim()); } // [2026-12-03 | signin-slides] the subscribe tick and message show only once there is a code
-// [2026-12-08 | invite-msg-length] the line under the box follows what is typed: "Enter the full code." until it is 8 characters (the length of a friend's code), then it says the code is saved. The test-account answer (_nbReviewSet) still wins while it applies.
-function _nbInviteMsgSync() {
-  const i = document.getElementById('account-invite-input'), m = document.getElementById('account-invite-msg');
-  if (!i || !m || _nbReviewCode) return;
-  m.textContent = i.value.trim().length >= 8 ? 'Code saved. It applies once you\u2019re signed in.' : 'Enter the full code.';
-}
 function nbSigninInviteInput(v) {
   const code = String(v || '').trim();
-  _nbInviteHasCode(); _nbInviteMsgSync();
+  _nbInviteHasCode();
   try {
     if (code) {
       localStorage.setItem(NB_PENDING_INVITE_KEY, code);
@@ -48199,7 +48179,7 @@ function _nbReviewSet(code) {
   const btn = document.getElementById('account-signin-btn');
   if (btn && !btn.disabled) btn.textContent = code ? 'Sign in to test account' : _nbAuthBtnLabel();
   const msg = document.getElementById('account-invite-msg');
-  if (msg) { if (code) msg.textContent = 'Test account code accepted.'; else _nbInviteMsgSync(); }
+  if (msg) msg.textContent = code ? 'Test account code accepted.' : 'We\u2019ll add it when you sign in.';
   if (code) { try { localStorage.removeItem(NB_PENDING_INVITE_KEY); localStorage.removeItem(NB_PENDING_INVITE_FOLLOW_KEY); } catch (e) {} }
 }
 function _nbReviewProbe(code) {
@@ -48233,11 +48213,6 @@ async function nbSignInReview(origin) {
     _nbStSigninBusy(false);
     window._nbSigninOrigin = null;
   }
-}
-function _nbAuthClearInvite() {
-  _nbClearPendingInvite();
-  const fc = document.getElementById('account-invite-follow'); if (fc) fc.checked = true; // the markup default
-  _nbReviewProbe(''); _nbInviteHasCode(); _nbInviteMsgSync();
 }
 function _nbClearPendingInvite() {
   try { localStorage.removeItem(NB_PENDING_INVITE_KEY); localStorage.removeItem(NB_PENDING_INVITE_FOLLOW_KEY); } catch (e) {}
@@ -48470,8 +48445,7 @@ function _nbSettingsAdsPaint() {
 async function nbInviteShare() {
   const code = _nbInviteCode;
   if (!code) { showToast('Your invite code isn\u2019t ready yet'); return; }
-  // [2026-12-08 | invite-share-words] changed: the Have an invite code? link is gone from the sign-in card (the code box is its second box now), so the message says to create an account, swipe to the invite code box, enter the code and keep the Also subscribe tick on (the tick shows once a code is typed).
-  const text = 'Join me on Bluebook! Create an account, swipe to the invite code box, enter ' + code + ' and keep \u201CAlso subscribe to my friend\u201D ticked to subscribe to my notes.';
+  const text = 'Join me on Bluebook! On the sign-in screen, tap "Have an invite code?" and enter ' + code + ' to subscribe to my notes.';
   const cap = window.Capacitor && window.Capacitor.Plugins;
   try {
     if (cap && cap.Share) { await cap.Share.share({ text: text, dialogTitle: 'Invite a friend' }); return; }
