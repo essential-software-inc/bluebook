@@ -6194,7 +6194,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
           <div id="account-invite-fields">
             <input id="account-invite-input" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Invite code" oninput="nbSigninInviteInput(this.value)">
             <label id="account-invite-follow-row"><input type="checkbox" class="nb-chk" id="account-invite-follow" checked onchange="nbSigninInviteInput(document.getElementById('account-invite-input').value)"> Also subscribe to my friend</label>
-            <div id="account-invite-msg">We&rsquo;ll add it when you sign in.</div>
+            <div id="account-invite-msg">Enter the full code.</div>
           </div>
         </div>
                 </div>
@@ -48155,12 +48155,18 @@ function nbToggleSigninInvite(noFocus) {
   const open = f.style.display === 'block';
   f.style.display = open ? 'none' : 'block';
   document.getElementById('account-invite-toggle').style.display = open ? '' : 'none';
-  if (!open) { const i = document.getElementById('account-invite-input'); try { i.value = localStorage.getItem(NB_PENDING_INVITE_KEY) || i.value; const fc = document.getElementById('account-invite-follow'); const fv = localStorage.getItem(NB_PENDING_INVITE_FOLLOW_KEY); if (fc && fv !== null) fc.checked = fv === '1'; } catch (e) {} _nbInviteHasCode(); if (!noFocus) setTimeout(() => i.focus(), 50); }
+  if (!open) { const i = document.getElementById('account-invite-input'); try { i.value = localStorage.getItem(NB_PENDING_INVITE_KEY) || i.value; const fc = document.getElementById('account-invite-follow'); const fv = localStorage.getItem(NB_PENDING_INVITE_FOLLOW_KEY); if (fc && fv !== null) fc.checked = fv === '1'; } catch (e) {} _nbInviteHasCode(); _nbInviteMsgSync(); if (!noFocus) setTimeout(() => i.focus(), 50); }
 }
 function _nbInviteHasCode() { const w = document.getElementById('account-invite-wrap'), i = document.getElementById('account-invite-input'); if (w && i) w.classList.toggle('has-code', !!i.value.trim()); } // [2026-12-03 | signin-slides] the subscribe tick and message show only once there is a code
+// [2026-12-08 | invite-msg-length] the line under the box follows what is typed: "Enter the full code." until it is 8 characters (the length of a friend's code), then it says the code is saved. The test-account answer (_nbReviewSet) still wins while it applies.
+function _nbInviteMsgSync() {
+  const i = document.getElementById('account-invite-input'), m = document.getElementById('account-invite-msg');
+  if (!i || !m || _nbReviewCode) return;
+  m.textContent = i.value.trim().length >= 8 ? 'Code saved. It applies once you\u2019re signed in.' : 'Enter the full code.';
+}
 function nbSigninInviteInput(v) {
   const code = String(v || '').trim();
-  _nbInviteHasCode();
+  _nbInviteHasCode(); _nbInviteMsgSync();
   try {
     if (code) {
       localStorage.setItem(NB_PENDING_INVITE_KEY, code);
@@ -48179,7 +48185,7 @@ function _nbReviewSet(code) {
   const btn = document.getElementById('account-signin-btn');
   if (btn && !btn.disabled) btn.textContent = code ? 'Sign in to test account' : _nbAuthBtnLabel();
   const msg = document.getElementById('account-invite-msg');
-  if (msg) msg.textContent = code ? 'Test account code accepted.' : 'We\u2019ll add it when you sign in.';
+  if (msg) { if (code) msg.textContent = 'Test account code accepted.'; else _nbInviteMsgSync(); }
   if (code) { try { localStorage.removeItem(NB_PENDING_INVITE_KEY); localStorage.removeItem(NB_PENDING_INVITE_FOLLOW_KEY); } catch (e) {} }
 }
 function _nbReviewProbe(code) {
@@ -48445,7 +48451,8 @@ function _nbSettingsAdsPaint() {
 async function nbInviteShare() {
   const code = _nbInviteCode;
   if (!code) { showToast('Your invite code isn\u2019t ready yet'); return; }
-  const text = 'Join me on Bluebook! On the sign-in screen, tap "Have an invite code?" and enter ' + code + ' to subscribe to my notes.';
+  // [2026-12-08 | invite-share-words] changed: the Have an invite code? link is gone from the sign-in card (the code box is its second box now), so the message says to create an account, swipe to the invite code box, enter the code and keep the Also subscribe tick on (the tick shows once a code is typed).
+  const text = 'Join me on Bluebook! Create an account, swipe to the invite code box, enter ' + code + ' and keep \u201CAlso subscribe to my friend\u201D ticked to subscribe to my notes.';
   const cap = window.Capacitor && window.Capacitor.Plugins;
   try {
     if (cap && cap.Share) { await cap.Share.share({ text: text, dialogTitle: 'Invite a friend' }); return; }
