@@ -4171,8 +4171,9 @@ body.night #st-ads-card .ad-prog-row.met .ad-prog-bar > i { background: #4aa36a 
 #account-invite-wrap { margin-bottom: .8rem; text-align: center }
 #account-invite-wrap.signing-in { opacity: .45; transition: opacity .15s }
 #account-invite-wrap.signing-in input { caret-color: transparent }
-#auth-tabs.signing-in, #auth-forgot.signing-in, #auth-back.signing-in, #auth-dots.signing-in, #setup-view.signing-in, #setup-dots.signing-in, #setup-later.signing-in { opacity: .45; transition: opacity .15s }
-#setup-view.signing-in input { caret-color: transparent }
+#auth-tabs.signing-in, #auth-forgot.signing-in, #auth-back.signing-in, #auth-dots.signing-in, #auth-s1.signing-in, #auth-s2-reset.signing-in, #setup-view.signing-in, #setup-dots.signing-in, #setup-later.signing-in { opacity: .45; transition: opacity .15s }
+#sec-view.signing-in, #sec-dots.signing-in { opacity: .45; transition: opacity .15s }
+#setup-view.signing-in input, #sec-view.signing-in input, #auth-s1.signing-in input, #auth-s2-reset.signing-in input { caret-color: transparent }
 #account-invite-toggle { display: inline-block; color: rgba(255, 255, 255, 0.4); font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 0.7rem; font-weight: 400; letter-spacing: 0.05em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; padding: .3rem .5rem; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s }
 #account-invite-toggle:active { color: rgba(255, 255, 255, 0.7) }
 #account-invite-fields { display: none; margin-top: .55rem }
@@ -6194,7 +6195,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
           <div id="account-invite-fields">
             <input id="account-invite-input" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Invite code" oninput="nbSigninInviteInput(this.value)">
             <label id="account-invite-follow-row"><input type="checkbox" class="nb-chk" id="account-invite-follow" checked onchange="nbSigninInviteInput(document.getElementById('account-invite-input').value)"> Also subscribe to my friend</label>
-            <div id="account-invite-msg">We&rsquo;ll add it when you sign in.</div>
+            <div id="account-invite-msg">Enter the full code.</div>
           </div>
         </div>
                 </div>
@@ -33333,7 +33334,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       // [2026-12-08 01:16 | charts-privacy] changed: the note says what this does in Charts
       { t: 'chips', k: 'commentAs', l: 'Appear as', show: () => nbIsSignedIn(), s: 'Name & picture shows your display name and profile picture wherever you appear: on your comments, in team chats and team lists, in invitations and alerts, and on text box messages you send as yourself (Anonymous if you have no display name). Anonymous never shows them, and keeps you out of Charts. This applies to all your comments and chat messages, old and new. Alerts that were already sent do not change.', o: [['profile', 'Name & picture'], ['anonymous', 'Anonymous']], get: () => _nbCommentAsGet(), set: v => _nbSetDisplayPref({ commentAs: v }) },
       // [2026-12-08 01:23 | charts-optin] Account choice, off to start with
-      { t: 'sw', k: 'chartsShow', l: 'Show me in Charts', show: () => nbIsSignedIn(), s: 'List your display name and profile picture in Charts, with your subscriber and like numbers or the date of your first page. You need a display name and a page people can find. Off keeps you out.', get: () => _nbChartsShowGet(), toggle: done => { _nbSetDisplayPref({ chartsShow: !_nbChartsShowGet() }).then(() => done(true), () => done(false)); } },
+      { t: 'sw', k: 'chartsShow', l: 'Show me in Charts', show: () => nbIsSignedIn(), s: 'List your display name and profile picture in Charts, with your subscriber and like numbers or the date of your first page. You need a display name and a page people can find. Off keeps you out.', get: () => _nbChartsShowGet(), toggle: done => { _nbSetDisplayPref({ chartsShow: !_nbChartsShowGet() }).then(ok => done(ok === true), () => done(false)); } },
       { t: 'chips', k: 'teamInvites', l: 'Invitations to edit', show: () => nbIsSignedIn(), s: 'Everyone lets anyone who has your invite code invite you to edit their note. Nobody blocks all new invitations. You always choose whether to accept.', o: [['all', 'Everyone'], ['none', 'Nobody']], get: () => _nbTeamInvGet(), off: () => _nbTeamInvAllow === null, set: v => _nbTeamInvSet(v) },
       { t: 'link', l: 'Blocked from inviting you', show: () => nbIsSignedIn() && _nbTeamInvBlocked > 0, s: () => _nbTeamInvBlocked + (_nbTeamInvBlocked === 1 ? ' person' : ' people'), go: () => _nbTeamBlocksOpen() }]],
     ['Security', [
@@ -33409,6 +33410,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
     const r = find(b); if (!r) return;
     if (b.classList.contains('st-link')) { r.go(); return; }
     const v = r.k === 'syncEvery' ? Number(b.dataset.v) : b.dataset.v;
+    if ((r.k === 'storyAvatar' || r.k === 'commentAs' || r.k === 'teamInvites') && _pubOfflineGuard()) return; // [2026-12-08 | chips-offline] these three are saved on the account: offline, the highlight no longer moves for a moment before snapping back
     try { if (r.set) r.set(v); else put(r.k, v); } catch (err) { _nbLog('settings chip', err); }
     // Move the highlight in place first so the colours ease over (and pop), then redraw once it has settled;
     // redrawing straight away replaced the buttons and nothing could animate.
@@ -37442,7 +37444,13 @@ function _nbAuthGo(i, focusId) {
 // (min-height on #account-auth) so the card is as tall as the tallest, whichever one shows. The message line is reserved in CSS. Runs when the screen opens and on each mode change.
 // [2026-12-03 | signin-slides] The card is no longer padded to the tallest mode (that was the blank space). The two boxes of one mode share the taller one's height (flex stretch), so the dots never move between them.
 function _nbAuthFit() { const box = _nbAu('account-auth'); if (box) box.style.minHeight = ''; }
+// [2026-12-08 | signin-own-values] Sign in, Create account and Reset password share the same input elements, so what was typed in one showed in the others. Each mode now keeps its own values: they are stashed when leaving a mode and put back when returning. Reset starts with the username typed in Sign in (Forgot password carries it over).
+const _nbAuthStash = {};
+const _NB_AUTH_FIELD_IDS = ['auth-user', 'auth-pass', 'auth-pass2', 'auth-code', 'auth-rpass', 'auth-rpass2'];
 function nbAuthMode(m) {
+  const o = {}; _NB_AUTH_FIELD_IDS.forEach(id => { const e = _nbAu(id); o[id] = e ? e.value : ''; }); _nbAuthStash[_nbAuthM] = o;
+  const n = _nbAuthStash[m] || (m === 'reset' ? { 'auth-user': (_nbAuthStash.login || {})['auth-user'] || '' } : {});
+  _NB_AUTH_FIELD_IDS.forEach(id => { const e = _nbAu(id); if (e) e.value = n[id] || ''; });
   _nbAuthM = m; _nbAuthMsg('auth-msg', '');
   _nbAuthLayout(m);
   _nbAu('auth-pass').setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
@@ -37451,12 +37459,25 @@ function nbAuthMode(m) {
 }
 // [2026-12-06 | signin-back-clears] Going back before sign-in has finished clears everything typed or shown for it: the form (the username too), the set-up code, the Settings password boxes, the messages, and the QR and key of a set-up that never finished.
 function _nbAuthClearAll() {
+  Object.keys(_nbAuthStash).forEach(k => { delete _nbAuthStash[k]; });
   ['auth-user', 'auth-pass', 'auth-pass2', 'auth-code', 'auth-rpass', 'auth-rpass2', 'setup-code', 'sec-old', 'sec-new', 'sec-new2', 'sec-totp-pw'].forEach(id => { const e = _nbAu(id); if (e) e.value = ''; });
   ['auth-msg', 'setup-msg', 'sec-msg'].forEach(id => _nbAuthMsg(id, ''));
   const q = _nbAu('setup-qr'), k = _nbAu('setup-key'); if (q) q.innerHTML = ''; if (k) k.textContent = '';
   try { _nbAuthGo(0); _nbPsGo('setup', 0); _nbPsGo('sec', 0); } catch (e) {}
 }
 function _nbAuthClearFields() { ['auth-pass', 'auth-pass2', 'auth-code', 'auth-rpass', 'auth-rpass2'].forEach(id => { const e = _nbAu(id); if (e) e.value = ''; }); }
+// [2026-12-08 | no-whitespace-fields] Username, invite codes (sign-in, Settings, team invite), the 6-digit codes and the page address never hold whitespace: typed, pasted or autofilled spaces are dropped at once, the cursor stays put. Passwords are left alone (a space is allowed in one). Runs before the fields' own oninput handlers.
+(function () {
+  const SEL = '#auth-user, #auth-code, #setup-code, #account-invite-input, #st-invite-input, #pub-tm-code, #pub-slug-input', WS = /[\s\u200B-\u200D\u2060\uFEFF]/g;
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches(SEL) || e.isComposing) return;
+    const v = t.value; if (!WS.test(v)) { WS.lastIndex = 0; return; } WS.lastIndex = 0;
+    const pos = t.selectionStart, keep = pos == null ? null : v.slice(0, pos).replace(WS, '').length;
+    t.value = v.replace(WS, '');
+    if (keep != null) { try { t.setSelectionRange(keep, keep); } catch (x) {} }
+  }, true);
+})();
 async function nbAuthSubmit() {
   if (_nbReviewCode) return nbSignInReview('screen'); // [2026-11-07 22:14 | review-access] a test account code was accepted
   // [2026-12-03 | signin-next-offline] the offline check moved below the local checks and the Next step: with no connection (a sandbox, a preview) Next did nothing but toast, though it only slides to box 2.
@@ -39234,6 +39255,7 @@ function closeAccountScreen() {
   document.getElementById('account-screen').classList.remove('open');
   _nbAuthView = 'form'; _nbAuthSetupCtx = null; // [2026-12-03 | own-sign-in] the next time it opens it starts on the form
   _nbAuthClearAll(); // [2026-12-06 | signin-back-clears] sign-in that was not finished leaves nothing behind
+  if (!nbIsSignedIn()) _nbAuthClearInvite(); // [2026-12-08 | signin-invite-clears] the invite code was the one thing left behind (it is saved for a later redeem); after a successful sign-in the session is set by now, so it is kept for _nbRedeemPendingInvite
   unlockScroll();
   _nbStopAcctSplash3D();
   _nbReleaseToastHold(true);
@@ -40315,6 +40337,8 @@ function _nbReportLinkColor(note) {
   const lum = (note.pageBg === 'custom' && !/^#[0-9a-f]{3,6}$/i.test(String(effectiveBg || '').trim())) ? (_nbBgValueIsDark(effectiveBg) ? 0 : 1) : _nbRelativeLuminance(effectiveBg);
   return (lum !== null && lum < 0.5) ? '#ffffff' : '#000000';
 }
+// [2026-12-08 | desktop-fit] Same desktop-browser fit the Worker adds to a served page (DESKTOP_FIT_CSS there), for a page saved as a file. Left out of a page being published: the Worker adds it, and it must not change the published copy's hash.
+const NB_DESKTOP_FIT_CSS = '@media (min-width:760px){html body.cv-page:not(.cv-force-desktop){box-shadow:0 0 0 1px rgba(0,0,0,.07),0 12px 48px rgba(0,0,0,.14)}html body.cv-page.cv-bg-dark:not(.cv-force-desktop){box-shadow:0 0 0 1px rgba(255,255,255,.14),0 12px 48px rgba(0,0,0,.45)}html body.cv-page.cv-force-desktop{max-width:none}html body.cv-page.cv-force-desktop .cv-canvas{width:min(900px,100%);margin-left:auto;margin-right:auto}html body.cv-page:not(.cv-force-desktop) .blk[data-type="totop"].nb-tt-fixed[data-tt-p$="r"]{right:max(calc(var(--tt-g,24px) + env(safe-area-inset-right,0px)),calc((100vw - 640px) / 2 + var(--tt-g,24px)))!important}html body.cv-page:not(.cv-force-desktop) .blk[data-type="totop"].nb-tt-fixed[data-tt-p$="l"]{left:max(calc(var(--tt-g,24px) + env(safe-area-inset-left,0px)),calc((100vw - 640px) / 2 + var(--tt-g,24px)))!important}html body.cv-page.cv-force-desktop .blk[data-type="totop"].nb-tt-fixed[data-tt-p$="r"]{right:max(calc(var(--tt-g,24px) + env(safe-area-inset-right,0px)),calc((100vw - 900px) / 2 + var(--tt-g,24px)))!important}html body.cv-page.cv-force-desktop .blk[data-type="totop"].nb-tt-fixed[data-tt-p$="l"]{left:max(calc(var(--tt-g,24px) + env(safe-area-inset-left,0px)),calc((100vw - 900px) / 2 + var(--tt-g,24px)))!important}}';
 function nbBuildStaticNoteHtml(note, publishSlug) {
   const cleanContent0 = _nbCleanContentForExport(_nbRehydrateImages(note.content || ''));
   // A note can hold several pages: split them out so each becomes its own canvas on the published page.
@@ -40825,6 +40849,7 @@ ${_nbGetPristineCanvasStyle(cleanContent)}
      instead, so YouTube/Instagram's own controls work and the
      embed plays right on the page. */
   .blk-media-frame iframe, .blk-social-embed iframe{pointer-events:auto}
+  ${publishSlug ? '' : NB_DESKTOP_FIT_CSS}
 </style>
 ${animHead}
 </head>
@@ -41416,6 +41441,7 @@ function _pubApplyBtnLoading(btn, loading, loadingLabel) {
   _pubLockSiblingSecondaries(btn, loading);
   if (btn.id === 'account-signin-btn') _nbLockSigninInvite(loading);
   if (btn.id === 'setup-confirm') _nbLockGroup('setup', loading);
+  if (btn.id === 'sec-change-btn' || btn.id === 'sec-totp-btn') _nbLockGroup('sec', loading);
   if (loading) {
     btn.dataset.origLabel = btn.textContent;
     btn.innerHTML = '<span class="com-spinner"></span>' + loadingLabel;
@@ -43062,8 +43088,9 @@ function _nbDisplayPrefStore(patch) {
   }
   try { if (window._nbStRefresh) window._nbStRefresh(); } catch (e) {}
 }
+// [2026-12-08 | charts-offline] now answers true when saved and false when not (offline, signed out or failed), so the Show me in Charts switch can fall back instead of staying on.
 async function _nbSetDisplayPref(patch) {
-  if (!nbIsSignedIn() || _pubOfflineGuard()) { try { if (window._nbStRefresh) window._nbStRefresh(); } catch (e) {} return; }
+  if (!nbIsSignedIn() || _pubOfflineGuard()) { try { if (window._nbStRefresh) window._nbStRefresh(); } catch (e) {} return false; }
   // [2026-12-08 01:23 | charts-optin] changed: also remembers Show me in Charts, and Charts reloads after a save
   const was = { storyAvatar: _nbStoryAvatarGet(), commentAs: _nbCommentAsGet(), chartsShow: _nbChartsShowGet() }, prev = {};
   Object.keys(patch).forEach(function (k) { prev[k] = was[k]; });
@@ -43077,10 +43104,12 @@ async function _nbSetDisplayPref(patch) {
     let d = null; try { d = await res.json(); } catch (e) {}
     if (!res.ok) throw new Error((d && d.error) || ('display prefs failed: ' + res.status));
     if (window.nbChartsStale) window.nbChartsStale();
+    return true;
   } catch (e) {
     _nbLog('display prefs', e);
     _nbDisplayPrefStore(prev);
     showToast('Couldn\u2019t save your choice' + _nbFailureReason(e));
+    return false;
   }
 }
 // Once per app start for an account that has signed in before but never answered (the dialog above only asks at sign-in).
@@ -48090,17 +48119,21 @@ const NB_PENDING_INVITE_FOLLOW_KEY = 'nbPendingInviteFollow';
 // While Google sign-in is in flight the invite UI is inert: dimmed, can't focus/toggle/edit, and any tap shows a toast.
 // (Not `disabled`, which would swallow the click before we could toast.)
 // Same lock for the rest of the sign-in screen (tabs, Forgot password, Back, dots) and for the authenticator set-up screen (box swipe, dots, Do this later) while its request runs.
-const _NB_LOCK_GROUPS = { signin: ['auth-tabs', 'auth-forgot', 'auth-back', 'auth-dots'], setup: ['setup-view', 'setup-dots', 'setup-later'] };
+const _NB_LOCK_GROUPS = { signin: ['auth-tabs', 'auth-forgot', 'auth-back', 'auth-dots', 'auth-s1', 'auth-s2-reset'], setup: ['setup-view', 'setup-dots', 'setup-later'], sec: ['sec-view', 'sec-dots'] }; // [2026-12-08 | sec-fields-locked] Settings > Password and authenticator: same lock while its request runs
 const _NB_LOCK_MSG = {
   'auth-tabs': 'Sign in and Create account are locked while signing in.',
   'auth-forgot': 'Forgot password is locked while signing in.',
   'auth-back': 'Back is locked while signing in.',
   'auth-dots': 'Switching boxes is locked while signing in.',
+  'auth-s1': 'Username and password are locked while signing in.', // [2026-12-08 | signin-fields-locked] the fields stayed tappable and editable during the request
+  'auth-s2-reset': 'New password is locked while signing in.',
+  'sec-view': 'Please wait. These boxes are locked for a moment.',
+  'sec-dots': 'Please wait. Switching boxes is locked for a moment.',
   'setup-view': 'Please wait. The key and code are locked for a moment.',
   'setup-dots': 'Please wait. Switching boxes is locked for a moment.',
   'setup-later': 'Please wait. Do this later is locked for a moment.'
 };
-const _NB_LOCK_SEL = '#auth-tabs, #auth-forgot, #auth-back, #auth-dots, #setup-view, #setup-dots, #setup-later';
+const _NB_LOCK_SEL = '#auth-tabs, #auth-forgot, #auth-back, #auth-dots, #auth-s1, #auth-s2-reset, #setup-view, #setup-dots, #setup-later, #sec-view, #sec-dots';
 function _nbLockGroup(g, on) {
   (_NB_LOCK_GROUPS[g] || []).forEach(id => {
     const e = document.getElementById(id); if (!e) return;
@@ -48155,12 +48188,18 @@ function nbToggleSigninInvite(noFocus) {
   const open = f.style.display === 'block';
   f.style.display = open ? 'none' : 'block';
   document.getElementById('account-invite-toggle').style.display = open ? '' : 'none';
-  if (!open) { const i = document.getElementById('account-invite-input'); try { i.value = localStorage.getItem(NB_PENDING_INVITE_KEY) || i.value; const fc = document.getElementById('account-invite-follow'); const fv = localStorage.getItem(NB_PENDING_INVITE_FOLLOW_KEY); if (fc && fv !== null) fc.checked = fv === '1'; } catch (e) {} _nbInviteHasCode(); if (!noFocus) setTimeout(() => i.focus(), 50); }
+  if (!open) { const i = document.getElementById('account-invite-input'); try { i.value = localStorage.getItem(NB_PENDING_INVITE_KEY) || i.value; const fc = document.getElementById('account-invite-follow'); const fv = localStorage.getItem(NB_PENDING_INVITE_FOLLOW_KEY); if (fc && fv !== null) fc.checked = fv === '1'; } catch (e) {} _nbInviteHasCode(); _nbInviteMsgSync(); if (!noFocus) setTimeout(() => i.focus(), 50); }
 }
 function _nbInviteHasCode() { const w = document.getElementById('account-invite-wrap'), i = document.getElementById('account-invite-input'); if (w && i) w.classList.toggle('has-code', !!i.value.trim()); } // [2026-12-03 | signin-slides] the subscribe tick and message show only once there is a code
+// [2026-12-08 | invite-msg-length] the line under the box follows what is typed: "Enter the full code." until it is 8 characters (the length of a friend's code), then it says the code is saved. The test-account answer (_nbReviewSet) still wins while it applies.
+function _nbInviteMsgSync() {
+  const i = document.getElementById('account-invite-input'), m = document.getElementById('account-invite-msg');
+  if (!i || !m || _nbReviewCode) return;
+  m.textContent = i.value.trim().length >= 8 ? 'Code saved. It applies once you\u2019re signed in.' : 'Enter the full code.';
+}
 function nbSigninInviteInput(v) {
   const code = String(v || '').trim();
-  _nbInviteHasCode();
+  _nbInviteHasCode(); _nbInviteMsgSync();
   try {
     if (code) {
       localStorage.setItem(NB_PENDING_INVITE_KEY, code);
@@ -48179,7 +48218,7 @@ function _nbReviewSet(code) {
   const btn = document.getElementById('account-signin-btn');
   if (btn && !btn.disabled) btn.textContent = code ? 'Sign in to test account' : _nbAuthBtnLabel();
   const msg = document.getElementById('account-invite-msg');
-  if (msg) msg.textContent = code ? 'Test account code accepted.' : 'We\u2019ll add it when you sign in.';
+  if (msg) { if (code) msg.textContent = 'Test account code accepted.'; else _nbInviteMsgSync(); }
   if (code) { try { localStorage.removeItem(NB_PENDING_INVITE_KEY); localStorage.removeItem(NB_PENDING_INVITE_FOLLOW_KEY); } catch (e) {} }
 }
 function _nbReviewProbe(code) {
@@ -48213,6 +48252,11 @@ async function nbSignInReview(origin) {
     _nbStSigninBusy(false);
     window._nbSigninOrigin = null;
   }
+}
+function _nbAuthClearInvite() {
+  _nbClearPendingInvite();
+  const fc = document.getElementById('account-invite-follow'); if (fc) fc.checked = true; // the markup default
+  _nbReviewProbe(''); _nbInviteHasCode(); _nbInviteMsgSync();
 }
 function _nbClearPendingInvite() {
   try { localStorage.removeItem(NB_PENDING_INVITE_KEY); localStorage.removeItem(NB_PENDING_INVITE_FOLLOW_KEY); } catch (e) {}
@@ -48445,7 +48489,8 @@ function _nbSettingsAdsPaint() {
 async function nbInviteShare() {
   const code = _nbInviteCode;
   if (!code) { showToast('Your invite code isn\u2019t ready yet'); return; }
-  const text = 'Join me on Bluebook! On the sign-in screen, tap "Have an invite code?" and enter ' + code + ' to subscribe to my notes.';
+  // [2026-12-08 | invite-share-words] changed: the Have an invite code? link is gone from the sign-in card (the code box is its second box now), so the message says to create an account, swipe to the invite code box, enter the code and keep the Also subscribe tick on (the tick shows once a code is typed).
+  const text = 'Join me on Bluebook! Create an account, swipe to the invite code box, enter ' + code + ' and keep \u201CAlso subscribe to my friend\u201D ticked to subscribe to my notes.';
   const cap = window.Capacitor && window.Capacitor.Plugins;
   try {
     if (cap && cap.Share) { await cap.Share.share({ text: text, dialogTitle: 'Invite a friend' }); return; }
