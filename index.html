@@ -19855,6 +19855,63 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-09 22:05 | topics: background-audio | AI: Claude (chat) | Notification player stays after playback ends
+       Start state
+         The notification and lock screen player disappeared when playback finished: a chat voice message that ended told the plugin to stop, and NbMediaService also let go of a paused player after 5 minutes (idleStop).
+       Work done
+         App: the chat voice 'ended' handler now calls _chNmSync(), which sends a paused update at the start of the message, instead of _chNmDone() (stop). The Media panel already sent a paused update at the end of the queue, so it is unchanged. Repo: NbMediaService no longer has the 5 minute idle stop. When not playing it still calls startForeground (Android requires it after every startForegroundService) and then detaches the notification (STOP_FOREGROUND_DETACH), so it stays and can be swiped away on every Android version, not only 14 and up. Swiping runs the stop action as before. onDestroy and onTaskRemoved cancel the notification, because once the service or the app is gone its buttons would do nothing.
+       Important details
+         The notification now goes only when the person swipes it away, or the app is closed from recents. Errors (a voice message that fails to load, a Media item the panel cannot control) still remove it, because there is nothing to resume.
+       Untested
+         Not compiled and not run on a phone. Check: let a voice message and the last Media item finish and confirm the notification stays paused; swipe it away (Android 12, 13 and 14); press Play on it after the end; close the app from recents and confirm it goes.
+
+  /* =====================================================================
+     SESSION 2026-12-09 21:47 | topics: editor-widget, notes-widget | AI: Claude (chat) | Editor home-screen widget
+       Start state
+         The home screen had the notes widget only. The player (Media) widget was already gone since 21:02, so there was nothing of it left to replace; the Editor widget is added next to the notes widget (it was not asked to remove the notes widget).
+       Work done
+         New widget "Bluebook editor" (4x2, resizable): a header and six tiles, New note, Checklist, Image, Voice note, Quote, Table. New note opens a blank note; the other five open a new note and add that component. App: the NbNotes open event now carries add; the listener calls nbCreateNew() and then _nbWgQuickAdd(type), which waits for the Editor screen, the frame's loading cover and the draft's ad fetch, then presses the editor's own cv-add button for that component (checklist, image, audio, quote, table only). Repo: native/NbEditorWidget.java.tmpl, native/res/layout/nb_editor_widget.xml, native/res/xml/nb_editor_widget_info.xml, native/res/drawable/nb_widget_tile.xml, NbNotesPlugin (reads the add extra), NbNotesWidget.save() (also refreshes the editor widget so colours follow), scripts/add-notes-widget.py (copies the class, adds the receiver).
+       Important details
+         A home-screen widget cannot hold a text box, so notes cannot be typed on the home screen itself; the tiles are the quickest way into the editor. Rejected: a fake text field that opens a dialog (an extra screen with no gain over opening the editor).
+         Tapping a tile while the Editor is already open adds the component to the note that is open (the + button already does nothing in that case, so no draft is thrown away). The free-note limit still applies (paywall opens, nothing is added). The widget shows no note titles, so the app lock needs no special case, and a tile tap behaves like the + button on the notes widget.
+       Depends on
+         Nothing in Privacy or Terms changes: the widget stores no new data (it reads the colours the notes widget already keeps).
+       Untested
+         Not compiled and not run on a phone. The script was run on a mock android/ project and the XML was parsed only. Needs a real device: tile sizes and label fit at 4x2 and when resized, the accent tile and washed tiles in Light, Night and Pink, a tap from nothing (cold start) and with the app already open, and that each component really lands in the note (the editor frame's add buttons are pressed from the page, which works only because the frame is same-origin).
+
+  /* =====================================================================
+     SESSION 2026-12-09 21:06 | topics: notes-widget | AI: Claude (chat) | Scrolling list, centred empty message
+       Start state
+         The 21:02 notes widget showed five fixed rows. Its empty and locked messages were written into the first row, so they sat against the left edge, the same look that was disliked in the player widget. Not compiled yet.
+       Work done
+         The widget is now a list that scrolls up and down and holds every note the app sends (50 at most, _nbWgNotes). The empty message (No notes yet, Tap + to start one) and the locked message sit centred, in a box of their own that fills the space under the header. Repo: NbNotesWidget.java.tmpl (list adapter, tap template), new native/NbNotesWidgetService.java.tmpl and native/res/layout/nb_notes_row.xml, nb_notes_widget.xml rewritten, scripts/add-notes-widget.py copies the service class and adds its <service> entry (BIND_REMOTEVIEWS). The tap on a row still reaches the page as the NbNotes open event, now through a fill-in intent.
+       Important details
+         Swiping left and right to move between notes was asked for and cannot be done: a home-screen widget gets no swipe handler of its own, and the launcher keeps sideways swipes for its pages. Up and down scrolling is the gesture a widget can have, so the list scrolls instead. Rejected: previous and next buttons that page through the notes (more taps, and only a few notes in view).
+         The widget now holds up to 50 titles in the app's private storage (was 5). Still nothing is sent anywhere. With the app lock on it still shows Locked and no titles.
+       Depends on
+         The Privacy and Terms note from the 21:02 entry still stands: titles kept on the phone for the widget. Not changed here (WORK LOG GUIDE 4A).
+       Untested
+         Not compiled and not run on a phone. The scripts were run on a mock android/ project and the XML was parsed only. The scrolling list, the tap on a row (needs a mutable PendingIntent template, which Android 12 and up expect), the centred empty box and the colours need a real device.
+
+  /* =====================================================================
+     SESSION 2026-12-09 21:02 | topics: notes-widget, background-audio | AI: Claude (chat) | Notes widget replaces the player widget
+       Start state
+         The 19:34 player widget built and ran but was redundant next to the notification player, and its look was not liked. The repo had native/res as a flat folder at the time of the first upload (layout loose in res/); that was fixed before this session (layout/, xml/, drawable/) and the build then passed. The session log has no entry for that fix or for the layout shrink (84dp to 59dp high), which only touched native/res.
+       Work done
+         App: _nbWgSyncNow sends the plugin the five newest notes (nbVisibleNotes, newest edit first; title and a short line: description, else category, else the date), the page colours (body background and text, --al-acc and --al-on) and whether the app lock is on. It runs 0.8 seconds after every nbSaveNotesArr and straight away when the app goes to the background. A tap comes back through the NbNotes open listener: a note opens with nbOpenNoteForEdit, + calls nbCreateNew (so the free note limit still applies). Bound in _nbBindAppResumeListener, which hideSplash calls once the splash is going.
+         Repo: native/NbNotesPlugin.java.tmpl, native/NbNotesWidget.java.tmpl (4x3, resizable, rows follow the height, up to five), native/res/layout/nb_notes_widget.xml, native/res/xml/nb_notes_widget_info.xml, scripts/add-notes-widget.py (copies them, registers the plugin, adds the receiver), package.json capacitor:sync:after runs it after add-media-session.py. The two drawables nb_widget_bg and nb_widget_circle are reused.
+       Removed
+         The player widget: native/NbMediaWidget.java.tmpl, native/res/layout/nb_media_widget.xml, native/res/xml/nb_media_widget_info.xml, step 5 and the receiver in scripts/add-media-session.py, the widget timer and its calls in NbMediaService, the colours sent by NbMediaPlugin.update, and window._nbNmColors with its two uses in this file. The notification and lock screen players are unchanged, and the picture still goes to them.
+       Important details
+         With the app lock on, the widget gets no titles and shows Locked, because the lock exists so the notes are not shown (recents preview is hidden for the same reason). Rejected: showing titles and hiding only the lines under them.
+         The widget starts the app with its own explicit intent (action nb.widget.open) and not the launcher intent, because a launcher intent sent to a running app can be answered by just bringing it forward, with the extras never delivered. The plugin keeps the tap until the page has a listener, so a tap that starts the app from nothing is not lost, and takes it off the intent so a recreated activity does not repeat it.
+         The widget only changes when the app sends something. A note edited and then the phone restarted keeps its last picture. Dates in the short line are written out (9 Dec), not worked out as ago, so they do not go stale.
+       Depends on
+         Privacy and Terms (app), LEGAL_DEFAULTS (Worker) and TECH_NOTES: note titles are now also kept in the app's own private storage on the phone for the widget. They are not sent anywhere. NOT changed here, the two texts must change together word for word (WORK LOG GUIDE 4A). Say if you want it done.
+       Untested
+         Not compiled and not run on a phone. The Python scripts were syntax checked only, and the XML files were parsed. Not looked at on a real home screen: row heights, the 4x3 default size, Night and Pink colours, and the + icon tint are unchecked. A tap while the app is already open (onNewIntent) and from nothing (load) both need a real device. The 12-09 19:34 entry's widget lines above describe code that is now removed.
+
+  /* =====================================================================
      SESSION 2026-12-09 19:34 | topics: background-audio | AI: Claude (chat) | Artwork on the lock screen player and a home-screen widget
        Start state
          The lock screen player had text only and followed Android's own look. No widget.
@@ -20606,6 +20663,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        editor-widget      the home-screen editor widget: six tiles that start a new note, optionally with a component already added (this app, native/ and scripts/add-notes-widget.py)
+        notes-widget       the home-screen notes widget: newest notes, tap to open one, + for a new note, Locked with the app lock on; replaces the player widget of background-audio (this app, native/ and scripts/add-notes-widget.py in the repo)
         background-audio   sound keeps playing when the app is minimised, and the Media panel player shows on the lock screen and in the notification shade (this app, scripts/add-media-session.py and native/ in the repo)
         about-shots        the store screenshots shown between the About sections (this app only)
         scale              the Worker (index.js) made ready for millions of users: fewer D1 writes and scans on polled routes, Durable Object counters, capped and short-lived counts, parallel lookups (Worker only)
@@ -34803,6 +34862,7 @@ function _nbBindAppResumeListener() {
   const AppPlugin = _nbAppPlugin();
   if (!AppPlugin) return;
   _nbAppResumeListenerBound = true;
+  try { _nbWgBind(); _nbWgSyncSoon(); } catch (e) {} // [2026-12-09 21:02 | notes-widget] added: listen for taps on the home-screen notes widget and send it the notes once
   try {
     AppPlugin.addListener('appStateChange', (state) => {
       try { _nbPayOnVisibility(!!(state && state.isActive)); } catch (e) {}
@@ -34829,6 +34889,7 @@ function _nbBindAppResumeListener() {
         // there. Recorded on backgrounding rather than on some other
         // event because it's the one moment we know for certain the
         // in-memory JS state is about to become unreliable.
+        try { _nbWgSyncNow(); } catch (e) {} // [2026-12-09 21:02 | notes-widget] added: the home-screen notes widget gets the notes, colours and lock state as the app goes away
         try { if (window.nbLock) window.nbLock.onBackground(); } catch (e) {}
         try { localStorage.setItem('nb_last_bg_ts_v1', String(Date.now())); } catch (e) {}
       }
@@ -40063,7 +40124,92 @@ function nbSaveNotesArr(arr) {
   let ok = true;
   try { localStorage.setItem(NB_NOTES_KEY, JSON.stringify(arr)); } catch (e) { ok = false; _nbLog('notes save', e); showToast('Couldn\u2019t save. Storage may be full.'); }
   try { if (window.nbMdNotesChanged) window.nbMdNotesChanged(); } catch (e) {}
+  try { _nbWgSyncSoon(); } catch (e) {} // [2026-12-09 21:02 | notes-widget] added: the home-screen notes widget follows every save
   return ok; // callers that report success afterwards (backup restore) check it
+}
+/* [2026-12-09 21:02 | notes-widget] Home-screen notes widget (compiled Android app only; the native NbNotes plugin draws it). The app tells the plugin the newest
+   notes, the current colours and whether the app lock is on, and the plugin says when a note or the + button was tapped on the widget. Outside the
+   app there is no plugin and none of this runs. With the app lock on, no note titles are sent, so the widget shows Locked instead. The same notes
+   as the Notes screen are used (nbVisibleNotes), newest edit first. [2026-12-09 21:06 | notes-widget] changed: 50 at most, not 5. The widget is refreshed after every save and every time the app
+   goes to the background, which is when the colours, the lock and the account are read. */
+function _nbWgPlugin() { const cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbNotes) || null; }
+function _nbWgNotes() { // [2026-12-09 21:02 | notes-widget] notes for the widget list
+  const arr = nbVisibleNotes().slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  return arr.slice(0, 50).map(n => { // [2026-12-09 21:06 | notes-widget] changed: up to 50 notes (was 5) because the widget list scrolls
+    let d = '';
+    try { const t = n.updatedAt || n.createdAt; if (t) d = new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) {}
+    return { id: String(n.id), title: String(n.title || 'Untitled note').slice(0, 80), sub: String(n.desc || n.category || d).slice(0, 80) };
+  });
+}
+function _nbWgColors() {
+  const o = {};
+  try {
+    const cs = getComputedStyle(document.body), clear = /^rgba\(0, 0, 0, 0\)$/;
+    let bg = cs.backgroundColor;
+    if (!bg || bg === 'transparent' || clear.test(bg)) bg = getComputedStyle(document.documentElement).backgroundColor;
+    o.bg = (bg && bg !== 'transparent' && !clear.test(bg)) ? bg : (document.body.classList.contains('night') ? '#080808' : '#ffffff');
+    if (cs.color) o.fg = cs.color;
+    const acc = (cs.getPropertyValue('--al-acc') || '').trim(), on = (cs.getPropertyValue('--al-on') || '').trim();
+    if (acc) o.acc = acc;
+    if (on) o.accOn = on;
+  } catch (e) {}
+  return o;
+}
+function _nbWgSyncNow() {
+  try {
+    const pl = _nbWgPlugin();
+    if (!pl) return;
+    const sp = document.getElementById('splash');
+    if (sp && !sp.classList.contains('out')) return; // the splash pins the page colours until it has gone
+    let locked = false;
+    try { locked = !!(window.nbLock && window.nbLock.enabled()); } catch (e) {}
+    const r = pl.sync({ notes: locked ? [] : _nbWgNotes(), colors: _nbWgColors(), locked: locked });
+    if (r && r.catch) r.catch(function () {});
+  } catch (e) {}
+}
+function _nbWgSyncSoon() { try { clearTimeout(window._nbWgT); window._nbWgT = setTimeout(_nbWgSyncNow, 800); } catch (e) {} }
+/* [2026-12-09 21:47 | editor-widget] Editor widget tile: after the new note is open, press that component's add button inside the editor frame (the same button a tap in the editor
+   uses), so the component is added by the editor's own code. Waits until the Editor screen is showing, the frame's loading cover is gone, the draft's
+   starting ad (if any) has landed and the add button exists, seen twice in a row, then adds once. Gives up after about 10 seconds (for example when the
+   free-note limit sent the person to the paywall instead of the Editor). Only these component names are accepted. */
+function _nbWgQuickAdd(type) {
+  if (['checklist', 'image', 'audio', 'quote', 'table'].indexOf(type) < 0) return;
+  let tries = 0, seen = 0;
+  (function poll() {
+    tries++;
+    try {
+      const scr = document.getElementById('screen-create'), fr = document.getElementById('markup-iframe'), lm = document.getElementById('markup-iframe-loadmask');
+      const doc = fr && fr.contentDocument, btn = doc && doc.querySelector('.cv-add[data-type="' + type + '"]');
+      const adBusy = (typeof _nbAdFetchInFlightDraftId !== 'undefined') && !!_nbAdFetchInFlightDraftId;
+      if (scr && scr.classList.contains('active') && btn && !adBusy && (!lm || lm.classList.contains('out'))) {
+        if (++seen >= 2) { btn.click(); return; }
+      } else seen = 0;
+    } catch (e) { seen = 0; }
+    if (tries < 40) setTimeout(poll, 250);
+  })();
+}
+// A tap on the widget: a note opens like a tap on its card in the Notes screen, + starts a new note the way the + button does. Waits a moment so it
+// lands after the splash, and does nothing before the Terms have been accepted.
+function _nbWgBind() {
+  if (window._nbWgBound) return;
+  const pl = _nbWgPlugin();
+  if (!pl) return;
+  window._nbWgBound = true;
+  try {
+    pl.addListener('open', function (e) {
+      try { if (!localStorage.getItem('termsAccepted')) return; } catch (err) {}
+      setTimeout(function () {
+        try {
+          if (e && e.isNew) { nbCreateNew(); if (e.add) _nbWgQuickAdd(e.add); return; } // [2026-12-09 21:47 | editor-widget] changed: the editor widget's tiles also ask for a component
+          const id = e && e.id;
+          if (!id) return;
+          const n = nbVisibleNotes().find(x => String(x.id) === id);
+          if (!n) { showToast('That note is no longer on this device.'); return; }
+          nbOpenNoteForEdit(n.id);
+        } catch (err) {}
+      }, 500);
+    });
+  } catch (err) { window._nbWgBound = false; }
 }
 // Notes tagged with the account they've been synced to (see the `acct`
 // field set in nbSyncPush/nbSyncPull) shouldn't appear on the notes
@@ -52418,21 +52564,6 @@ const _chAu = { m: new Map(), cur: '' }; // message id -> { url, a (Audio), busy
    minimised (compiled Android app only; same native NbMedia plugin as the Media panel, see nmSync). One message at a time, no next or previous.
    The session stays while a message is paused, so it can be resumed from the lock screen, and goes when the message ends or the chat closes. */
 const _CH_NM = { on: false, sig: '', id: '', pos: 0, t: 0, play: false, bound: false };
-/* [2026-12-09 19:34 | background-audio] The home-screen widget copies the Media panel mini player's colours, read as they are right now, so Light, Night (no blue), Pink and Glass carry over.
-   Used by both players. The mini player's own background wins over the variable, because Glass mode changes it. */
-window._nbNmColors = function () {
-  const o = {};
-  try {
-    const scr = document.getElementById('md-screen'), mini = document.getElementById('md-mini');
-    if (!scr) return o;
-    const cs = getComputedStyle(scr);
-    [['fg', '--md-fg'], ['sub', '--md-sub'], ['bar', '--md-bar'], ['pri', '--md-pri'], ['prif', '--md-prif']].forEach(p => { const v = (cs.getPropertyValue(p[1]) || '').trim(); if (v) o[p[0]] = v; });
-    let bg = mini ? getComputedStyle(mini).backgroundColor : '';
-    if (!bg || bg === 'transparent' || /^rgba\(0, 0, 0, 0\)$/.test(bg)) bg = (cs.getPropertyValue('--md-mini') || '').trim();
-    if (bg) o.bg = bg;
-  } catch (e) {}
-  return o;
-};
 function _chNmPlugin() { const cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbMedia) || null; }
 function _chNmOff(pl) {
   _CH_NM.on = false; _CH_NM.sig = ''; _CH_NM.id = '';
@@ -52456,7 +52587,7 @@ function _chNmSync() {
   _CH_NM.on = true; _CH_NM.sig = sig; _CH_NM.pos = pos; _CH_NM.t = Date.now(); _CH_NM.play = playing; window._nbNmOwner = 'ch';
   const ct = document.getElementById('ch-title');
   try {
-    const r = pl.update({ title: 'Voice message' + (m.name && !m.me ? ' from ' + m.name : ''), artist: ct ? ct.textContent : '', playing, pos, dur: d, canPrev: false, canNext: false, art: '', colors: window._nbNmColors() });
+    const r = pl.update({ title: 'Voice message' + (m.name && !m.me ? ' from ' + m.name : ''), artist: ct ? ct.textContent : '', playing, pos, dur: d, canPrev: false, canNext: false, art: '' });
     if (r && r.catch) r.catch(() => { _CH_NM.on = false; _CH_NM.sig = ''; });
   } catch (e) { _CH_NM.on = false; _CH_NM.sig = ''; }
 }
@@ -52573,7 +52704,7 @@ async function _chVnToggle(m, startFrac) {
     const a = st.a = new _ChPcm(st.blob);
     a.addEventListener('timeupdate', () => _chVnPaint(id));
     a.addEventListener('pause', () => { if (!a.ended) { if (_chAu.cur === id) _chAu.cur = ''; _chVnPaint(id); } });
-    a.addEventListener('ended', () => { try { a.currentTime = 0; } catch (e) {} if (_chAu.cur === id) _chAu.cur = ''; _chNmDone(id); _chVnPaint(id); }); // [2026-12-09 08:00 | background-audio] changed: ends the lock screen player
+    a.addEventListener('ended', () => { try { a.currentTime = 0; } catch (e) {} if (_chAu.cur === id) _chAu.cur = ''; _chNmSync(); _chVnPaint(id); }); // [2026-12-09 22:05 | media-persist] changed: a finished voice message leaves the lock screen player paused at the start (was: stopped and removed it); it goes only when the person dismisses it // [2026-12-09 08:00 | background-audio] changed: ends the lock screen player
     a.addEventListener('error', () => { if (_chAu.cur === id) _chAu.cur = ''; _chNmDone(id); _chVnPaint(id); });
     if (startFrac > 0 && Number(m.dur) > 0) { try { a.currentTime = startFrac * Number(m.dur); } catch (e) {} }
   }
@@ -57144,6 +57275,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   function nmPlugin() { var cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbMedia) || null; }
   // [2026-12-09 08:00 | background-audio] changed: the Media panel and chat voice messages share one lock screen player; window._nbNmOwner says which one has it ('md' or 'ch'), and only that one answers the buttons or stops it.
   // [2026-12-09 19:34 | background-audio] the item's picture for the lock screen player and the widget: an https link, or a small data: image (large ones are skipped).
+  // [2026-12-09 21:02 | notes-widget] changed: the player widget is gone, so the picture is for the notification and the lock screen only.
   function nmArt(it) { var t = ''; try { t = thumbOf(it) || ''; } catch (e) {} return (/^https:\/\//.test(t) || (/^data:image\//.test(t) && t.length < 100000)) ? t : ''; }
   function nmOff(pl) { NM.on = false; NM.sig = ''; if (window._nbNmOwner !== 'md') return; window._nbNmOwner = ''; try { var r = pl.stop(); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
   function nmSync() {
@@ -57159,7 +57291,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (NM.on && sig === NM.sig && !drift) return;
     NM.on = true; NM.sig = sig; NM.pos = pos; NM.t = NOW(); NM.play = !!ps.playing; window._nbNmOwner = 'md';
     try {
-      var r = pl.update({ title: titleOf(it), artist: subOf(it), playing: !!ps.playing, pos: pos, dur: ps.dur || 0, canPrev: true, canNext: canNext, art: art, colors: window._nbNmColors ? window._nbNmColors() : {} });
+      var r = pl.update({ title: titleOf(it), artist: subOf(it), playing: !!ps.playing, pos: pos, dur: ps.dur || 0, canPrev: true, canNext: canNext, art: art });
       if (r && r.catch) r.catch(function () { NM.on = false; NM.sig = ''; });
     } catch (e) { NM.on = false; NM.sig = ''; }
   }
