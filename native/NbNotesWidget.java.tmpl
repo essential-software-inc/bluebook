@@ -1,0 +1,143 @@
+package __PACKAGE__;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.net.Uri;
+import android.view.View;
+import android.widget.RemoteViews;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+// [2026-12-09 21:02 | notes-widget] The home-screen notes widget. Draws what the app last saved through NbNotesPlugin.sync(): the notes (title and a
+// short line), the app's current colours, and whether the app lock is on. With the lock on it shows no note titles at all. A tap on a note opens that
+// note, the + button starts a new note, and the header opens the app.
+// [2026-12-09 21:06 | notes-widget] changed: the notes are a list that scrolls up and down (NbNotesWidgetService feeds it), so every note the app sent can be reached. The empty and
+// locked messages sit centred in their own box. Copied into the generated android/ project by scripts/add-notes-widget.py, with its layout and drawables from native/res.
+public class NbNotesWidget extends AppWidgetProvider {
+    static final String X_OPEN = "nb_open_note";
+    static final String X_NEW = "nb_new_note";
+    static final String PREFS = "nb_notes_widget";
+    private static final Pattern RGB = Pattern.compile("rgba?\\(\\s*([0-9.]+)[ ,]+([0-9.]+)[ ,]+([0-9.]+)(?:[ ,/]+([0-9.]+%?))?\\s*\\)");
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        render(c, m, ids);
+    }
+
+    static void save(Context c, JSONArray notes, JSONObject colors, boolean locked) {
+        SharedPreferences.Editor e = c.getSharedPreferences(PREFS, 0).edit();
+        e.putString("notes", notes == null ? "[]" : notes.toString());
+        e.putBoolean("locked", locked);
+        if (colors != null) {
+            for (String k : new String[] { "bg", "fg", "acc", "accOn" }) {
+                String v = colors.optString(k, "");
+                if (!v.isEmpty()) e.putString(k, v);
+            }
+        }
+        e.apply();
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            int[] ids = m.getAppWidgetIds(new ComponentName(c, NbNotesWidget.class));
+            if (ids != null && ids.length > 0) {
+                render(c, m, ids);
+                m.notifyAppWidgetViewDataChanged(ids, R.id.nbn_list);
+            }
+        } catch (Exception ex) {}
+        NbEditorWidget.refresh(c); // [2026-12-09 21:47 | editor-widget] the editor widget follows the same colours
+    }
+
+    // "#rgb", "#rrggbb", "#rrggbbaa", "rgb(...)" and "rgba(...)" as the page reports them; anything else keeps the fallback.
+    static int col(String s, int fallback) {
+        if (s == null) return fallback;
+        s = s.trim();
+        try {
+            if (s.startsWith("#")) {
+                String h = s.substring(1);
+                if (h.length() == 3) h = "" + h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+                if (h.length() == 6) return 0xFF000000 | (int) Long.parseLong(h, 16);
+                if (h.length() == 8) {
+                    long v = Long.parseLong(h, 16);
+                    return (int) (((v & 0xFF) << 24) | (v >> 8));
+                }
+                return fallback;
+            }
+            Matcher m = RGB.matcher(s);
+            if (m.matches()) {
+                float a = 1f;
+                if (m.group(4) != null) {
+                    String g = m.group(4);
+                    a = g.endsWith("%") ? Float.parseFloat(g.substring(0, g.length() - 1)) / 100f : Float.parseFloat(g);
+                }
+                return Color.argb(Math.round(Math.max(0f, Math.min(1f, a)) * 255), Math.round(Float.parseFloat(m.group(1))),
+                    Math.round(Float.parseFloat(m.group(2))), Math.round(Float.parseFloat(m.group(3))));
+            }
+        } catch (Exception e) {}
+        return fallback;
+    }
+
+    // Opens the app's own screen with what to do. An explicit intent (not the launcher one) so a running app is told through onNewIntent.
+    private static PendingIntent go(Context c, int code, String id, boolean isNew) {
+        Intent i = new Intent(c, MainActivity.class).setAction("nb.widget.open");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (isNew) i.putExtra(X_NEW, true);
+        if (id != null && !id.isEmpty()) i.putExtra(X_OPEN, id);
+        return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static void render(Context c, AppWidgetManager m, int[] ids) {
+        SharedPreferences p = c.getSharedPreferences(PREFS, 0);
+        boolean locked = p.getBoolean("locked", false);
+        int bg = col(p.getString("bg", ""), 0xFFFFFFFF), fg = col(p.getString("fg", ""), 0xFF202122);
+        int acc = col(p.getString("acc", ""), 0xFF3366CC), accOn = col(p.getString("accOn", ""), 0xFFFFFFFF);
+        int sub = (fg & 0x00FFFFFF) | 0xAA000000;
+
+        int count = 0;
+        try { count = new JSONArray(p.getString("notes", "[]")).length(); } catch (Exception e) {}
+
+        // The list's tap template: a tap on a row adds that note's id (see NbNotesWidgetService) and opens the app.
+        Intent base = new Intent(c, MainActivity.class).setAction("nb.widget.open");
+        base.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent template = PendingIntent.getActivity(c, 40, base, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.nb_notes_widget);
+            v.setInt(R.id.nbn_bg, "setColorFilter", bg | 0xFF000000);
+            v.setInt(R.id.nbn_bg, "setImageAlpha", Color.alpha(bg));
+            v.setTextColor(R.id.nbn_head, fg | 0xFF000000);
+            v.setInt(R.id.nbn_add_bg, "setColorFilter", acc | 0xFF000000);
+            v.setInt(R.id.nbn_add, "setColorFilter", accOn | 0xFF000000);
+            v.setOnClickPendingIntent(R.id.nbn_add_box, go(c, 29, null, true));
+            v.setOnClickPendingIntent(R.id.nbn_head, go(c, 30, null, false));
+
+            if (locked || count == 0) {
+                v.setViewVisibility(R.id.nbn_list, View.GONE);
+                v.setViewVisibility(R.id.nbn_empty, View.VISIBLE);
+                v.setTextViewText(R.id.nbn_et, locked ? "Locked" : "No notes yet");
+                v.setTextViewText(R.id.nbn_es, locked ? "Open Bluebook to see your notes" : "Tap + to start one");
+                v.setTextColor(R.id.nbn_et, fg | 0xFF000000);
+                v.setTextColor(R.id.nbn_es, sub);
+                v.setOnClickPendingIntent(R.id.nbn_empty, go(c, 31, null, !locked));
+            } else {
+                v.setViewVisibility(R.id.nbn_empty, View.GONE);
+                v.setViewVisibility(R.id.nbn_list, View.VISIBLE);
+                // One adapter per widget: the id in the data keeps Android from sharing it between two copies of the widget.
+                Intent svc = new Intent(c, NbNotesWidgetService.class);
+                svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+                svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
+                v.setRemoteAdapter(R.id.nbn_list, svc);
+                v.setPendingIntentTemplate(R.id.nbn_list, template);
+            }
+            try {
+                m.updateAppWidget(id, v);
+            } catch (Exception e) {}
+        }
+    }
+}
