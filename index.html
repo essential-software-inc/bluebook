@@ -4171,6 +4171,8 @@ body.night #st-ads-card .ad-prog-row.met .ad-prog-bar > i { background: #4aa36a 
 #account-invite-wrap { margin-bottom: .8rem; text-align: center }
 #account-invite-wrap.signing-in { opacity: .45; transition: opacity .15s }
 #account-invite-wrap.signing-in input { caret-color: transparent }
+/* [2026-12-09 07:09 | signin-hint-dim] the hint under the title (Swipe to enter an invite code) goes faint with the rest while a sign-in request runs */
+#auth-note.signing-in { opacity: .45; transition: opacity .15s }
 #auth-tabs.signing-in, #auth-forgot.signing-in, #auth-back.signing-in, #auth-dots.signing-in, #auth-s1.signing-in, #auth-s2-reset.signing-in, #setup-view.signing-in, #setup-dots.signing-in, #setup-later.signing-in { opacity: .45; transition: opacity .15s }
 #sec-view.signing-in, #sec-dots.signing-in { opacity: .45; transition: opacity .15s }
 #setup-view.signing-in input, #sec-view.signing-in input, #auth-s1.signing-in input, #auth-s2-reset.signing-in input { caret-color: transparent }
@@ -6141,7 +6143,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
 </script>
 
 <div id="account-screen">
-  <button id="account-screen-back-btn" onclick="closeAccountScreen()" aria-label="Back" title="Back">
+  <button id="account-screen-back-btn" onclick="_nbAcctBack()" aria-label="Back" title="Back"><!-- [2026-12-09 07:11 | acct-cancel-x] while a sign-in, sign-up, set-up or password step runs this is an X that cancels it (_nbAcctBack) -->
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="12,3 5,10 12,17"/></svg>
   </button>
   <canvas id="acct-bg-3d" aria-hidden="true"></canvas>
@@ -19853,6 +19855,106 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-09 19:34 | topics: background-audio | AI: Claude (chat) | Artwork on the lock screen player and a home-screen widget
+       Start state
+         The lock screen player had text only and followed Android's own look. No widget.
+       Work done
+         App: nmSync sends the item's picture (thumbOf, https or a small data: image) and the Media panel mini player's current colours (window._nbNmColors reads #md-screen variables and #md-mini's own background, so Light, Night, Pink and Glass carry over). Chat voice messages send colours, no picture.
+         Repo: NbMediaService fetches or decodes the picture off the main thread (max 512px, 2 MB) for the notification and lock screen. New NbMediaWidget (native home-screen widget, "Bluebook player", 4x1, resizable sideways) with layout, drawables and widget info under native/res; scripts/add-media-session.py copies them and adds the receiver.
+       Important details
+         The widget is built from Android's basic views, so it is not the HTML mini player. Glass blur is not possible, so Glass is the translucent colour only. It shows Nothing playing and opens the app when no session is active. Its bar is redrawn every 15 seconds while playing. Theme colours are read when something is sent (play, pause, new item), so a theme change shows on the next one.
+         The service downloads the picture itself from the same https link the page already uses.
+       Untested
+         Not compiled and not run on a phone, and the widget layout has not been looked at on a real home screen.
+
+     SESSION 2026-12-09 08:00 | topics: background-audio | AI: Claude (chat) | Chat voice messages on the lock screen
+       Start state
+         The Media panel had the lock screen player. Chat voice messages (_ChPcm, _chAu) did not.
+       Work done
+         App: a playing chat voice message uses the same native NbMedia plugin: _chNmSync (called from _chVnPaint, _chVnReset, _chVnDrop) sends play, pause and position; play, pause, seek and stop from the lock screen drive the message. Title is Voice message (from the sender's name for other people's), subtitle is the chat title. No next or previous. It ends when the message ends, errors or the chat closes.
+         The Media panel and chat share one session: window._nbNmOwner is md or ch, and only the owner answers buttons or stops it.
+       Important details
+         A paused message keeps the session so it can be resumed from the lock screen. The service lets go after 5 minutes paused.
+       Untested
+         Not compiled and not run on a phone. If a Media panel item and a voice message play at the same moment, the lock screen follows whichever updated last.
+
+     SESSION 2026-12-09 07:54 | topics: background-audio | AI: Claude (chat) | Lock screen player, sound keeps playing when minimised
+       Start state
+         No media session anywhere. Nothing told Android the app was playing, so it could freeze the app in the background. The Media panel's state all runs through setPs, and play, next, previous and seek through playPause, step and AD[..].seek.
+       Work done
+         App: nmSync (called from setPs, killFrame and loadCur) sends title, subtitle, playing, position, length and whether there is a next item to the native NbMedia plugin; its action listener runs the lock screen buttons through playPause, step and seek. Only items the panel can control are shown. Without the plugin (browser) nothing runs.
+         Repo: native/NbMediaPlugin.java.tmpl and native/NbMediaService.java.tmpl (media session, mediaPlayback foreground service, notification), scripts/add-media-session.py (copies them, registers the plugin, adds the androidx.media dependency, the foreground service permissions and the service entry), package.json capacitor:sync:after runs it after add-play-integrity.py.
+       Fixed
+         scripts/add-play-integrity.py stopped with an error when MainActivity already had an onCreate, which the pinch-zoom workflow step adds. It now inserts its line before super.onCreate. Found by running both steps on a mock MainActivity; not seen in a real build.
+       Important details
+         The foreground service stays up while paused, so a resume from the lock screen never has to start one from the background (Android 12 and up refuse that). A paused player is let go after 5 minutes, and a swiped-away notification stops it.
+         Rejected: a third-party media plugin. The repo already builds its own small native plugin from a template (Play Integrity), so this follows that.
+       Depends on
+         Privacy and Terms (app) and LEGAL_DEFAULTS (Worker) and TECH_NOTES: the app now asks for notification permission on Android 13 and up the first time something plays. NOT changed here, the two texts must change together word for word (WORK LOG GUIDE 4A). Say if you want it done.
+         Play Console: declare the media playback foreground service type in the app content form before the next release.
+       Untested
+         Not compiled and not run on a phone. The scripts were run on a mock android/ project only. Chat voice messages are not hooked up yet. YouTube, Spotify and Streamable play in embedded frames, so whether they keep going in the background is unknown.
+
+     SESSION 2026-12-09 07:38 | topics: acct-cancel-signout | AI: Claude (app) | Sign out can be cancelled
+       Work done
+         nbSignOut now runs as its own cancellable step (unless a sign-in step already owns the X). While it waits on the purchase service the X / phone Back stops the wait, logs the purchase identity back in, toasts Cancelled and returns false; confirmLogout and the Settings tile then stay put and the person stays signed in.
+       Important details
+         Sign out is local (no server call); once the sign-in details are cleared (milliseconds after the purchase step) it cannot be cancelled. The phone Back handler now cancels from anywhere, not only on the account screen.
+         The X is only visible on the account screen; from the Settings tile the phone Back button cancels.
+       Untested
+         Not run on a phone with the real purchase plugin: tap Sign out, then X during Signing out (slow/offline).
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-09 07:30 | topics: acct-cancel-undo | AI: Claude (app) | Cancel also undoes what the server may have done
+       Start state
+         The X aborted the request, but a request the server had already received still took effect (account made, password changed).
+       Work done
+         _nbAuthCall marks the step signal (nbSent) when the request leaves. After a cancel with nbSent, _nbAcctUndo checks and reverses: Confirm / Do this later after sign-up signs in with the typed password and deletes the new account (30-day grace like Delete account); Change password signs in with the new password if it works and changes it back. A sign-in that had finished is signed out (07:11).
+       Important details
+         Sign-up undo reuses account deletion, so the username may stay held for the grace period; pending sign-ups (before Confirm) need no undo.
+         Get a new setup code cannot be undone from the phone (the old secret is not known); it is left as is.
+         The undo probe itself needs the connection; if it fails a toast says it could not undo.
+       Untested
+         Not run against the Worker. Try: slow connection, tap X during Confirm, Do this later and Change password, then sign in and check the account and password.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-09 07:11 | topics: acct-cancel-x | AI: Claude (app) | X to cancel on the account screen
+       Start state
+         The back chevron stayed a chevron while a sign-in ran, and did nothing (closeAccountScreen waited for the request).
+       Work done
+         #account-screen-back-btn is now an X (label Cancel) while one of these runs: sign in, create account, reset (nbAuthSubmit), Confirm and Do this later (nbAuthSetupConfirm, nbAuthSetupLater), Change password, Get a new setup code. Its onclick is _nbAcctBack: cancel if a step is running, else close as before. The phone Back button cancels too.
+         The request is aborted (_nbAuthCall has a sixth argument, the step signal). The form is left as it was and a toast says Cancelled. If the sign-in had already gone through (session kept) and was in RevenueCat / finishing, _nbFinishSignIn signs out again (nbSignOut, toast Signed out).
+       Important details
+         The X shows from the tap until the screen closes; after the screen closes nothing is cancellable (the trailing sync runs on).
+         A request already received by the server cannot be undone by aborting: create account / Do this later may have made the account, Change password may have changed it (this device then holds the old session), Get a new setup code may have replaced the secret. The person can sign in or open Settings and look.
+         Sign out still has no X.
+       Untested
+         Not run on a phone or against the Worker. Try: slow connection, tap X on Sign in, Create account, Confirm, Change password; tap X while it says Signing in with RevenueCat slow; phone Back during each.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-09 07:09 | topics: signin-hint-dim | AI: Claude (app) | Swipe hint goes faint while signing in
+       Start state
+         While a sign-in, create account or reset request ran, the boxes, tabs, dots and links went faint and locked, but the hint line above them (Swipe to enter an invite code, and its Reset versions) stayed at full strength.
+       Work done
+         #auth-note is now in the signin lock group (_NB_LOCK_GROUPS) and has the same .45 opacity rule. It is not in _NB_LOCK_SEL, because it is text and has nothing to tap.
+       Important details
+         The authenticator set-up screen has no swipe hint (its note says Add Bluebook to an authenticator app, and it has no Swipe text), so it is unchanged.
+       Untested
+         Not run on a phone: tap Sign in with a slow connection and check the hint fades with the boxes and returns afterwards.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-09 04:15 | topics: editor-page-bar | AI: Claude (app) | No Settings search on Statistics
+       Start state
+         The Statistics sheet showed the Settings search magnifier, because dzSheet shows it on any sheet with two or more tabs.
+       Work done
+         dzSheet: the magnifier stays hidden when the sheet is Statistics. Other sheets are unchanged.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-08 13:44 | topics: about-shots | AI: Claude (app) | About screenshots no longer pop in late
        Work done
          All eight About screenshots: loading="lazy" removed and decoding="async" changed to decoding="sync". They are inside the file, so lazy loading saved no download.
@@ -20504,6 +20606,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        background-audio   sound keeps playing when the app is minimised, and the Media panel player shows on the lock screen and in the notification shade (this app, scripts/add-media-session.py and native/ in the repo)
         about-shots        the store screenshots shown between the About sections (this app only)
         scale              the Worker (index.js) made ready for millions of users: fewer D1 writes and scans on polled routes, Durable Object counters, capped and short-lived counts, parallel lookups (Worker only)
         retag-btn-editor   the editor script gets its own _nbRetagBtn: the outer page's copy never reached the editor's document (this app only)
@@ -22736,7 +22839,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       body.scrollTop = top;
       if (!typingElse) { var fpk = body.querySelector('.py-fp .blk-py-ci[data-fpf]'); if (fpk) fpk.focus({ preventScroll: true }); } // Field tab: a pinned preview keeps its caret
       gsIdx = null;
-      gsBtn.hidden = tabs.length < 2;
+      // [2026-12-09 04:15 | editor-page-bar] changed: no Settings search on the Statistics sheet; it has two tabs but nothing to set
+      gsBtn.hidden = tabs.length < 2 || title === 'Statistics';
       if (gsBtn.hidden && !gsRow.hidden) gsClose();
       var bk = variantSheet.querySelector('.dz-sheet-back');
       if (bk) bk.hidden = !(typeof canBack === 'function' && canBack());
@@ -34808,6 +34912,7 @@ function _nbBindBackButtonListener() {
       const acctScr = document.getElementById('account-screen');
       const acctOpen = !!(acctScr && acctScr.classList.contains('open'));
       if (acctOpen && window._nbSigninOrigin === 'settings') { closeAccountScreen(); return; }
+      if (_nbAcctCancel()) return; // [2026-12-09 07:11 | acct-cancel-x] Back cancels the sign-in step that is running
       if (_nbBusyBtnCount > 0) return;
       try { const _ro = document.getElementById('nb-report-overlay'); if (_ro && _ro.style.display && _ro.style.display !== 'none') { _nbClickEl('nb-report-cancel'); return; } } catch (e) {} // the Report dialog (topmost, not a class-toggled layer): Back cancels it
       try { if (window._nbCatRenameBack && window._nbCatRenameBack()) return; } catch (e) {} // renaming a category pill: Back cancels the rename, it doesn't exit
@@ -37370,18 +37475,22 @@ async function _nbPwDerive(username, password) {
   return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
 }
 // One call to an own-sign-in route. 20s cap. `retry` repeats once after a network failure or a 5xx, only for calls that are safe to repeat.
-async function _nbAuthCall(path, body, token, method, retry) {
+async function _nbAuthCall(path, body, token, method, retry, ext) { // [2026-12-09 07:11 | acct-cancel-x] ext: the cancel signal of the step that asked, so the X can stop it
   let lastErr;
   for (let attempt = 0; attempt < (retry ? 2 : 1); attempt++) {
+    if (ext && ext.aborted) throw _nbAcctCancelErr();
     if (attempt) await new Promise(r => setTimeout(r, 1200));
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+    if (ext && ext.aborted) throw _nbAcctCancelErr();
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000), onExt = () => ac.abort();
+    if (ext) ext.addEventListener('abort', onExt, { once: true });
     let res;
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = 'Bearer ' + token;
+      if (ext) ext.nbSent = true; // [2026-12-09 07:30 | acct-cancel-undo] the request left the phone, so a cancel may need undoing
       res = await fetch(NB_PUBLISH_API.replace(/\/$/, '') + path, { method: method || 'POST', headers, body: body ? JSON.stringify(body) : undefined, signal: ac.signal });
-    } catch (e) { lastErr = ac.signal.aborted ? new Error('sign-in request timed out') : e; continue; }
-    finally { clearTimeout(t); }
+    } catch (e) { if (ext && ext.aborted) throw _nbAcctCancelErr(); lastErr = ac.signal.aborted ? new Error('sign-in request timed out') : e; continue; }
+    finally { clearTimeout(t); if (ext) ext.removeEventListener('abort', onExt); }
     let data = null; try { data = await res.json(); } catch (e) {}
     if (res.ok) return data || {};
     lastErr = new Error((data && data.error) || ('auth failed: ' + res.status));
@@ -37517,30 +37626,35 @@ async function nbAuthSubmit() {
   const btn = _nbAu('account-signin-btn');
   _pubSetBtnLoading(btn, true, m === 'register' ? 'Creating\u2026' : m === 'reset' ? 'Resetting\u2026' : 'Signing in\u2026');
   _nbStSigninBusy(true);
+  const op = _nbAcctOpBegin(), sg = op.ac.signal; // [2026-12-09 07:11 | acct-cancel-x]
   try {
     const pw = await _nbPwDerive(username, pass);
+    if (op.cancelled) throw _nbAcctCancelErr();
     if (m === 'register') {
-      const data = await _nbAuthCall('/auth/register', { username, pw });
+      const data = await _nbAuthCall('/auth/register', { username, pw }, null, 'POST', false, sg);
       // [2026-12-06 | signup-pending] changed: the server has only held the sign-up so far (no account, no session, username not taken). The account is made when set-up is confirmed or skipped (/auth/register/complete), and that answer is what signs in.
-      _nbAuthShowSetup({ setup: data.totpSetup, pending: { username: data.username || username, token: data.pendingToken }, finish: d => _nbFinishSignIn(d) });
+      _nbAuthShowSetup({ setup: data.totpSetup, pending: { username: data.username || username, token: data.pendingToken, pw }, finish: d => _nbFinishSignIn(d) });
     } else if (m === 'reset') {
-      const data = await _nbAuthCall('/auth/reset', { username, code, pw });
+      const data = await _nbAuthCall('/auth/reset', { username, code, pw }, null, 'POST', false, sg);
       await _nbFinishSignIn(data);
     } else {
-      const data = await _nbAuthCall('/auth/login', { username, pw }, null, 'POST', true);
+      const data = await _nbAuthCall('/auth/login', { username, pw }, null, 'POST', true, sg);
       if (data.totpEnabled) await _nbFinishSignIn(data);
       else { // signed up but never finished the authenticator: finish it now, while the password is at hand
-        const r = await _nbAuthCall('/auth/totp/restart', { pw }, data.sessionToken);
+        const r = await _nbAuthCall('/auth/totp/restart', { pw }, data.sessionToken, 'POST', false, sg);
         _nbAuthShowSetup({ setup: r.totpSetup, token: data.sessionToken, finish: () => _nbFinishSignIn(data) });
       }
     }
     _nbAuthClearFields();
   } catch (e) {
+    if (_nbAcctCancelled(e)) { _nbAuthMsg('auth-msg', ''); } else { // [2026-12-09 07:11 | acct-cancel-x]
     _nbLog('own sign-in', e);
     // [2026-12-03 | signin-wording] the server answers a wrong username or code with one text on purpose (it must not say which); on Reset that sits in box 1, so go back there, worded like the set-up step's "That code is not right, try the next one."
     if (m === 'reset' && e && e.status === 401) { _nbAuthGo(0); _nbAuthMsg('auth-msg', 'Check your username and try the next code.'); }
     else _nbAuthMsg('auth-msg', _nbAuthErrText(e));
+    }
   } finally {
+    _nbAcctOpEnd(op);
     if (btn && btn.disabled) _pubSetBtnLoading(btn, false);
     if (btn && !_nbReviewCode) btn.textContent = _nbAuthBtnLabel(); // the button follows the box shown
     _nbStSigninBusy(false);
@@ -37633,32 +37747,34 @@ async function nbAuthSetupConfirm() {
   const btn = _nbAu('setup-confirm');
   _pubSetBtnLoading(btn, true, 'Checking\u2026');
   ctx.busy = true; // back waits until this has finished (closeAccountScreen)
+  const op = _nbAcctOpBegin(), sg = op.ac.signal; // [2026-12-09 07:11 | acct-cancel-x] kept until the sign-in has finished too
   let ok = false, done = null;
   try {
-    if (ctx.pending) done = await _nbAuthCall('/auth/register/complete', { username: ctx.pending.username, pendingToken: ctx.pending.token, code }); // signing up: the account is made here
-    else await _nbAuthCall('/auth/totp/confirm', { code }, ctx.token);
+    if (ctx.pending) done = await _nbAuthCall('/auth/register/complete', { username: ctx.pending.username, pendingToken: ctx.pending.token, code }, null, 'POST', false, sg); // signing up: the account is made here
+    else await _nbAuthCall('/auth/totp/confirm', { code }, ctx.token, 'POST', false, sg);
     ok = true;
   }
-  catch (e) { _nbLog('totp confirm', e); _nbAuthMsg('setup-msg', _nbAuthErrText(e)); }
+  catch (e) { if (_nbAcctCancelled(e)) { if (ctx.pending && sg.nbSent && !(await _nbAcctUndo('signup', ctx.pending.username, null, ctx.pending.pw))) showToast('Couldn\u2019t undo. Check by signing in.'); } else { _nbLog('totp confirm', e); _nbAuthMsg('setup-msg', _nbAuthErrText(e)); } }
   finally { _pubSetBtnLoading(btn, false); ctx.busy = false; }
-  if (!ok) return;
+  if (!ok) { _nbAcctOpEnd(op); return; }
   _nbAuthSetupCtx = null; _nbAuthView = 'form';
   showToast('Authenticator set up');
   _nbNudgeTotpSet(true); // [2026-12-03 | authenticator-nudge]
-  await ctx.finish(done);
+  try { await ctx.finish(done); } catch (e) { if (!_nbAcctCancelled(e)) throw e; } finally { _nbAcctOpEnd(op); }
 }
 async function nbAuthSetupLater() {
   const ctx = _nbAuthSetupCtx; if (!ctx || ctx.busy) return;
-  let done = null;
+  let done = null, op = null;
   if (ctx.pending) { // signing up without the authenticator: the account is made now
     ctx.busy = true; _nbAuthMsg('setup-msg', ''); _nbLockGroup('setup', true);
-    try { done = await _nbAuthCall('/auth/register/complete', { username: ctx.pending.username, pendingToken: ctx.pending.token, later: true }); }
-    catch (e) { _nbLog('register complete', e); _nbAuthMsg('setup-msg', _nbAuthErrText(e)); ctx.busy = false; _nbLockGroup('setup', false); return; }
+    op = _nbAcctOpBegin(); // [2026-12-09 07:11 | acct-cancel-x]
+    try { done = await _nbAuthCall('/auth/register/complete', { username: ctx.pending.username, pendingToken: ctx.pending.token, later: true }, null, 'POST', false, op.ac.signal); }
+    catch (e) { if (_nbAcctCancelled(e)) { if (op.ac.signal.nbSent && !(await _nbAcctUndo('signup', ctx.pending.username, null, ctx.pending.pw))) showToast('Couldn\u2019t undo. Check by signing in.'); } else { _nbLog('register complete', e); _nbAuthMsg('setup-msg', _nbAuthErrText(e)); } ctx.busy = false; _nbLockGroup('setup', false); _nbAcctOpEnd(op); return; }
     ctx.busy = false; _nbLockGroup('setup', false);
   }
   _nbAuthSetupCtx = null; _nbAuthView = 'form';
   showToast('Set it up in Settings. Without it a forgotten password can\u2019t be reset.');
-  await ctx.finish(done);
+  try { await ctx.finish(done); } catch (e) { if (!_nbAcctCancelled(e)) throw e; } finally { if (op) _nbAcctOpEnd(op); }
 }
 // ---- Settings > Password and authenticator ----
 async function nbAuthSecurityOpen() {
@@ -37713,25 +37829,31 @@ async function nbAuthChangePassword() {
   if (newP.length < 8) { _nbAuthMsg('sec-msg', 'New password must be at least 8 characters.'); return; }
   if (newP !== newP2) { _nbAuthMsg('sec-msg', 'The two new passwords don\u2019t match.'); return; }
   const btn = _nbAu('sec-change-btn'); _pubSetBtnLoading(btn, true, 'Changing\u2026'); _nbAuthMsg('sec-msg', '');
+  const op = _nbAcctOpBegin(); // [2026-12-09 07:11 | acct-cancel-x]
   try {
-    const data = await _nbAuthCall('/auth/password', { oldPw: await _nbPwDerive(username, oldP), newPw: await _nbPwDerive(username, newP) }, nbSessionToken());
+    var oldPw = await _nbPwDerive(username, oldP), newPw = await _nbPwDerive(username, newP);
+    if (op.cancelled) throw _nbAcctCancelErr();
+    const data = await _nbAuthCall('/auth/password', { oldPw, newPw }, nbSessionToken(), 'POST', false, op.ac.signal);
     try { localStorage.setItem(NB_SESSION_KEY, data.sessionToken); } catch (e) {} // every other device is signed out; this one carries on
     ['sec-old', 'sec-new', 'sec-new2'].forEach(id => { _nbAu(id).value = ''; });
     _nbAuthMsg('sec-msg', 'Password changed. Other devices were signed out.');
-  } catch (e) { _nbLog('change password', e); _nbAuthMsg('sec-msg', _nbAuthErrText(e)); }
-  finally { _pubSetBtnLoading(btn, false); }
+  } catch (e) { if (_nbAcctCancelled(e)) { if (op.ac.signal.nbSent && !(await _nbAcctUndo('password', username, null, oldPw, newPw))) showToast('Couldn\u2019t undo. Your password may have changed.'); } else { _nbLog('change password', e); _nbAuthMsg('sec-msg', _nbAuthErrText(e)); } }
+  finally { _nbAcctOpEnd(op); _pubSetBtnLoading(btn, false); }
 }
 async function nbAuthReplaceTotp() {
   const a = nbAccount(), username = a && a.username, pass = _nbAu('sec-totp-pw').value;
   if (!username) { _nbAuthMsg('sec-msg', 'Couldn\u2019t load your account. Close this and open it again.'); return; }
   if (!pass) { _nbAuthMsg('sec-msg', 'Enter your password first.'); return; }
   const btn = _nbAu('sec-totp-btn'); _pubSetBtnLoading(btn, true, 'Starting\u2026'); _nbAuthMsg('sec-msg', '');
+  const op = _nbAcctOpBegin(); // [2026-12-09 07:11 | acct-cancel-x]
   try {
-    const r = await _nbAuthCall('/auth/totp/restart', { pw: await _nbPwDerive(username, pass) }, nbSessionToken());
+    const pw = await _nbPwDerive(username, pass);
+    if (op.cancelled) throw _nbAcctCancelErr();
+    const r = await _nbAuthCall('/auth/totp/restart', { pw }, nbSessionToken(), 'POST', false, op.ac.signal);
     _nbAu('sec-totp-pw').value = '';
     _nbAuthShowSetup({ setup: r.totpSetup, token: nbSessionToken(), finish: _nbAuthSecurityBack });
-  } catch (e) { _nbLog('totp restart', e); _nbAuthMsg('sec-msg', _nbAuthErrText(e)); }
-  finally { _pubSetBtnLoading(btn, false); }
+  } catch (e) { if (!_nbAcctCancelled(e)) { _nbLog('totp restart', e); _nbAuthMsg('sec-msg', _nbAuthErrText(e)); } }
+  finally { _nbAcctOpEnd(op); _pubSetBtnLoading(btn, false); }
 }
 // [2026-12-03 | google-signin-removed] Google sign-in removed before launch. The code below is left in, commented out.
 // async function nbAuthAddCredentials() {
@@ -37860,6 +37982,8 @@ async function _nbCompleteGoogleSignIn(idToken, reviewCode) {
 }
 // Everything after a successful sign-in answer (the test account and own sign-in end here).
 async function _nbFinishSignIn(data) {
+  const op = _nbAcctOp; // [2026-12-09 07:11 | acct-cancel-x]
+  if (op && op.cancelled) { _nbAuthView = 'form'; nbRenderAccountDialog(); throw _nbAcctCancelErr(); } // cancelled before anything was kept
   try {
     localStorage.setItem(NB_SESSION_KEY, data.sessionToken);
     _nbSyncEtag = null; _nbSyncBaseline = null; _nbLastPushedPayload = null; _nbLastPushedEtag = null; // a new session never inherits another account's baseline
@@ -37876,6 +38000,12 @@ async function _nbFinishSignIn(data) {
   if (Purchases && !data.reviewer) { // the test account has no purchase identity
     try { await Purchases.logIn({ appUserID: data.sub }); await nbRefreshProStatus(); }
     catch (e) { _nbLog('RevenueCat logIn', e); }
+  }
+  if (op && op.cancelled) { // [2026-12-09 07:11 | acct-cancel-x] the X was tapped while the sign-in was finishing: sign out again
+    const sb = document.getElementById('account-signin-btn'); if (sb && sb.disabled) _pubSetBtnLoading(sb, false);
+    _nbAuthView = 'form';
+    await nbSignOut();
+    throw _nbAcctCancelErr(true);
   }
   showToast(data.reviewer ? 'Signed in to the test account' : data.deletionCancelled
     ? 'Signed in as ' + _nbAccountLabel(data) + '. Account deletion cancelled.'
@@ -37980,14 +38110,29 @@ async function nbSignOutFromAccountScreen() {
     if (btn) _pubSetBtnLoading(btn, false);
   }
 }
+// [2026-12-09 07:38 | acct-cancel-signout] Sign out can be cancelled too (the X, or the phone's Back) while it is still working: it stays signed in, and returns false.
+// Only the purchase-service step takes time; once the sign-in details are cleared there is nothing to take back.
 async function nbSignOut() {
+  const own = !_nbAcctOp, op = own ? _nbAcctOpBegin() : null;
+  try { return await _nbSignOutRun(op); } finally { if (op) _nbAcctOpEnd(op); }
+}
+async function _nbSignOutRun(op) {
   const Purchases = _nbRcPlugin();
+  const acct0 = nbAccount();
   // Same _nbWithTimeout reasoning as nbRefreshProStatus() above: these are
   // native calls with a network round trip, and offline they can sit
   // forever instead of rejecting — which would hang this whole function,
   // leaving nbSignOutFromAccountScreen()'s button (and, via _nbBusyBtnCount,
   // the back button) stuck disabled/unresponsive with no way out.
-  if (Purchases) { try { await _nbWithTimeout(Purchases.logOut(), 8000, 'RevenueCat logOut timed out'); } catch (e) { _nbLog('RevenueCat logOut', e); } }
+  if (Purchases) {
+    // [2026-12-09 07:38 | acct-cancel-signout] Back or X while this runs: stop waiting, then put the purchase identity back
+    const gone = op ? new Promise(r => op.ac.signal.addEventListener('abort', () => r('x'), { once: true })) : null;
+    try { const r = await (gone ? Promise.race([_nbWithTimeout(Purchases.logOut(), 8000, 'RevenueCat logOut timed out'), gone]) : _nbWithTimeout(Purchases.logOut(), 8000, 'RevenueCat logOut timed out')); void r; } catch (e) { _nbLog('RevenueCat logOut', e); }
+  }
+  if (op && op.cancelled) {
+    if (Purchases && acct0 && acct0.sub) { try { await _nbWithTimeout(Purchases.logIn({ appUserID: acct0.sub }), 8000, 'RevenueCat logIn timed out'); await nbRefreshProStatus(); } catch (e) { _nbLog('RevenueCat logIn', e); } }
+    showToast('Cancelled'); return false;
+  }
 // [2026-12-03 | google-signin-removed] Google sign-in discontinued. The code below is left in, commented out.
 //   const GAuth = _nbGoogleAuthPlugin();
 //   if (GAuth) { try { await _nbWithTimeout(GAuth.signOut(), 8000, 'Google sign-out timed out'); } catch (e) {} }
@@ -38005,6 +38150,7 @@ async function nbSignOut() {
   nbRenderStoriesStrip();
   _nbFetchSubscriberCount(); // clears/resets now that we're signed out
   _nbFetchPubCounts().catch(e => _nbLog('pub counts', e)); // signed out: drops the Published | Stories counts
+  return true;
 }
 // Same {notes, images} shape nbExportNotes() writes to a backup file —
 // kept as its own small function rather than refactoring nbExportNotes
@@ -39267,7 +39413,49 @@ function openAccountScreen(focusInvite) {
 // still fires (toast, sync, re-render) once it resolves, landing the
 // person back on whatever screen they navigated to as if they'd tapped
 // nothing.
+// [2026-12-09 07:11 | acct-cancel-x] The back chevron on the account screen turns into an X while one of its requests runs (sign in, create account, reset, set-up, change password, new setup code).
+// Tapping the X (or the phone's Back button) cancels that request: it is aborted, the form stays as it was and a toast says Cancelled. If the sign-in had already gone through and was only finishing up, the person is signed out again.
+let _nbAcctOp = null;
+function _nbAcctSyncBack() {
+  const b = document.getElementById('account-screen-back-btn'); if (!b) return;
+  const x = !!_nbAcctOp, sv = b.querySelector('svg');
+  if (sv) sv.innerHTML = x ? '<line x1="5" y1="5" x2="15" y2="15"/><line x1="15" y1="5" x2="5" y2="15"/>' : '<polyline points="12,3 5,10 12,17"/>';
+  b.setAttribute('aria-label', x ? 'Cancel' : 'Back'); b.title = x ? 'Cancel' : 'Back';
+}
+function _nbAcctOpBegin() { const op = { cancelled: false, ac: new AbortController() }; _nbAcctOp = op; _nbAcctSyncBack(); return op; }
+function _nbAcctOpEnd(op) { if (op && _nbAcctOp !== op) return; _nbAcctOp = null; _nbAcctSyncBack(); }
+function _nbAcctCancelErr(signedOut) { const e = new Error('cancelled'); e.cancelled = true; e.signedOut = !!signedOut; return e; }
+// [2026-12-09 07:30 | acct-cancel-undo] Cancel then undo. Aborting a request does not stop the server if it had already received it, so after a cancel the app looks and puts it back.
+// Each undo asks the server with the password the person typed and does nothing if the change never happened. Best effort: if the undo itself fails, a toast says so.
+async function _nbAcctUndo(kind, username, pass, a, b) {
+  const tries = async f => { try { return await f(); } catch (e) { return null; } };
+  const probe = async pw => tries(() => _nbAuthCall('/auth/login', { username, pw }, null, 'POST', false));
+  try {
+    if (kind === 'signup') { // account made by Confirm / Do this later: delete it (same 30-day grace as Delete account)
+      const d = await probe(a); if (!d || !d.sessionToken) return true; // never made
+      const res = await fetch(NB_PUBLISH_API.replace(/\/$/, '') + '/account', { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + d.sessionToken } });
+      return res.ok || res.status === 401;
+    }
+    if (kind === 'password') { // a = old derived pw, b = new derived pw
+      const d = await probe(b); if (!d || !d.sessionToken) return true; // still the old one
+      const r = await _nbAuthCall('/auth/password', { oldPw: b, newPw: a }, d.sessionToken, 'POST', false);
+      try { localStorage.setItem(NB_SESSION_KEY, r.sessionToken); } catch (e) {}
+      return true;
+    }
+  } catch (e) { _nbLog('undo ' + kind, e); return false; }
+  return true;
+}
+// True when there was something to cancel (so the caller knows the tap is used up).
+function _nbAcctCancel() {
+  const op = _nbAcctOp; if (!op) return false;
+  if (!op.cancelled) { op.cancelled = true; try { op.ac.abort(); } catch (e) {} }
+  return true;
+}
+function _nbAcctBack() { if (!_nbAcctCancel()) closeAccountScreen(); }
+// A cancelled step ends quietly: no error line, a toast (the sign-out after a finished sign-in has its own).
+function _nbAcctCancelled(e) { if (!(e && e.cancelled)) return false; if (!e.signedOut) showToast('Cancelled'); return true; }
 function closeAccountScreen() {
+  _nbAcctOpEnd(); // [2026-12-09 07:11 | acct-cancel-x] nothing is running once the screen is gone
   const signinBtn = document.getElementById('account-signin-btn');
   // A sign-in started from Settings isn't tied to this screen, so back stays available.
   if (signinBtn && signinBtn.disabled && window._nbSigninOrigin !== 'settings') return;
@@ -39349,16 +39537,18 @@ function closeLogoutConfirm() {
 // openAccountScreen() below re-renders it, so this shows the sign-in
 // form rather than the (now stale) signed-in state.
 async function confirmLogout() {
+  let ok = false;
   const btn = document.getElementById('signout-dialog-confirm');
   if (btn) _pubSetBtnLoading(btn, true, 'Signing out\u2026');
   try {
     // nbSignOut() is local-only (no network round trip), so it resolves
     // before the spinner frame even paints — pin it to a floor so the
     // loading state is actually visible, same idea as minSplashPromise.
-    await Promise.all([nbSignOut(), new Promise(r => setTimeout(r, 400))]);
+    ok = (await Promise.all([nbSignOut(), new Promise(r => setTimeout(r, 400))]))[0];
   } finally {
     if (btn) _pubSetBtnLoading(btn, false);
   }
+  if (!ok) return; // [2026-12-09 07:38 | acct-cancel-signout] cancelled: stay signed in, dialog stays
   document.getElementById('signout-overlay').classList.remove('open');
   closeLogoutConfirm();
   openAccountScreen();
@@ -39394,11 +39584,13 @@ function openSettingsSignOutConfirm() {
   ov.onclick = (e) => { if (e.target === ov) close(); };
   confirmBtn.onclick = async () => {
     _pubSetBtnLoading(confirmBtn, true, 'Signing out\u2026');
+    let ok = false;
     try {
-      await Promise.all([nbSignOut(), new Promise(r => setTimeout(r, 400))]);
+      ok = (await Promise.all([nbSignOut(), new Promise(r => setTimeout(r, 400))]))[0];
     } finally {
       _pubSetBtnLoading(confirmBtn, false);
     }
+    if (!ok) return; // [2026-12-09 07:38 | acct-cancel-signout]
     ov.classList.remove('open');
     try { if (typeof window._nbStRefresh === 'function') window._nbStRefresh(); } catch (e) {}
   };
@@ -48139,7 +48331,7 @@ const NB_PENDING_INVITE_FOLLOW_KEY = 'nbPendingInviteFollow';
 // While Google sign-in is in flight the invite UI is inert: dimmed, can't focus/toggle/edit, and any tap shows a toast.
 // (Not `disabled`, which would swallow the click before we could toast.)
 // Same lock for the rest of the sign-in screen (tabs, Forgot password, Back, dots) and for the authenticator set-up screen (box swipe, dots, Do this later) while its request runs.
-const _NB_LOCK_GROUPS = { signin: ['auth-tabs', 'auth-forgot', 'auth-back', 'auth-dots', 'auth-s1', 'auth-s2-reset'], setup: ['setup-view', 'setup-dots', 'setup-later'], sec: ['sec-view', 'sec-dots'] }; // [2026-12-08 | sec-fields-locked] Settings > Password and authenticator: same lock while its request runs
+const _NB_LOCK_GROUPS = { signin: ['auth-tabs', 'auth-forgot', 'auth-back', 'auth-dots', 'auth-s1', 'auth-s2-reset', 'auth-note'], setup: ['setup-view', 'setup-dots', 'setup-later'], sec: ['sec-view', 'sec-dots'] }; // [2026-12-08 | sec-fields-locked] Settings > Password and authenticator: same lock while its request runs
 const _NB_LOCK_MSG = {
   'auth-tabs': 'Sign in and Create account are locked while signing in.',
   'auth-forgot': 'Forgot password is locked while signing in.',
@@ -52222,6 +52414,67 @@ class _ChPcm {
   load() { this.release(); }
 }
 const _chAu = { m: new Map(), cur: '' }; // message id -> { url, a (Audio), busy }; kept across redraws so a playing message keeps playing
+/* [2026-12-09 08:00 | background-audio] A playing voice message shows on the lock screen and in the notification shade, and keeps playing when the app is
+   minimised (compiled Android app only; same native NbMedia plugin as the Media panel, see nmSync). One message at a time, no next or previous.
+   The session stays while a message is paused, so it can be resumed from the lock screen, and goes when the message ends or the chat closes. */
+const _CH_NM = { on: false, sig: '', id: '', pos: 0, t: 0, play: false, bound: false };
+/* [2026-12-09 19:34 | background-audio] The home-screen widget copies the Media panel mini player's colours, read as they are right now, so Light, Night (no blue), Pink and Glass carry over.
+   Used by both players. The mini player's own background wins over the variable, because Glass mode changes it. */
+window._nbNmColors = function () {
+  const o = {};
+  try {
+    const scr = document.getElementById('md-screen'), mini = document.getElementById('md-mini');
+    if (!scr) return o;
+    const cs = getComputedStyle(scr);
+    [['fg', '--md-fg'], ['sub', '--md-sub'], ['bar', '--md-bar'], ['pri', '--md-pri'], ['prif', '--md-prif']].forEach(p => { const v = (cs.getPropertyValue(p[1]) || '').trim(); if (v) o[p[0]] = v; });
+    let bg = mini ? getComputedStyle(mini).backgroundColor : '';
+    if (!bg || bg === 'transparent' || /^rgba\(0, 0, 0, 0\)$/.test(bg)) bg = (cs.getPropertyValue('--md-mini') || '').trim();
+    if (bg) o.bg = bg;
+  } catch (e) {}
+  return o;
+};
+function _chNmPlugin() { const cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbMedia) || null; }
+function _chNmOff(pl) {
+  _CH_NM.on = false; _CH_NM.sig = ''; _CH_NM.id = '';
+  if (window._nbNmOwner !== 'ch') return;
+  window._nbNmOwner = '';
+  try { const r = pl.stop(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+}
+function _chNmDone(id) { const pl = _chNmPlugin(); if (pl && _CH_NM.id === id) _chNmOff(pl); }
+function _chNmSync() {
+  const pl = _chNmPlugin(); if (!pl) return;
+  if (_chAu.cur) _CH_NM.id = _chAu.cur;
+  const id = _CH_NM.id, st = id && _chAu.m.get(id), a = st && st.a;
+  if (!a) { if (id) _chNmOff(pl); return; }
+  const playing = !a.paused;
+  if (!_CH_NM.on && !playing) return; // a paused message never starts the service
+  _chNmBind(pl);
+  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = a.currentTime;
+  const sig = id + '|' + (playing ? 1 : 0) + '|' + Math.round(d);
+  const drift = _CH_NM.on && Math.abs(pos - (_CH_NM.pos + (_CH_NM.play ? (Date.now() - _CH_NM.t) / 1000 : 0))) > 1.5; // a seek
+  if (_CH_NM.on && sig === _CH_NM.sig && !drift) return;
+  _CH_NM.on = true; _CH_NM.sig = sig; _CH_NM.pos = pos; _CH_NM.t = Date.now(); _CH_NM.play = playing; window._nbNmOwner = 'ch';
+  const ct = document.getElementById('ch-title');
+  try {
+    const r = pl.update({ title: 'Voice message' + (m.name && !m.me ? ' from ' + m.name : ''), artist: ct ? ct.textContent : '', playing, pos, dur: d, canPrev: false, canNext: false, art: '', colors: window._nbNmColors() });
+    if (r && r.catch) r.catch(() => { _CH_NM.on = false; _CH_NM.sig = ''; });
+  } catch (e) { _CH_NM.on = false; _CH_NM.sig = ''; }
+}
+function _chNmBind(pl) {
+  if (_CH_NM.bound) return;
+  _CH_NM.bound = true;
+  try {
+    pl.addListener('action', e => {
+      if (window._nbNmOwner !== 'ch') return;
+      const id = _CH_NM.id, st = id && _chAu.m.get(id), a = st && st.a, act = e && e.action;
+      if (!a) return;
+      if (act === 'play') { _chAu.cur = id; const p = a.play(); if (p && p.catch) p.catch(() => {}); _chVnPaint(id); }
+      else if (act === 'pause') a.pause();
+      else if (act === 'seek') { try { a.currentTime = +e.pos || 0; } catch (x) {} _chVnPaint(id); }
+      else if (act === 'stop') { a.pause(); _chNmOff(pl); }
+    });
+  } catch (err) { _CH_NM.bound = false; }
+}
 function _chVnMask(peaks, id) {
   const n = CH_VN_BARS, h = [];
   for (let i = 0; i < n; i++) {
@@ -52246,7 +52499,7 @@ function _chVnApply(el) {
   const pp = el.querySelector('.ch-vn-pp'); if (pp) pp.setAttribute('aria-label', el.dataset.st === 'load' ? 'Loading' : playing ? 'Pause' : 'Play');
   const sk = el.querySelector('.ch-vn-seek'); if (sk) sk.setAttribute('aria-valuenow', String(Math.round(cur)));
 }
-function _chVnPaint(id) { _chVnEls(id).forEach(_chVnApply); }
+function _chVnPaint(id) { _chVnEls(id).forEach(_chVnApply); _chNmSync(); /* [2026-12-09 08:00 | background-audio] added */ }
 function _chVnBuild(m) {
   const el = _chEl('div', 'ch-vn'), dur = Number(m.dur) || 0;
   el.dataset.id = m.id; el.dataset.dur = String(dur); el.dataset.st = 'ready';
@@ -52292,8 +52545,8 @@ function _chVnStopAll() {
   const box = _chE('ch-msgs'); if (box) box.querySelectorAll('.ch-vn').forEach(_chVnApply);
 }
 function _chVnFree(st) { if (!st) return; if (st.a) { try { st.a.pause(); st.a.removeAttribute('src'); st.a.load(); } catch (e) {} } }
-function _chVnReset() { _chAu.m.forEach(_chVnFree); _chAu.m.clear(); _chAu.cur = ''; }
-function _chVnDrop(id) { const st = _chAu.m.get(id); if (!st) return; _chVnFree(st); _chAu.m.delete(id); if (_chAu.cur === id) _chAu.cur = ''; }
+function _chVnReset() { _chAu.m.forEach(_chVnFree); _chAu.m.clear(); _chAu.cur = ''; _chNmSync(); /* [2026-12-09 08:00 | background-audio] added */ }
+function _chVnDrop(id) { const st = _chAu.m.get(id); if (!st) return; _chVnFree(st); _chAu.m.delete(id); if (_chAu.cur === id) _chAu.cur = ''; _chNmSync(); /* [2026-12-09 08:00 | background-audio] added */ }
 async function _chVnToggle(m, startFrac) {
   const id = m.id; let st = _chAu.m.get(id);
   if (st && st.a && !st.a.paused && _chAu.cur === id) { st.a.pause(); _chVnPaint(id); return; }
@@ -52302,6 +52555,7 @@ async function _chVnToggle(m, startFrac) {
   _chAu.m.forEach((o, k) => { if (k !== id && o.a) o.a.release(); });
   const seq = _ch.seq;
   if (!st) { st = {}; _chAu.m.set(id, st); }
+  st.m = m; // [2026-12-09 08:00 | background-audio] added: the lock screen player names the message from this
   if (!st.blob) {
     st.busy = true; _chVnPaint(id);
     try {
@@ -52319,8 +52573,8 @@ async function _chVnToggle(m, startFrac) {
     const a = st.a = new _ChPcm(st.blob);
     a.addEventListener('timeupdate', () => _chVnPaint(id));
     a.addEventListener('pause', () => { if (!a.ended) { if (_chAu.cur === id) _chAu.cur = ''; _chVnPaint(id); } });
-    a.addEventListener('ended', () => { try { a.currentTime = 0; } catch (e) {} if (_chAu.cur === id) _chAu.cur = ''; _chVnPaint(id); });
-    a.addEventListener('error', () => { if (_chAu.cur === id) _chAu.cur = ''; _chVnPaint(id); });
+    a.addEventListener('ended', () => { try { a.currentTime = 0; } catch (e) {} if (_chAu.cur === id) _chAu.cur = ''; _chNmDone(id); _chVnPaint(id); }); // [2026-12-09 08:00 | background-audio] changed: ends the lock screen player
+    a.addEventListener('error', () => { if (_chAu.cur === id) _chAu.cur = ''; _chNmDone(id); _chVnPaint(id); });
     if (startFrac > 0 && Number(m.dur) > 0) { try { a.currentTime = startFrac * Number(m.dur); } catch (e) {} }
   }
   _chAu.cur = id;
@@ -56878,8 +57132,53 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     }
     if ('pos' in patch || 'dur' in patch) p.t0 = NOW();
     if (ch) syncUI(); else uiProg();
+    // [2026-12-09 07:54 | background-audio] added: keeps the lock screen and notification player in step.
+    nmSync();
   }
   function onEnded() { if (MD.endFired) return; MD.endFired = true; setPs({ playing: false }); step(1, true); }
+  /* [2026-12-09 07:54 | background-audio] Lock screen, notification shade and headset buttons (compiled Android app only; the native NbMedia plugin and its
+     foreground service also keep the sound going when the app is minimised). The page keeps playing the sound. This only tells the plugin what is
+     playing and where, and runs the buttons through the same playPause, step and seek the Media panel uses. Outside the app there is no plugin and
+     none of this runs. Only items the panel can control (cap) are shown. */
+  var NM = { on: false, sig: '', pos: 0, t: 0, play: false, bound: false };
+  function nmPlugin() { var cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbMedia) || null; }
+  // [2026-12-09 08:00 | background-audio] changed: the Media panel and chat voice messages share one lock screen player; window._nbNmOwner says which one has it ('md' or 'ch'), and only that one answers the buttons or stops it.
+  // [2026-12-09 19:34 | background-audio] the item's picture for the lock screen player and the widget: an https link, or a small data: image (large ones are skipped).
+  function nmArt(it) { var t = ''; try { t = thumbOf(it) || ''; } catch (e) {} return (/^https:\/\//.test(t) || (/^data:image\//.test(t) && t.length < 100000)) ? t : ''; }
+  function nmOff(pl) { NM.on = false; NM.sig = ''; if (window._nbNmOwner !== 'md') return; window._nbNmOwner = ''; try { var r = pl.stop(); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  function nmSync() {
+    var pl = nmPlugin();
+    if (!pl) return;
+    var it = MD.cur, ps = MD.ps;
+    if (!it || MD.dead || !AD[it.p].cap) { if (NM.on) nmOff(pl); return; }
+    if (!ps.real || (!NM.on && !ps.playing)) return; // a switching item sends nothing; a paused one never starts the service
+    nmBind(pl);
+    var q = MD.queue, canNext = q.i < q.list.length - 1 || q.repeat === 'all', pos = curPos();
+    var art = nmArt(it), sig = it.k + '|' + (ps.playing ? 1 : 0) + '|' + Math.round(ps.dur) + '|' + (canNext ? 1 : 0) + '|' + (art ? art.length + art.slice(-24) : '');
+    var drift = NM.on && Math.abs(pos - (NM.pos + (NM.play ? (NOW() - NM.t) / 1000 : 0))) > 1.5; // a seek
+    if (NM.on && sig === NM.sig && !drift) return;
+    NM.on = true; NM.sig = sig; NM.pos = pos; NM.t = NOW(); NM.play = !!ps.playing; window._nbNmOwner = 'md';
+    try {
+      var r = pl.update({ title: titleOf(it), artist: subOf(it), playing: !!ps.playing, pos: pos, dur: ps.dur || 0, canPrev: true, canNext: canNext, art: art, colors: window._nbNmColors ? window._nbNmColors() : {} });
+      if (r && r.catch) r.catch(function () { NM.on = false; NM.sig = ''; });
+    } catch (e) { NM.on = false; NM.sig = ''; }
+  }
+  function nmBind(pl) {
+    if (NM.bound) return;
+    NM.bound = true;
+    try {
+      pl.addListener('action', function (e) {
+        var a = e && e.action, it = MD.cur;
+        if (window._nbNmOwner !== 'md' || !it || MD.dead) return;
+        if (a === 'play') { if (!MD.ps.playing) playPause(); }
+        else if (a === 'pause') { if (MD.ps.playing) playPause(); }
+        else if (a === 'next') step(1, false);
+        else if (a === 'prev') step(-1, false);
+        else if (a === 'seek') { AD[it.p].seek(+e.pos || 0); setPs({ pos: +e.pos || 0 }); }
+        else if (a === 'stop') { if (MD.ps.playing) playPause(); nmOff(pl); }
+      });
+    } catch (err) { NM.bound = false; }
+  }
   // YouTube player error codes -> what to tell the person.
   var YTERR = {
     2: 'This video link isn\u2019t valid',
@@ -57173,6 +57472,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (MD.frame) { try { MD.frame.src = 'about:blank'; } catch (e) {} }
     MD.dead = true;
     MD.ps = { playing: false, pos: MD.ps.pos, dur: MD.ps.dur, real: false, t0: NOW() };
+    nmSync(); // [2026-12-09 07:54 | background-audio] added: the player is gone, so the lock screen one goes too
   }
   function loadCur() {
     var q = MD.queue, it;
@@ -57180,6 +57480,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     it = getIt(q.list[q.i]);
     if (!it) return;
     mount(it); queueMeta(it); syncUI(); syncQueue();
+    nmSync(); // [2026-12-09 07:54 | background-audio] added: an item the panel cannot control takes the lock screen player away
   }
   // Where the queue came from, so media that shows up later (a scan, a playlist add) can join it.
   function curSrc() { var v = view(); return { n: v.n, id: v.id || '', tab: MD.tab, from: MD.src, q: MD.q }; }
