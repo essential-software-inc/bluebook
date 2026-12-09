@@ -51,7 +51,6 @@ public class NbNotesWidget extends AppWidgetProvider {
                 m.notifyAppWidgetViewDataChanged(ids, R.id.nbn_list);
             }
         } catch (Exception ex) {}
-        NbEditorWidget.refresh(c); // [2026-12-09 21:47 | editor-widget] the editor widget follows the same colours
     }
 
     // "#rgb", "#rrggbb", "#rrggbbaa", "rgb(...)" and "rgba(...)" as the page reports them; anything else keeps the fallback.
