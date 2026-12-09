@@ -45,20 +45,26 @@ with open(plugin_path, "w") as f:
 if "PlayIntegrityPlugin" in main:
     print("MainActivity already registers PlayIntegrityPlugin")
 else:
-    if "onCreate(" in main:
-        sys.exit("ERROR: MainActivity.java already has an onCreate - add registerPlugin(PlayIntegrityPlugin.class) before super.onCreate by hand and update this script.")
-    head = "public class MainActivity extends BridgeActivity {"
-    if head not in main:
-        sys.exit("ERROR: MainActivity.java doesn't contain the expected class declaration - the template may have changed.")
-    if "import android.os.Bundle;" not in main:
-        main = re.sub(r"^(package\s+[\w.]+;)", r"\1\n\nimport android.os.Bundle;", main, count=1, flags=re.M)
-    main = main.replace(
-        head,
-        head + "\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n"
-        "        registerPlugin(PlayIntegrityPlugin.class);\n"
-        "        super.onCreate(savedInstanceState);\n    }\n",
-        1,
-    )
+    # [2026-12-09 07:54 | background-audio] changed: an onCreate that is already there (the pinch-zoom step adds one) gets the line inserted before its
+    # super.onCreate instead of stopping the build.
+    existing = re.search(r"^([ \t]*)super\.onCreate\(", main, re.M)
+    if existing:
+        main = main[:existing.start()] + existing.group(1) + "registerPlugin(PlayIntegrityPlugin.class);\n" + main[existing.start():]
+    elif "onCreate(" in main:
+        sys.exit("ERROR: MainActivity.java has an onCreate with no super.onCreate(...) call - add registerPlugin(PlayIntegrityPlugin.class) before it by hand and update this script.")
+    else:
+        head = "public class MainActivity extends BridgeActivity {"
+        if head not in main:
+            sys.exit("ERROR: MainActivity.java doesn't contain the expected class declaration - the template may have changed.")
+        if "import android.os.Bundle;" not in main:
+            main = re.sub(r"^(package\s+[\w.]+;)", r"\1\n\nimport android.os.Bundle;", main, count=1, flags=re.M)
+        main = main.replace(
+            head,
+            head + "\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n"
+            "        registerPlugin(PlayIntegrityPlugin.class);\n"
+            "        super.onCreate(savedInstanceState);\n    }\n",
+            1,
+        )
     with open(main_path, "w") as f:
         f.write(main)
 
