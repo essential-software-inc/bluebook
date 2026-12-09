@@ -6457,7 +6457,7 @@ body.pink #tsum-input { background: #fff; border-color: #f5c5d8; color: #3a1a26 
 body.pink #tsum-foot { color: #875068 }
 
 /* Messages screen: same cards as the Library, minus the action buttons, plus the newest message and an unread count */
-#msg-list { max-width: 760px; margin: 0 auto; padding: .6rem .9rem 5.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem }
+#msg-list { max-width: 760px; margin: 0 auto; padding: .6rem .9rem calc(var(--bn-total) + 1.9rem); /* [2026-12-09 | msg-list-end] was a fixed 5.5rem, which left out the home-indicator inset, so the last chat sat under the bottom nav; now cleared like the Library */ display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem }
 #msg-list > .guide-card { margin: 0 }
 #msg-list > .msg-more { justify-self: center; margin: .4rem 0 0; padding: .55rem 1.1rem; border: 1px solid var(--nb-card-ring, rgba(128,128,128,.3)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: .85rem; cursor: pointer }
 .msg-last { display: flex; align-items: center; gap: .5rem; margin-top: .45rem; font-size: .8rem; color: #72777d; min-width: 0 }
@@ -6529,7 +6529,8 @@ body.pink #chat-overlay { --ch-bg: #fff8fb; --ch-me: #ffd9e6; --ch-them: #fff0f5
 #ch-ht { min-width: 0; flex: 1 }
 #ch-title { font-size: .98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #ch-sub { font-size: .74rem; line-height: 1.2; margin-top: .15rem; color: var(--ch-mut) }
-#ch-msgs { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: .7rem .6rem .5rem; display: flex; flex-direction: column; gap: .18rem }
+#ch-msgs { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: .7rem .6rem 0; display: flex; flex-direction: column; gap: .18rem }
+#ch-msgs::after { content: ""; flex: none; height: .32rem } /* the old bottom padding (.5rem, less the .18rem gap before this); padding-bottom on a scrolling flex column is left out of the scroll height by some WebViews, so the last message sat under the composer */
 .ch-day, .ch-new { align-self: center; margin: .6rem 0 .3rem; padding: .18rem .7rem; border-radius: 999px; font-size: .72rem; font-weight: 600; color: var(--ch-mut); background: var(--ch-them) }
 .ch-new { color: var(--al-acc); background: color-mix(in srgb, var(--al-acc) 12%, transparent) }
 .ch-more { align-self: center; margin: .2rem 0 .5rem; padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--ch-bd); background: var(--ch-bar); color: var(--al-acc); font: inherit; font-size: .78rem; cursor: pointer }
@@ -19864,6 +19865,24 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          The notification now goes only when the person swipes it away, or the app is closed from recents. Errors (a voice message that fails to load, a Media item the panel cannot control) still remove it, because there is nothing to resume.
        Untested
          Not compiled and not run on a phone. Check: let a voice message and the last Media item finish and confirm the notification stays paused; swipe it away (Android 12, 13 and 14); press Play on it after the end; close the app from recents and confirm it goes.
+
+  /* =====================================================================
+     SESSION 2026-12-09 22:50 | topics: chat-scroll | AI: Claude (chat) | Chat Messages screen did not scroll to the very bottom
+       Start state
+         _chRender scrolled to the end once, right after drawing. Anything that changed the layout afterwards left the last message partly under the composer.
+       Work done
+         _chPin (true while the thread should follow the end), _chPinEnd and _chPinSync; observers on the thread (size, content, images, fonts, window and keyboard resize) scroll to the end again while pinned; scrolling up by hand lets go. Cases covered: composer growing as you type, the reply bar and the photo bar opening, the keyboard (also after the old 300 ms focus delay), voice notes and reactions changing a row, pictures and fonts loading late, and coming back from Search (the hidden thread lost its position and showed the top; it is now put back, or sent to the end if it was at the end). Search results opened with _chSearchGo and _chJump release the pin so they are not pulled down. The thread's bottom space is now a ::after item instead of padding-bottom, which some WebViews leave out of the scroll height.
+       Untested
+         Not run on a phone. Check: open a chat with a tall last message; type several lines; open and close the reply bar and the photo bar; open the keyboard; search, close the search, and open a result.
+
+  /* =====================================================================
+     SESSION 2026-12-09 22:30 | topics: editor-widget, notes-widget | AI: Claude (chat) | Editor widget removed
+       Start state
+         The Editor widget (21:47) and the notes widget were both in the build; neither showed in the widget picker on a phone.
+       Work done
+         Removed the Editor widget. Repo: deleted native/NbEditorWidget.java.tmpl, native/res/layout/nb_editor_widget.xml, native/res/xml/nb_editor_widget_info.xml, native/res/drawable/nb_widget_tile.xml; scripts/add-notes-widget.py no longer copies or registers it; NbNotesPlugin no longer reads or sends add; NbNotesWidget.save() no longer refreshes it. App: removed _nbWgQuickAdd and the e.add call in the NbNotes open listener (a + tap still starts a new note).
+       Untested
+         Not compiled and not run on a phone. The script was run on a mock android/ project only.
 
   /* =====================================================================
      SESSION 2026-12-09 21:47 | topics: editor-widget, notes-widget | AI: Claude (chat) | Editor home-screen widget
@@ -40168,26 +40187,6 @@ function _nbWgSyncNow() {
   } catch (e) {}
 }
 function _nbWgSyncSoon() { try { clearTimeout(window._nbWgT); window._nbWgT = setTimeout(_nbWgSyncNow, 800); } catch (e) {} }
-/* [2026-12-09 21:47 | editor-widget] Editor widget tile: after the new note is open, press that component's add button inside the editor frame (the same button a tap in the editor
-   uses), so the component is added by the editor's own code. Waits until the Editor screen is showing, the frame's loading cover is gone, the draft's
-   starting ad (if any) has landed and the add button exists, seen twice in a row, then adds once. Gives up after about 10 seconds (for example when the
-   free-note limit sent the person to the paywall instead of the Editor). Only these component names are accepted. */
-function _nbWgQuickAdd(type) {
-  if (['checklist', 'image', 'audio', 'quote', 'table'].indexOf(type) < 0) return;
-  let tries = 0, seen = 0;
-  (function poll() {
-    tries++;
-    try {
-      const scr = document.getElementById('screen-create'), fr = document.getElementById('markup-iframe'), lm = document.getElementById('markup-iframe-loadmask');
-      const doc = fr && fr.contentDocument, btn = doc && doc.querySelector('.cv-add[data-type="' + type + '"]');
-      const adBusy = (typeof _nbAdFetchInFlightDraftId !== 'undefined') && !!_nbAdFetchInFlightDraftId;
-      if (scr && scr.classList.contains('active') && btn && !adBusy && (!lm || lm.classList.contains('out'))) {
-        if (++seen >= 2) { btn.click(); return; }
-      } else seen = 0;
-    } catch (e) { seen = 0; }
-    if (tries < 40) setTimeout(poll, 250);
-  })();
-}
 // A tap on the widget: a note opens like a tap on its card in the Notes screen, + starts a new note the way the + button does. Waits a moment so it
 // lands after the splash, and does nothing before the Terms have been accepted.
 function _nbWgBind() {
@@ -40200,7 +40199,7 @@ function _nbWgBind() {
       try { if (!localStorage.getItem('termsAccepted')) return; } catch (err) {}
       setTimeout(function () {
         try {
-          if (e && e.isNew) { nbCreateNew(); if (e.add) _nbWgQuickAdd(e.add); return; } // [2026-12-09 21:47 | editor-widget] changed: the editor widget's tiles also ask for a component
+          if (e && e.isNew) { nbCreateNew(); return; }
           const id = e && e.id;
           if (!id) return;
           const n = nbVisibleNotes().find(x => String(x.id) === id);
@@ -52073,6 +52072,12 @@ function _chRow(m, prev, grouped) {
 }
 // mode: 'first' (scroll to the first unread, else the end), 'bottom', 'prepend' (older messages added above: stay put), else stay unless already at the end
 let _chMoreIO = null;
+// [2026-12-09 22:50 | chat-scroll] Follow the end of the thread. _chPin is true while the thread should stay at the newest message: the composer growing, the reply or photo
+// bar opening, the keyboard, a late layout change or a window resize all shrink the box or grow the content after the one scroll to the end, which left the last
+// message cut off. While pinned, any such change scrolls to the end again; scrolling up by hand (more than 40 px from the end) lets go.
+let _chPin = false, _chPinTop = -1;
+function _chPinEnd() { const b = _chE('ch-msgs'); if (!b) return; b.scrollTop = b.scrollHeight; _chPinTop = b.scrollTop; }
+function _chPinSync() { if (_chPin && _ch.open) _chPinEnd(); }
 function _chRender(mode) {
   if (_ch.rxl) _chRxRender();
   const box = _chE('ch-msgs'), prevH = box.scrollHeight, prevT = box.scrollTop, atEnd = prevH - prevT - box.clientHeight < 90;
@@ -52098,15 +52103,15 @@ function _chRender(mode) {
     box.appendChild(_chRow(m, prev, grouped));
     prev = m;
   });
-  if (mode === 'first') { if (newEl) newEl.scrollIntoView({ block: 'start' }); else box.scrollTop = box.scrollHeight; }
-  else if (mode === 'bottom' || (mode !== 'prepend' && atEnd)) box.scrollTop = box.scrollHeight;
-  else if (mode === 'prepend') box.scrollTop = prevT + (box.scrollHeight - prevH);
-  else box.scrollTop = prevT;
+  if (mode === 'first') { if (newEl) { _chPin = false; newEl.scrollIntoView({ block: 'start' }); } else { _chPin = true; _chPinEnd(); } }
+  else if (mode === 'bottom' || (mode !== 'prepend' && atEnd)) { _chPin = true; _chPinEnd(); }
+  else if (mode === 'prepend') { _chPin = false; box.scrollTop = prevT + (box.scrollHeight - prevH); }
+  else { _chPin = false; box.scrollTop = prevT; }
 }
 function _chJump(id) {
   const row = _chE('ch-msgs').querySelector('.ch-row[data-id="' + CSS.escape(id) + '"]');
   if (!row) { showToast(_ch.next ? 'That message is further up. Load earlier messages first.' : 'That message is no longer available.'); return; }
-  row.scrollIntoView({ block: 'center', behavior: _nbMotionOff() ? 'instant' : 'smooth' });
+  _chPin = false; row.scrollIntoView({ block: 'center', behavior: _nbMotionOff() ? 'instant' : 'smooth' });
   const b = row.querySelector('.ch-bub'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
 }
 async function _chFail(res) {
@@ -52238,13 +52243,19 @@ function _chSearchClose() {
   const ov = _chE('chat-overlay'); clearTimeout(_chSrT); _chSmClose();
   _ch.sq = ''; _ch.sres = []; _ch.snext = null; _ch.sbusy = false; _ch.sdone = false; _ch.sseq = (_ch.sseq || 0) + 1;
   const i = _chE('ch-search-input'); if (i) { i.value = ''; try { i.blur(); } catch (e) {} }
-  if (ov) ov.classList.remove('searching');
+  if (ov && ov.classList.contains('searching')) {
+    ov.classList.remove('searching');
+    const mb = _chE('ch-msgs'); // back to where the thread was (the end, if it was at the end)
+    if (mb) { if (_ch.svPin) { _chPin = true; _chPinEnd(); } else { mb.scrollTop = _ch.svTop || 0; _chPinTop = mb.scrollTop; } }
+  }
   const r = _chE('ch-sres'); if (r) r.textContent = '';
 }
 function _chSearchInput(v) {
   clearTimeout(_chSrT); const q = String(v || '').toLowerCase().trim();
   _ch.sseq = (_ch.sseq || 0) + 1; _ch.sq = q; _ch.sres = []; _ch.snext = null; _ch.sdone = false; _ch.sbusy = !!q;
-  const ov = _chE('chat-overlay'); if (ov) ov.classList.toggle('searching', !!q); // results replace the thread while there is something typed
+  const ov = _chE('chat-overlay');
+  if (q && ov && !ov.classList.contains('searching')) { const mb = _chE('ch-msgs'); _ch.svTop = mb ? mb.scrollTop : 0; _ch.svPin = _chPin; } // the hidden thread loses its scroll position: kept to put back
+  if (ov) ov.classList.toggle('searching', !!q); // results replace the thread while there is something typed
   _chSearchRender();
   if (q) _chSrT = setTimeout(() => _chSearchRun(false), 300);
 }
@@ -52321,7 +52332,7 @@ function _chSearchRender() {
 }
 // Opens the message in the thread: closes the search, loads earlier pages until it is there, then scrolls to it.
 async function _chSearchGo(m) {
-  const slug = _ch.slug; _chSearchClose();
+  const slug = _ch.slug; _chSearchClose(); _chPin = false;
   let n = 0;
   while (_ch.open && _ch.slug === slug && !_ch.msgs.some(x => x.id === m.id) && _ch.next && n++ < 40) {
     while (_ch.busy && _ch.open) await new Promise(r => setTimeout(r, 120));
@@ -53254,10 +53265,23 @@ async function _chImSend(p) {
   document.getElementById('ch-att-x').addEventListener('click', _chAttClear);
 })();
 
+// [2026-12-09 22:50 | chat-scroll] Keeps the thread at the end while pinned (see _chPin): box size changes (composer, reply bar, photo bar, keyboard), content changes (rows,
+// pictures, voice notes, reactions) and fonts arriving. A scroll that is the page's own (same position it just set) is ignored; one the person made decides the pin.
+(function () {
+  const box = document.getElementById('ch-msgs'); if (!box) return;
+  box.addEventListener('scroll', () => { if (Math.abs(box.scrollTop - _chPinTop) < 2) return; _chPin = box.scrollHeight - box.scrollTop - box.clientHeight < 40; }, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(_chPinSync).observe(box);
+  if (typeof MutationObserver !== 'undefined') new MutationObserver(_chPinSync).observe(box, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'data-st'] });
+  box.addEventListener('load', _chPinSync, true);
+  window.addEventListener('resize', _chPinSync);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', _chPinSync);
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(_chPinSync); } catch (e) {}
+})();
+
 (function () {
   const ta = document.getElementById('ch-input'); if (!ta) return;
   ta.addEventListener('input', _chAutosize);
-  ta.addEventListener('focus', () => { setTimeout(() => { const b = _chE('ch-msgs'); b.scrollTop = b.scrollHeight; }, 300); });
+  ta.addEventListener('focus', () => { _chPin = true; _chPinSync(); setTimeout(() => { _chPin = true; _chPinEnd(); }, 300); });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) { e.preventDefault(); _chSend(); } });
   document.getElementById('ch-send').addEventListener('click', _chSend);
   document.getElementById('ch-send').addEventListener('animationiteration', e => { if (_chLandReq && (e.animationName === 'chFly' || e.animationName === 'chPulse')) _chFlyEnd(); });
