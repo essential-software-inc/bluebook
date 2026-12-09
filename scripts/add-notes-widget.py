@@ -8,7 +8,7 @@ package.json's "capacitor:sync:after" hook (after add-media-session.py). It:
   3. copies the widget's layout, drawables and info from native/res into android/app/src/main/res,
   4. adds the <receiver> and the list <service> entries to AndroidManifest.xml.
 [2026-12-09 21:06 | notes-widget] changed: the widget has a scrolling list, so the NbNotesWidgetService class and its <service> entry were added.
-[2026-12-09 21:47 | editor-widget] added: the editor widget (NbEditorWidget, six quick-start tiles) is copied and registered the same way, with its layout, tile drawable and info from native/res.
+[2026-12-09 22:30 | editor-widget] removed: the editor widget (NbEditorWidget) is gone again; only the notes widget is copied and registered.
 Safe to run twice. Fails loudly if a file doesn't look the way it expects, like the other patch steps.
 """
 import os, re, sys, glob, shutil
@@ -34,7 +34,7 @@ if package.endswith(".notebuilderadmin"):
     sys.exit(0)
 
 # 1. plugin + widget classes
-for name in ("NbNotesPlugin", "NbNotesWidget", "NbNotesWidgetService", "NbEditorWidget"):
+for name in ("NbNotesPlugin", "NbNotesWidget", "NbNotesWidgetService"):
     with open(os.path.join(ROOT, "native", name + ".java.tmpl")) as f:
         src = f.read().replace("__PACKAGE__", package)
     with open(os.path.join(os.path.dirname(main_path), name + ".java"), "w") as f:
@@ -90,18 +90,12 @@ rcv = ('    <receiver android:name="%s.NbNotesWidget" android:exported="false" a
        '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
        '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nb_notes_widget_info" />\n'
        '        </receiver>\n') % package
-erc = ('    <receiver android:name="%s.NbEditorWidget" android:exported="false" android:label="Bluebook editor">\n'
-       '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
-       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nb_editor_widget_info" />\n'
-       '        </receiver>\n') % package
 svc = '    <service android:name="%s.NbNotesWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />\n' % package
 if 'NbNotesWidget"' not in man:
     man = man.replace("</application>", rcv + "    </application>", 1)
-if 'NbEditorWidget"' not in man:
-    man = man.replace("</application>", erc + "    </application>", 1)
 if "NbNotesWidgetService" not in man:
     man = man.replace("</application>", svc + "    </application>", 1)
 with open(man_path, "w") as f:
     f.write(man)
 
-print("Notes widget and editor widget added (package %s)" % package)
+print("Notes widget added (package %s)" % package)
