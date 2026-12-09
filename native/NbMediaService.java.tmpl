@@ -36,32 +36,15 @@ public class NbMediaService extends Service {
     static final String A_NEXT = "nb.media.next";
     static final String A_PREV = "nb.media.prev";
     static final String A_STOP = "nb.media.stop";
-    // A paused player that nobody comes back to is let go after this long.
-    private static final long IDLE_MS = 5 * 60 * 1000L;
+    // [2026-12-09 22:05 | media-persist] changed: no idle timeout. A paused or finished player stays until the person swipes it away (or the app is closed).
 
-    // [2026-12-09 08:05 | background-audio] artwork for the notification, the lock screen and the home-screen widget; the widget is redrawn every so often while playing so its bar moves.
-    private static final long WIDGET_TICK_MS = 15 * 1000L;
+    // [2026-12-09 08:05 | background-audio] artwork for the notification and the lock screen.
+    // [2026-12-09 21:02 | notes-widget] changed: the home-screen player widget was removed, so the widget redraw timer and its calls are gone.
     private String artKey = null;
     private Bitmap artBmp = null;
-    private boolean ticking = false;
-    private final Runnable widgetTick = new Runnable() {
-        @Override
-        public void run() {
-            if (!ticking) return;
-            NbMediaWidget.refresh(NbMediaService.this);
-            handler.postDelayed(this, WIDGET_TICK_MS);
-        }
-    };
 
     private MediaSessionCompat session;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable idleStop = new Runnable() {
-        @Override
-        public void run() {
-            NbMediaPlugin.emit("stop", 0);
-            stopSelf();
-        }
-    };
 
     @Override
     public void onCreate() {
@@ -125,14 +108,11 @@ public class NbMediaService extends Service {
         if (art == null || art.isEmpty()) {
             artKey = null;
             artBmp = null;
-            NbMediaWidget.clearArt(this);
         } else if (!art.equals(artKey)) {
             artKey = art;
             artBmp = null;
-            NbMediaWidget.clearArt(this);
             loadArt(art, in);
         }
-        NbMediaWidget.save(this, in);
 
         MediaMetadataCompat.Builder md = new MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title == null ? "" : title)
@@ -190,11 +170,8 @@ public class NbMediaService extends Service {
             stopSelf();
             return;
         }
-        handler.removeCallbacks(idleStop);
-        if (!playing) handler.postDelayed(idleStop, IDLE_MS);
-        handler.removeCallbacks(widgetTick);
-        ticking = playing;
-        if (playing) handler.postDelayed(widgetTick, WIDGET_TICK_MS);
+        // [2026-12-09 22:05 | media-persist] Not playing: leave the notification in place but let go of the foreground state, so it can be swiped away on every Android version.
+        if (!playing) stopForeground(Service.STOP_FOREGROUND_DETACH);
     }
 
     // Fetches or decodes the artwork off the main thread, then shows the player again with it. A failed load just leaves the player without artwork.
@@ -209,7 +186,6 @@ public class NbMediaService extends Service {
                     public void run() {
                         if (session == null || !src.equals(artKey)) return;
                         artBmp = b;
-                        NbMediaWidget.saveArt(NbMediaService.this, b);
                         show(in);
                     }
                 });
@@ -265,16 +241,14 @@ public class NbMediaService extends Service {
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(idleStop);
-        ticking = false;
-        handler.removeCallbacks(widgetTick);
-        NbMediaWidget.idle(this); // [2026-12-09 08:05 | background-audio] added: the home-screen player goes back to Nothing playing
         if (session != null) {
             session.setActive(false);
             session.release();
             session = null;
         }
         stopForeground(Service.STOP_FOREGROUND_REMOVE);
+        // [2026-12-09 22:05 | media-persist] a detached notification is not removed by the line above; the player is gone, so its buttons would do nothing.
+        try { NotificationManager nm = getSystemService(NotificationManager.class); if (nm != null) nm.cancel(NOTE_ID); } catch (RuntimeException e) {}
         super.onDestroy();
     }
 
