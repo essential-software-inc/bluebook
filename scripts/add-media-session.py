@@ -7,7 +7,7 @@ runs from package.json's "capacitor:sync:after" hook (after add-play-integrity.p
   2. registers the plugin in MainActivity.onCreate before super.onCreate (adds an onCreate if there is none, otherwise inserts into the existing one),
   3. adds the androidx.media dependency to android/app/build.gradle,
   4. adds the foreground-service and notification permissions and the <service> entry to AndroidManifest.xml,
-  5. adds the home-screen widget: NbMediaWidget.java, its layout, drawables and info from native/res, and the <receiver> entry.
+[2026-12-09 21:02 | notes-widget] changed: the home-screen player widget (old step 5) was removed; the notes widget has its own script, add-notes-widget.py.
 Safe to run twice. Fails loudly if a file doesn't look the way it expects, like the other patch steps.
 """
 import os, re, sys, glob, shutil
@@ -39,7 +39,7 @@ if package.endswith(".notebuilderadmin"):
     sys.exit(0)
 
 # 1. plugin + service classes
-for name in ("NbMediaPlugin", "NbMediaService", "NbMediaWidget"):
+for name in ("NbMediaPlugin", "NbMediaService"):
     with open(os.path.join(ROOT, "native", name + ".java.tmpl")) as f:
         src = f.read().replace("__PACKAGE__", package)
     with open(os.path.join(os.path.dirname(main_path), name + ".java"), "w") as f:
@@ -93,21 +93,7 @@ if add:
 svc = '    <service android:name="%s.NbMediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n' % package
 if "NbMediaService" not in man:
     man = man.replace("</application>", svc + "    </application>", 1)
-rcv = ('    <receiver android:name="%s.NbMediaWidget" android:exported="false" android:label="Bluebook player">\n'
-       '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
-       '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nb_media_widget_info" />\n'
-       '        </receiver>\n') % package
-if "NbMediaWidget" not in man:
-    man = man.replace("</application>", rcv + "    </application>", 1)
 with open(man_path, "w") as f:
     f.write(man)
-
-# 5. widget resources (layout, drawables, widget info, one string)
-res_src = os.path.join(ROOT, "native", "res")
-for dirpath, _, files in os.walk(res_src):
-    for fn in files:
-        dest_dir = os.path.join("android/app/src/main/res", os.path.relpath(dirpath, res_src))
-        os.makedirs(dest_dir, exist_ok=True)
-        shutil.copyfile(os.path.join(dirpath, fn), os.path.join(dest_dir, fn))
 
 print("Media session plugin added (package %s)" % package)
