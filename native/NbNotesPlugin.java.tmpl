@@ -1,0 +1,54 @@
+package __PACKAGE__;
+
+import android.content.Intent;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+// [2026-12-09 21:02 | notes-widget] Bridge between the app and the home-screen notes widget. The web layer calls sync() with the newest notes
+// (id, title, subtitle), the app's current colours and whether the app lock is on; taps on the widget come back through the "open" listener
+// as { isNew, id }. The event is kept until the web layer has a listener, so a tap that starts the app from nothing is not lost.
+// [2026-12-09 21:47 | editor-widget] changed: the open event also carries "add" (set by the editor widget's tiles).
+// Copied into the generated android/ project by scripts/add-notes-widget.py (the __PACKAGE__ placeholder is replaced with MainActivity's package).
+@CapacitorPlugin(name = "NbNotes")
+public class NbNotesPlugin extends Plugin {
+    @Override
+    public void load() {
+        deliver(getActivity() == null ? null : getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        deliver(intent);
+    }
+
+    private void deliver(Intent in) {
+        if (in == null) return;
+        boolean isNew = in.getBooleanExtra(NbNotesWidget.X_NEW, false);
+        String id = in.getStringExtra(NbNotesWidget.X_OPEN);
+        String add = in.getStringExtra(NbEditorWidget.X_ADD);
+        if (!isNew && (id == null || id.isEmpty())) return;
+        // Taken off the intent so a rotation or a recreated activity does not open the same note again.
+        in.removeExtra(NbNotesWidget.X_NEW);
+        in.removeExtra(NbNotesWidget.X_OPEN);
+        in.removeExtra(NbEditorWidget.X_ADD);
+        JSObject o = new JSObject();
+        o.put("isNew", isNew);
+        o.put("id", id == null ? "" : id);
+        o.put("add", add == null ? "" : add); // [2026-12-09 21:47 | editor-widget] editor widget: which component to add to the new note ("" for none)
+        notifyListeners("open", o, true);
+    }
+
+    @PluginMethod
+    public void sync(PluginCall call) {
+        try {
+            NbNotesWidget.save(getContext(), call.getArray("notes"), call.getObject("colors"), Boolean.TRUE.equals(call.getBoolean("locked", false)));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+}
