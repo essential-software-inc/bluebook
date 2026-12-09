@@ -63,12 +63,9 @@ public class NbMediaPlugin extends Plugin {
         i.putExtra("dur", call.getDouble("dur", 0.0));
         i.putExtra("canPrev", Boolean.TRUE.equals(call.getBoolean("canPrev", false)));
         i.putExtra("canNext", Boolean.TRUE.equals(call.getBoolean("canNext", false)));
-        // [2026-12-09 08:05 | background-audio] artwork (an https link or a small data: image) and the page's current theme colours for the home-screen widget.
+        // [2026-12-09 08:05 | background-audio] artwork (an https link or a small data: image) for the notification and the lock screen.
+        // [2026-12-09 21:02 | notes-widget] changed: the theme colours that fed the removed home-screen player widget are no longer sent.
         i.putExtra("art", call.getString("art", ""));
-        JSObject colors = call.getObject("colors");
-        if (colors != null) {
-            for (String k : new String[] { "bg", "fg", "sub", "bar", "pri", "prif" }) i.putExtra("c_" + k, colors.getString(k, ""));
-        }
         try {
             ContextCompat.startForegroundService(c, i);
             call.resolve();
