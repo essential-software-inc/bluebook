@@ -7,13 +7,139 @@ package.json's "capacitor:sync:after" hook (after add-media-session.py). It:
   2. registers the plugin in MainActivity.onCreate before super.onCreate (adds an onCreate if there is none, otherwise inserts into the existing one),
   3. copies the widget's layout, drawables and info from native/res into android/app/src/main/res,
   4. adds the <receiver> and the list <service> entries to AndroidManifest.xml.
+[2026-12-10 12:47 | notes-widget] changed: the widget is named Bluebook Notes in the picker (the receiver label).
+[2026-12-10 12:49 | notes-widget] changed: the sample picture for the widget picker is kept as text and turned into a PNG here, so it can be added from a phone without uploading a picture.
+[2026-12-10 12:51 | notes-widget] changed: the text now lives inside this script (PREVIEW_PNG_B64, below), not in a separate file, so there is one file less to upload.
 [2026-12-09 21:06 | notes-widget] changed: the widget has a scrolling list, so the NbNotesWidgetService class and its <service> entry were added.
 [2026-12-09 22:30 | editor-widget] removed: the editor widget (NbEditorWidget) is gone again; only the notes widget is copied and registered.
 Safe to run twice. Fails loudly if a file doesn't look the way it expects, like the other patch steps.
 """
-import os, re, sys, glob, shutil
+import os, re, sys, glob, shutil, base64
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# [2026-12-10 12:51 | notes-widget] The sample picture the widget picker shows on Android 11 and below (480 by 360 PNG, Light theme, three sample notes), as base64 text.
+# Step 3b writes it to res/drawable-nodpi/nb_notes_widget_preview.png, which nb_notes_widget_info.xml names as previewImage. To change it, draw a new PNG, encode it
+# (base64, no line breaks needed) and replace the text between the brackets. Paste the whole text: a cut-off picture stops the build in step 3b.
+PREVIEW_PNG_B64 = (
+    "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"
+)
+
 
 if not os.path.isdir("android/app/src/main/java"):
     print("No android/ project here (iOS sync?) - skipping notes widget")
@@ -80,13 +206,21 @@ for dirpath, _, files in os.walk(res_src):
     for fn in files:
         shutil.copyfile(os.path.join(dirpath, fn), os.path.join(dest_dir, fn))
 
+# 3b. the picker sample picture: decode the text above and write it out as a PNG
+png = base64.b64decode("".join(PREVIEW_PNG_B64.split()))
+if not png.startswith(b"\x89PNG\r\n\x1a\n") or png[-8:-4] != b"IEND":
+    sys.exit("ERROR: PREVIEW_PNG_B64 in scripts/add-notes-widget.py is not a whole PNG - check the text was pasted completely.")
+os.makedirs("android/app/src/main/res/drawable-nodpi", exist_ok=True)
+with open("android/app/src/main/res/drawable-nodpi/nb_notes_widget_preview.png", "wb") as f:
+    f.write(png)
+
 # 4. manifest: the widget receiver
 man_path = "android/app/src/main/AndroidManifest.xml"
 with open(man_path) as f:
     man = f.read()
 if "</application>" not in man:
     sys.exit("ERROR: AndroidManifest.xml has no </application> tag - the Capacitor template may have changed. Update this script.")
-rcv = ('    <receiver android:name="%s.NbNotesWidget" android:exported="false" android:label="Bluebook notes">\n'
+rcv = ('    <receiver android:name="%s.NbNotesWidget" android:exported="false" android:label="Bluebook Notes">\n'
        '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
        '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nb_notes_widget_info" />\n'
        '        </receiver>\n') % package
