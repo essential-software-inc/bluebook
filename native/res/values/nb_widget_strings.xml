@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [2026-12-10 | notes-widget] Text the Android widget picker shows under the widget name (Android 12+). -->
+<resources>
+    <string name="nb_notes_widget_description">Your Bluebook notes on the home screen. Tap + to add a new note.</string>
+</resources>
