@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- [2026-11-02 00:19 | session-guide] AI, DO THIS FIRST: (1) run grep -n "DESIGN PARITY CHECKLIST\|WORK LOG GUIDE\|SESSION LOG" on this file and read those three blocks; (2) get the real time (WAT) before stamping; (3) add a SESSION LOG entry when you finish. (4) before writing a design sheet, open the nearest existing sheet and copy its parts; before presenting, compare side by side (checklist items 11 and 12). The next line has the full note. READFIRST.md (uploaded beside this file) repeats it. [2026-11-03 01:10 | session-guide] Also: the Privacy and Terms here and LEGAL_DEFAULTS in the Worker must stay word for word the same, TECH_NOTES in the Worker (Technical notes) must be kept up to date and checked against the code, and legal wording stays friendly, welcoming, plain UK English, simple enough for a 13 year old (short sentences, everyday words) (WORK LOG GUIDE 4A).[2026-11-03 01:27 | tech-notes] Also: text people read (Privacy, Terms, help, switch notes, alerts, messages) must not reveal how the app works inside (how long a pass lasts, how often it is renewed, table, key or route names, how a hidden page answers). That detail goes in TECH_NOTES in the Worker, and the public text keeps only what a person can decide or act on (WORK LOG GUIDE 4A, item 6).[2026-11-03 07:53 | session-guide] Also: every word shown on screen (labels, descriptions, dialogs, toasts, hints) follows WORK LOG GUIDE 4B: plain words for someone who has never seen the app, every number checked against the real data, each thing said once. [2026-12-05 19:12 | session-guide] Also: that tone is friendly and welcoming, plain UK English a 13 year old can follow, for every word on screen and not only the legal text (WORK LOG GUIDE 4B, item 8). [2026-12-10 09:02 | widget-guide] Also: before you add, change or fix a home-screen widget, or touch native/, scripts/ or package.json, read the WIDGET GUIDE (search WIDGET GUIDE). A script missing from the package.json hook never runs and the build still passes, and the person's uploaded repo can be missing files or differ from yours: check both first. -->
+<!-- [2026-11-02 00:19 | session-guide] AI, DO THIS FIRST: (1) run grep -n "DESIGN PARITY CHECKLIST\|WORK LOG GUIDE\|SESSION LOG" on this file and read those three blocks; (2) get the real time (WAT) before stamping; (3) add a SESSION LOG entry when you finish. (4) before writing a design sheet, open the nearest existing sheet and copy its parts; before presenting, compare side by side (checklist items 11 and 12). The next line has the full note. READFIRST.md (uploaded beside this file) repeats it. [2026-11-03 01:10 | session-guide] Also: the Privacy and Terms here and LEGAL_DEFAULTS in the Worker must stay word for word the same, TECH_NOTES in the Worker (Technical notes) must be kept up to date and checked against the code, and legal wording stays friendly, welcoming, plain UK English, simple enough for a 13 year old (short sentences, everyday words) (WORK LOG GUIDE 4A).[2026-11-03 01:27 | tech-notes] Also: text people read (Privacy, Terms, help, switch notes, alerts, messages) must not reveal how the app works inside (how long a pass lasts, how often it is renewed, table, key or route names, how a hidden page answers). That detail goes in TECH_NOTES in the Worker, and the public text keeps only what a person can decide or act on (WORK LOG GUIDE 4A, item 6).[2026-11-03 07:53 | session-guide] Also: every word shown on screen (labels, descriptions, dialogs, toasts, hints) follows WORK LOG GUIDE 4B: plain words for someone who has never seen the app, every number checked against the real data, each thing said once. [2026-12-05 19:12 | session-guide] Also: that tone is friendly and welcoming, plain UK English a 13 year old can follow, for every word on screen and not only the legal text (WORK LOG GUIDE 4B, item 8). [2026-12-10 09:02 | widget-guide] Also: before you add, change or fix a home-screen widget, or touch native/, scripts/ or package.json, read the WIDGET GUIDE (search WIDGET GUIDE). A script missing from the package.json hook never runs and the build still passes, and the person's uploaded repo can be missing files or differ from yours: check both first. [2026-12-10 21:26 | billing-guide] Also: before you touch purchases, Pro, view packages or the package name, read the BILLING GUIDE; before you touch sign-in, read the SIGN-IN GUIDE (search each name). -->
 <!-- [2026-11-01 13:50 | session-guide] READ FIRST, before editing any code: search this file for DESIGN PARITY CHECKLIST, WORK LOG GUIDE and SESSION LOG (all in one comment block, about line 18100). Read the checklist and the newest SESSION LOG entries, then work. The Worker (index.js) follows the same notes. Essentials: stamp every block [YYYY-MM-DD HH:MM | topic] in WAT (Africa/Lagos). Add a SESSION LOG entry in the app file when you finish. Make small, targeted edits and work from the newest file. Colours follow the app themes (Light, Night, Pink; Night has no blue): app UI uses var(--al-acc) and var(--al-on); pages the Worker serves use prefers-color-scheme. LEGAL_DEFAULTS in index.js and the Privacy and Terms text in the app must stay word for word the same. -->
 <html lang="en">
 <head>
@@ -19876,6 +19876,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         A script that is not in that chain NEVER RUNS. The build still passes and the widget is simply missing. This happened.
         A script that fails stops the build in the Sync Capacitor step. A missing or misspelled template does this (FileNotFoundError with the path).
         native/res must contain only the folders layout, xml and drawable (never loose files in native/res itself: Android rejects them, and the script stops).
+        [2026-12-10 21:26 | widget-guide] changed: native/res now also holds values/ (the picker description string). The script copies every subfolder as it is, so any standard res folder
+        name works (layout, xml, drawable, values); loose files in native/res itself still stop it. Step 3b also writes res/drawable-nodpi (the sample picture).
+        package.json also has "capacitor:sync:before": scripts/patch-ad-attest-client.py, which patches www/index.html (not native code). Keep both hooks.
         Each script skips the Admin app (package ending notebuilderadmin) and prints a line when it finishes, for example:
         Notes widget added (package com.essentialsoftware.notebuilderpro). Look for that line in the build log.
 
@@ -19886,8 +19889,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         native/res/layout/nb_notes_widget.xml   the widget      native/res/layout/nb_notes_row.xml   one row of the list
         native/res/xml/nb_notes_widget_info.xml size and resize rules      native/res/drawable/nb_widget_bg.xml, nb_widget_circle.xml   white shapes, tinted at run time
         Widget picker [2026-12-10 12:48 | widget-guide] added: the name people see is the receiver android:label (Bluebook Notes), written by the script, not the info file.
-          native/res/values/nb_notes_widget_strings.xml     the one-line description (android:description needs a string resource, never plain text; own file name, never strings.xml)
+          native/res/values/nb_widget_strings.xml           the one-line description (android:description needs a string resource, never plain text; own file name, never strings.xml)
           native/res/layout/nb_notes_widget_preview.xml     the sample for Android 12 and up (previewLayout): fixed text, Light theme colours, no list
+          [2026-12-10 21:26 | widget-guide] changed: the string file is nb_widget_strings.xml (this guide said nb_notes_widget_strings.xml; the code wins). The preview layout was named here before
+          it existed in the repo; it was added on this date, with previewLayout in nb_notes_widget_info.xml beside previewImage. It shows the same three sample notes as the PNG.
           PREVIEW_PNG_B64 in scripts/add-notes-widget.py   the sample picture for Android 11 and below (previewImage), 480 by 360, kept as base64 TEXT inside the script
              (no picture file and no extra file to upload from a phone). Step 3b decodes it into res/drawable-nodpi/nb_notes_widget_preview.png and stops with a clear
              error if it is not a whole PNG. Redraw it and re-encode it if the look changes. [2026-12-10 12:51 | widget-guide] changed: was a separate .b64 file, before that a PNG inside native/res.
@@ -19918,6 +19923,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
            with ps.dur). Do not trust a position near 0 right after an end, and do not round small positions to 0: that did not help.
         i. NbMediaService.loadArt() showed the player again with the update that had asked for the picture, so a late picture rolled back the position and
            play state. It now shows lastIn, the newest update. Never keep an old Intent to show later; keep the newest.
+        j. [2026-12-10 21:26 | widget-guide] added: the picker showed no sample. Every repo file was right (info file, script step 3b, a whole PNG, the hook). Launchers cache previews and an
+           update over an old install keeps the old one. Before changing code: check the APK holds res/drawable-nodpi/nb_notes_widget_preview.png, uninstall and reinstall,
+           and only then look at the files. previewLayout was added as well, because some Android 12+ launchers prefer it.
+        k. [2026-12-10 21:26 | widget-guide] added: the list showed a faint, blurry Loading... while rows loaded. getLoadingView() returned null, so Android used its own row with the system's
+           low-contrast text and no theme. It now returns nb_notes_row saying Loading… in the widget's grey, read from the prefs (it can run before onDataSetChanged).
+        l. [2026-12-10 21:26 | widget-guide] added: Play on a finished Media panel item carried on from where the source last reported, a little short of the end, in the panel and the notification
+           player. playPause() now seeks to 0 and sends pos 0 when MD.endFired is set (same as restartCur). After an end, never resume from the stored position.
 
      4. WIDGET RULES
         Views: a widget layout may only use FrameLayout, LinearLayout, RelativeLayout, GridLayout, ListView, GridView, StackView, AdapterViewFlipper,
@@ -19928,6 +19940,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         Lists: ListView in the layout, a RemoteViewsService with a RemoteViewsFactory, setRemoteAdapter with an intent that carries the widget id in its data,
         and ONE tap template (setPendingIntentTemplate) with each row adding its id through setOnClickFillInIntent. The template PendingIntent must use
         FLAG_MUTABLE (the fill-in cannot work otherwise on Android 12 and up). Every other PendingIntent uses FLAG_IMMUTABLE, with a different request code each.
+        [2026-12-10 21:26 | widget-guide] added: getLoadingView() returns our own row (never null, see 3k), with the widget's colours.
         Manifest: the receiver has the APPWIDGET_UPDATE filter, the provider meta-data and exported false. The list service has permission
         android.permission.BIND_REMOTEVIEWS and exported false.
         Words on the widget follow WORK LOG GUIDE 4B (friendly, plain, short). The header says Bluebook, large and heavy.
@@ -19958,10 +19971,166 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         1. Is the script in the package.json hook chain? 2. Does the build log show its finish line (section 1)? 3. Does every file in section 2 exist with that exact
         spelling in the repo? 4. Did Sync Capacitor fail with FileNotFoundError? 5. Is the receiver in the merged manifest once? 6. Only then look at the
         layout or the info file. Ask for the build log lines (from Sync Capacitor) before guessing.
+        [2026-12-10 21:26 | widget-guide] added: when the widget is there but the picker has no sample picture, see 3j (APK contents, clean reinstall) before touching any file.
 
      8. ADDING ANOTHER WIDGET (checklist)
         New prefix, templates, layout, info, script, hook entry in package.json, page code with its own stamps, WIDGET GUIDE kept up to date, a TOPICS slug,
         a SESSION LOG entry, and a line for every item in section 6. Keep the plugin, the script and the widget each small. No extras that were not asked for.
+
+     9. PLAY CONSOLE: FOREGROUND SERVICE DECLARATION (media playback)
+        [2026-12-10 21:38 | widget-guide] added. The 2026-12-09 07:54 background-audio session says to declare the media playback foreground service type before the next
+        release. The repo needs it because scripts/add-media-session.py adds the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission and registers NbMediaService with
+        foregroundServiceType="mediaPlayback". This is a form in Play Console, not code, so nothing in the repo shows whether it was done: tick it off in the session entry.
+        Where: Play Console, Monitor and improve, App content (needed for apps that target Android 14 and above, one declaration per type used).
+        What the media playback form asks for:
+          a. A description of the feature that uses it. Suggested: Plays the audio from the Media panel and chat voice messages when the app is minimised, with controls in the
+             notification and on the lock screen.
+          b. What the person would lose without it. Playback would stop when they leave the app.
+          c. A link to a video of the steps a person takes to trigger it. Record it on the phone: open the Media panel, press Play, go to the home screen, show the notification player.
+          d. The use case, picked from Google's preset list: media playback.
+        Rule: playback must be started by the person. Sound that starts by itself when the app opens does not qualify. Bluebook only plays after a tap, so it fits. Keep it that way.
+        Nothing else is needed in Play Console for this feature:
+          The type-specific foreground service permissions are normal permissions, granted at install.
+          The notification permission on Android 13 and up is asked inside the app (the first time something plays) and has no Play Console form.
+        Any new foreground service type (for example a different widget or feature that keeps a service running) needs its own declaration the same way. Add it here with its own steps.
+     ===================================================================== */
+
+  /* =====================================================================
+     BILLING GUIDE (Google Play, RevenueCat, Pro and view packages)   [search: BILLING GUIDE]
+     [2026-12-10 21:26 | billing-guide] added from the person's RevenueCat and Play Console set-up guides, checked against this file. Read this, the WORK LOG GUIDE and the
+     newest SESSION LOG entries before you change anything that sells, unlocks or restores, the RevenueCat set-up, or the package name.
+     Values (keys, ids) live in the code and are not copied here (WORK LOG GUIDE 2: no keys in stamps or the log).
+
+     1. WHAT IS WHERE
+        NB_REVENUECAT_API_KEY   the PUBLIC Android SDK key (starts goog_), RevenueCat Project settings, API keys. Never a secret key (starts sk_).
+        NB_PRO_ENTITLEMENT_ID   'pro', the entitlement that unlocks Pro. nbPurchasePro buys offerings.current.availablePackages[0]; nbRestorePurchases restores.
+        AD_OFFERING_ID          'ad_views', the Publish as Ad view packages. Fetched by name (offerings.all[AD_OFFERING_ID]), never as the current offering.
+        Purchases.logIn          runs with the Google sub right after sign-in (not for the review test account), logOut on sign-out. See SIGN-IN GUIDE.
+        Package                 com.essentialsoftware.notebuilderpro: appId in capacitor.config.pro.json and PACKAGE_NAME in .github/workflows/android-freemium.yml.
+                                The older free app (com.essentialsoftware.notebuilder) is a separate app with its own RevenueCat entry. Never mix the two.
+        Plugin                  @revenuecat/purchases-capacitor in package.json. cap sync wires it in; no script is needed.
+        Worker (not in this repo) AD_VIEW_PACKAGES maps each Play product id to its views; POST /webhooks/revenuecat credits a purchase; the secret is
+                                REVENUECAT_WEBHOOK_SECRET; credits land in the D1 table view_credits_ledger.
+
+     2. SET-UP ORDER (each step needs the one before)
+        a. A signed AAB on the internal testing track. Nothing validates or sells without a build live on some track.
+        b. Google Cloud, one project throughout: turn on the Google Play Android Developer API and the Play Developer Reporting API. Make a service account
+           with Pub/Sub Editor (Pub/Sub Admin if topic errors appear) and Monitoring Viewer. Give the roles BEFORE making the JSON key; a role change later
+           means a new key. The key is a password: never in the repo.
+        c. Play Console, Users and permissions: invite the service account's email, add this app only, and tick View app information, View financial data,
+           Manage orders and subscriptions, and Manage store presence. The last one is easy to miss: without it products never import and nothing says why.
+        d. RevenueCat, the notebuilderpro Google Play app (not the free one): upload the JSON under Service account credentials. Checking can take up to 36 hours,
+           also after a key is rotated. Wait; do not redo the set-up while it shows red.
+        e. Pro: Play Console, Monetize with Play, One-time products, a Buy option with a price, then Activate. In RevenueCat set it NON-CONSUMABLE (the default is
+           consumable, which lets someone pay again), attach it to the entitlement pro, and put it in an offering (for example default) as a Lifetime package.
+           Mark that offering current.
+        f. View packages: one one-time product per tier (nb_ad_views_1000, _5000, _20000, _100000, _1000000), each Activated and set CONSUMABLE in RevenueCat
+           (the opposite of Pro). No entitlement. Offering ad_views with Custom package ids (views_1000 and so on), not marked current. The tiers must match
+           AD_VIEW_PACKAGES in the Worker exactly: an id the Worker does not know is ignored with no error and no views.
+        g. Webhook: RevenueCat, Integrations, Webhooks, the Worker's address ending /webhooks/revenuecat, with an Authorization value that is word for word
+           the Worker's REVENUECAT_WEBHOOK_SECRET (Cloudflare dashboard, Variables and Secrets, encrypted).
+        h. Before launch (optional): real-time developer notifications. Pub/Sub API on, RevenueCat Connect to Google gives the topic, paste it in Play Console
+           Monetization setup (all one-time products), send a test, and check RevenueCat shows Last received.
+        i. License testing: add every tester's Google account. Without it Play returns no products and no error, and a test build can reach real payment.
+
+     3. THE PACKAGE NAME must be the same, character for character, in Play Console, RevenueCat, capacitor.config.pro.json and the built applicationId.
+        This went wrong once (the free and Pro apps were mixed up).
+
+     4. RULES FOR THE CODE
+        A cancelled purchase shows no error. No offering or no package shows a friendly toast, never a crash. Purchases outside the installed app say so.
+        View packages need a signed-in person, because their views are credited to the Google sub (an anonymous RevenueCat id cannot be matched to anyone).
+        Keep Restore Purchases on the paywall. Words on screen follow WORK LOG GUIDE 4B; payments in Privacy or Terms follow 4A.
+
+     5. WHEN IT DOES NOT WORK
+        Credentials stuck past 36 hours: 2b and 2c (roles before the key, all four Play permissions). Products not imported: Manage store presence, or the package (3).
+        Purchases fail even in testing: no signed build on a track, or the product was never Activated. Wrong app's data or Pro never turns on: the package (3).
+        Someone asked to pay for Pro again: not non-consumable (2e). A second view package cannot be bought: not consumable (2f). A purchase with no views:
+        the webhook address or secret (2g); look for /webhooks/revenuecat in the Worker's logs (401 means the secret does not match). Views on no account:
+        logIn did not run before the purchase. Every /ads route fails: the Worker's D1 database id or its migration.
+     ===================================================================== */
+
+  /* =====================================================================
+     SIGN-IN GUIDE (Google sign-in)   [search: SIGN-IN GUIDE]
+     [2026-12-10 21:26 | signin-guide] added from the person's Google sign-in set-up guide, checked against this file. Read before you change sign-in, the client ids,
+     the signing key or the Worker's account settings.
+
+     1. WHAT IS WHERE
+        NB_GOOGLE_WEB_CLIENT_ID in this file and plugins.GoogleAuth.serverClientId in capacitor.config.pro.json: both the WEB client id, the same string.
+        Plugin: @southdevs/capacitor-google-auth (package.json), scopes email and profile. The old guide named @codetrix-studio/capacitor-google-auth: no longer used.
+        After sign-in: Purchases.logIn with the sub (BILLING GUIDE 1). The review test account signs in with a code and has no purchase identity.
+        Worker (not in this repo): KV namespace bound as ACCOUNTS; encrypted secrets GOOGLE_CLIENT_IDS (the Web client id, a comma list if more are added),
+        and the optional ADMIN_TOKEN and REPORT_WEBHOOK_URL. The Worker deploys from its own Git repo: never use the dashboard's Quick Edit.
+
+     2. GOOGLE CLOUD SET-UP
+        OAuth consent screen: External. The support email can only be the account you are signed in as, or a group you manage (to use another address,
+        give it Editor or Owner, then sign in as it). The developer contact is free text.
+        Web client: no redirect addresses (sign-in is native). JavaScript origins only if this page is also served in a browser: scheme and host, no path.
+        Android client, one per package, with the SHA-1 of the signing key: paste only the value (no SHA1: label, no trailing space). These ids go in no file;
+        a missing or wrong one gives DEVELOPER_ERROR. Leave Custom URI scheme off.
+        Getting the SHA-1 without a computer: a temporary workflow step that runs keytool on the keystore the build already decodes (KEYSTORE_BASE64), read
+        it from the log, then remove the step. Or Termux on the phone. Never put the keystore in a repo.
+
+     3. BUILD AND TEST
+        Build with the workflow (.github/workflows/android-freemium.yml). Install, sign in from Account, and check: the toast shows the email, the RevenueCat
+        customer becomes the Google sub, and Sync brings a note to a second phone on the same account.
+
+     4. WHEN IT DOES NOT WORK
+        DEVELOPER_ERROR: the Android client's package or SHA-1. Sign-in works on the phone but the Worker refuses it: the Web client id is missing from
+        GOOGLE_CLIENT_IDS, or the app and capacitor.config.pro.json hold different ids.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-10 21:38 | topics: widget-guide, background-audio | AI: Claude (chat) | Play Console foreground service declaration noted in the WIDGET GUIDE
+       Start state
+         The 2026-12-09 07:54 entry says to declare the media playback foreground service type in Play Console before the next release. The WIDGET GUIDE had no mention of it.
+       Work done
+         WIDGET GUIDE section 9 added: where the declaration is, the four things the form asks for with suggested wording, the rule that playback must start with a tap,
+         and that nothing else is needed in Play Console for the media session. No code changed.
+       Found
+         Nothing in the repo shows whether the declaration was made. Not known from the file.
+       Untested
+         Nothing run. The form wording is not checked against the live Play Console page.
+       Depends on
+         Play Console: the declaration is still to be made (video recorded and linked) before the next release. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         WIDGET GUIDE has sections 1 to 9. No other part of the file changed.
+       Next
+         Record the video, fill in the form, then add a stamped line here saying it was done.
+
+     SESSION 2026-12-10 21:26 | topics: splash-bar, notes-widget, media-replay, widget-guide, billing-guide, signin-guide | AI: Claude (chat) | Splash bar, widget preview and loading row, replay from 0, guides
+       Start state
+         The repo was uploaded fresh. The startup splash bar jumped to 92% on a resume while the mark was still turning. The widget picker showed no sample on the
+         person's phone. The widget list showed a faint system Loading... row. Play on a finished Media panel item resumed short of the start. The WIDGET GUIDE
+         named files that differed from the repo. The person's RevenueCat, Play Console and Google sign-in guides lived outside the code.
+       Work done
+         bootSplash: a resume no longer sets the bar to 92% at once; the bar follows the mark's turn on every launch, and the 3.2 s floor and the 320 ms wait now
+         apply on a resume too (the half-turn wait already outlasts the floor). isResume removed from bootSplash (it was then unused).
+         Repo: native/res/layout/nb_notes_widget_preview.xml added and named as previewLayout in nb_notes_widget_info.xml. NbNotesWidgetService.getLoadingView()
+         returns nb_notes_row saying Loading… in the widget's grey instead of null.
+         Media panel playPause(): Play on a finished item (MD.endFired) seeks to 0 and sends pos 0.
+         WIDGET GUIDE brought in line with the repo (values/ folder, string file name, preview layout, the sync:before hook, mistakes 3j to 3l, loading row rule).
+         BILLING GUIDE and SIGN-IN GUIDE added after it, from the person's three guides, rewritten for this file (constant names, config file, plugin, workflow).
+       Fixed
+         Stamps from earlier today without a time now read ??:?? (splash-bar, media-replay); the real times were not known.
+       Found
+         TOPICS has no line for splash-bar or media-persist although both are used; added. TOPICS lists editor-widget (six tiles) but no such files are in the repo.
+         The uploaded guides were out of date: other file names (note-builder-pro.html, note-builder-freemium.html, capacitor.config.*.ts), constants (NB_RC_API_KEY,
+         NB_RC_ENTITLEMENT_ID), the old sign-in plugin, Codemagic as the only build, and Publish as Ad marked not started though the page side exists (AD_OFFERING_ID).
+       Important details
+         The picker sample: every repo file was right, so the likely cause is the launcher cache or an older build; previewLayout was added on top, not as a proven fix.
+         The guides keep no keys or ids (WORK LOG GUIDE 2); they name the constants instead.
+       Untested
+         Nothing compiled or run on a phone. Check: launch after a resume and watch the bar; the picker sample after a clean reinstall (Android 12+ and 11-);
+         the Loading… row colour in Light, Night and Pink; Play after a Media item ends. Not checked: that view packages are blocked when signed out (BILLING GUIDE 4),
+         the Worker side of both guides (not uploaded). The WIDGET GUIDE 6 mock install run was not done this session (no script changed).
+       Depends on
+         Repo files to upload with their paths: native/res/layout/nb_notes_widget_preview.xml, native/res/xml/nb_notes_widget_info.xml, native/NbNotesWidgetService.java.tmpl.
+         No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         Splash bar tracks the mark on every launch. Widget picker has previewImage and previewLayout. Widget loading row is ours. Finished items replay from 0.
+         Guides: WIDGET GUIDE, BILLING GUIDE, SIGN-IN GUIDE.
+       Next
+         Confirm the picker sample and the Loading… row on a phone.
      ===================================================================== */
 
   /* =====================================================================
@@ -20925,6 +21094,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      TOPICS
         editor-widget      the home-screen editor widget: six tiles that start a new note, optionally with a component already added (this app, native/ and scripts/add-notes-widget.py)
         widget-guide       the WIDGET GUIDE: rules and past mistakes for home-screen widgets and native Android code (this file, search WIDGET GUIDE)
+        splash-bar         the startup splash's loading bar and its wait before the fade (this app only)
+        media-persist      a finished player stays at its end in the lock screen and notification player (this app and native/NbMediaService)
+        media-replay       Play on a finished Media panel item starts again from 0 (this app only)
+        billing-guide      the BILLING GUIDE: Google Play, RevenueCat, Pro and view packages set-up and rules (this file, search BILLING GUIDE)
+        signin-guide       the SIGN-IN GUIDE: Google sign-in set-up and rules (this file, search SIGN-IN GUIDE)
         notes-widget       the home-screen notes widget: newest notes, tap to open one, + for a new note, Locked with the app lock on; replaces the player widget of background-audio (this app, native/ and scripts/add-notes-widget.py in the repo)
         background-audio   sound keeps playing when the app is minimised, and the Media panel player shows on the lock screen and in the notification shade (this app, scripts/add-media-session.py and native/ in the repo)
         about-shots        the store screenshots shown between the About sections (this app only)
@@ -40142,10 +40316,10 @@ async function hideSplash() {
   // records). A real fresh launch still gets the full sequence.
   // [2026-12-06 | splash-3d-inplace] changed: the 3.2 s floor starts when the mark's animation starts (its first drawn frame), not when boot begins; minStart(ms) is called from the poll below, or at once when the wait ends without an animation.
   let minStart = null;
-  // [2026-12-10 | splash-bar] changed: the 3.2 s floor applies on a resume too (the half-turn wait already outlasts it whenever the 3D mark runs)
+  // [2026-12-10 ??:?? | splash-bar] changed: the 3.2 s floor applies on a resume too (the half-turn wait already outlasts it whenever the 3D mark runs)
   const minSplashPromise = new Promise(resolve => { minStart = ms => { minStart = null; setTimeout(resolve, ms); }; });
   const bootWorkPromise = (async () => {
-    // [2026-12-10 | splash-bar] changed: a resume no longer jumps the bar to 92% at once while the mark is still turning (hideSplash waits for the half turn anyway); the bar follows the turn here too
+    // [2026-12-10 ??:?? | splash-bar] changed: a resume no longer jumps the bar to 92% at once while the mark is still turning (hideSplash waits for the half turn anyway); the bar follows the turn here too
     // [2026-11-13 12:35 | splash-bar] changed: the bar follows the 3D mark's turn (8% to 92% over the half rotation) instead of a random timer, so it no longer finishes before the logo does
     // 3D not started yet: bar waits at 8%. No 3D (reduced motion, no WebGL): it follows the clock over the same half-rotation time. The hold releasing (half turn done, or its 8 s cap) also counts as done, except with no 3D, where the hold is released at once.
     let held = false;
@@ -57980,6 +58154,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (!ad.cap) return;
     if (MD.dead) { mount(it); syncUI(); return; }
     if (MD.ps.playing) { ad.pause(); setPs({ playing: false }); }
+    else if (MD.endFired) { ad.seek(0); ad.play(); MD.endFired = false; setPs({ playing: true, pos: 0 }); } // [2026-12-10 ??:?? | media-replay] added: Play on a finished item starts it from 0; before, ps.pos still held the last position the source reported before it ended, so the bar and the notification player carried on from that stop-short point
     else { ad.play(); setPs({ playing: true }); }
   }
   function pauseAndStop() {
