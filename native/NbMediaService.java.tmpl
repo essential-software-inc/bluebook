@@ -106,8 +106,6 @@ public class NbMediaService extends Service {
         boolean canNext = in.getBooleanExtra("canNext", false);
         long pos = (long) (in.getDoubleExtra("pos", 0) * 1000);
         long dur = (long) (in.getDoubleExtra("dur", 0) * 1000);
-        // [2026-12-10 07:52 | media-persist] A player that is not playing and is inside its first second is shown at the very start, so the bar sits at zero while the time reads 0:00 (a finished player is reset to the start, and a source can report a position a fraction of a second in).
-        if (!playing && pos < 1000) pos = 0;
 
         String art = in.getStringExtra("art");
         if (art == null || art.isEmpty()) {
