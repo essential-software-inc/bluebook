@@ -42,6 +42,8 @@ public class NbMediaService extends Service {
     // [2026-12-09 21:02 | notes-widget] changed: the home-screen player widget was removed, so the widget redraw timer and its calls are gone.
     private String artKey = null;
     private Bitmap artBmp = null;
+    // [2026-12-10 07:54 | media-persist] the newest update the page sent; a picture that arrives late shows this, not the update that asked for it.
+    private Intent lastIn = null;
 
     private MediaSessionCompat session;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -96,6 +98,7 @@ public class NbMediaService extends Service {
     }
 
     private void show(Intent in) {
+        lastIn = in;
         String title = in.getStringExtra("title");
         String artist = in.getStringExtra("artist");
         boolean playing = in.getBooleanExtra("playing", false);
@@ -103,6 +106,8 @@ public class NbMediaService extends Service {
         boolean canNext = in.getBooleanExtra("canNext", false);
         long pos = (long) (in.getDoubleExtra("pos", 0) * 1000);
         long dur = (long) (in.getDoubleExtra("dur", 0) * 1000);
+        // [2026-12-10 07:52 | media-persist] A player that is not playing and is inside its first second is shown at the very start, so the bar sits at zero while the time reads 0:00 (a finished player is reset to the start, and a source can report a position a fraction of a second in).
+        if (!playing && pos < 1000) pos = 0;
 
         String art = in.getStringExtra("art");
         if (art == null || art.isEmpty()) {
@@ -186,7 +191,7 @@ public class NbMediaService extends Service {
                     public void run() {
                         if (session == null || !src.equals(artKey)) return;
                         artBmp = b;
-                        show(in);
+                        if (lastIn != null) show(lastIn); // [2026-12-10 07:54 | media-persist] changed: was show(in), which put back the position and play state from when the picture was asked for
                     }
                 });
             }
