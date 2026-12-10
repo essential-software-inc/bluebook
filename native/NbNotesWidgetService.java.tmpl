@@ -61,9 +61,17 @@ public class NbNotesWidgetService extends RemoteViewsService {
             return v;
         }
 
+        // [2026-12-10 | notes-widget] changed: returns our own row (nb_notes_row) instead of null, so the list no longer shows the system's faint, theme-less
+        // "Loading..." text. The row says "Loading…" in the widget's own grey (the fg colour the app stored, read here because this can run before
+        // onDataSetChanged), with the short line hidden.
         @Override
         public RemoteViews getLoadingView() {
-            return null;
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.nb_notes_row);
+            int f = NbNotesWidget.col(c.getSharedPreferences(NbNotesWidget.PREFS, 0).getString("fg", ""), 0xFF202122);
+            v.setTextViewText(R.id.nbn_rt, "Loading\u2026");
+            v.setTextColor(R.id.nbn_rt, (f & 0x00FFFFFF) | 0xAA000000);
+            v.setViewVisibility(R.id.nbn_rs, android.view.View.GONE);
+            return v;
         }
 
         @Override
