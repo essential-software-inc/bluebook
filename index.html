@@ -19867,6 +19867,38 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          Not compiled and not run on a phone. Check: let a voice message and the last Media item finish and confirm the notification stays paused; swipe it away (Android 12, 13 and 14); press Play on it after the end; close the app from recents and confirm it goes.
 
   /* =====================================================================
+     SESSION 2026-12-10 07:54 | topics: media-persist, background-audio | AI: Claude (chat) | Late cover picture no longer rolls the player back
+       Start state
+         NbMediaService.loadArt() showed the player again with the update that had asked for the picture. A picture that arrived after the person paused, seeked or the item ended put back that older position and play state.
+       Work done
+         NbMediaService keeps the newest update (lastIn); loadArt shows that one when the picture is ready. A picture for an item that has since changed is still dropped (the artKey check was already there). Native only; this file changed only by this entry.
+       Untested
+         Not compiled and not run on a phone. Check: start a Media item with a slow-loading cover, pause before it appears, and confirm the notification stays paused at the right place when the cover shows up.
+
+  /* =====================================================================
+     SESSION 2026-12-10 07:52 | topics: media-persist, background-audio | AI: Claude (chat) | Finished player: bar not at the start
+       Start state
+         A finished player (chat voice message) is left paused at the start (22:05 entry). In the notification the time read 0:00 but the progress bar sat a little past the start.
+       Work done
+         NbMediaService.show(): a player that is not playing and is within its first second is sent to the system at position 0, so the bar and the time agree. _chNmSync: a message that has just ended is sent at position 0 straight away; before, it sent its end position first and the start a moment later.
+       Important details
+         The first change covers every source (chat voice, Media panel, YouTube), because a source can report a position a fraction of a second in after it resets. It only changes what the notification shows; the page keeps the real position, and Play still starts from where the page is. A message under a second long cannot show a bar position either way.
+         Not changed, seen on the way: NbMediaService.loadArt() shows the player again with the update that started it, so a picture that arrives late puts back the old position and play state. Say if you want it fixed.
+       Untested
+         Not compiled and not run on a phone. Check: let a voice message finish with the screen off and on, and look at the bar in the shade and on the lock screen; finish a Media item the same way.
+
+  /* =====================================================================
+     SESSION 2026-12-10 07:44 | topics: notes-widget | AI: Claude (chat) | Notes widget was not being built: hook and files restored
+       Start state
+         The uploaded repo built, but the notes widget never appeared. package.json's capacitor:sync:after ran only add-play-integrity.py and add-media-session.py, so scripts/add-notes-widget.py never ran. native/NbNotesWidgetService.java.tmpl, native/res/layout/ (nb_notes_widget.xml, nb_notes_row.xml) and native/res/xml/ (nb_notes_widget_info.xml) were missing, which add-notes-widget.py needs (it stops with an error if they are not there). The widget code in this file and NbNotesPlugin / NbNotesWidget were still in place.
+       Work done
+         Put back the service class, the two layouts and the widget info file (as they were at 21:06), and added python3 scripts/add-notes-widget.py to capacitor:sync:after after add-media-session.py. Nothing in this file changed except this entry.
+       Important details
+         If any of those files go missing again the symptom is the same: a successful build with no widget in the picker, or a build that stops in the Sync Capacitor step.
+       Untested
+         Not compiled and not run on a phone. All three hook scripts were run in order, twice, on a mock android/ project: plugin, widget, service, layouts and info file copied, and the receiver and service entries added once to the manifest.
+
+  /* =====================================================================
      SESSION 2026-12-09 22:50 | topics: chat-scroll | AI: Claude (chat) | Chat Messages screen did not scroll to the very bottom
        Start state
          _chRender scrolled to the end once, right after drawing. Anything that changed the layout afterwards left the last message partly under the composer.
@@ -52591,7 +52623,7 @@ function _chNmSync() {
   const playing = !a.paused;
   if (!_CH_NM.on && !playing) return; // a paused message never starts the service
   _chNmBind(pl);
-  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = a.currentTime;
+  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = a.ended ? 0 : a.currentTime; // [2026-12-10 07:52 | media-persist] changed: a message that has just ended is sent at the start straight away, not at its end first
   const sig = id + '|' + (playing ? 1 : 0) + '|' + Math.round(d);
   const drift = _CH_NM.on && Math.abs(pos - (_CH_NM.pos + (_CH_NM.play ? (Date.now() - _CH_NM.t) / 1000 : 0))) > 1.5; // a seek
   if (_CH_NM.on && sig === _CH_NM.sig && !drift) return;
