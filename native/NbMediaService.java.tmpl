@@ -44,6 +44,9 @@ public class NbMediaService extends Service {
     private Bitmap artBmp = null;
     // [2026-12-10 07:54 | media-persist] the newest update the page sent; a picture that arrives late shows this, not the update that asked for it.
     private Intent lastIn = null;
+    // [2026-12-10 14:35 | media-persist] the title and length of a player that has just finished (paused at its end), so a later update that puts it back near the start is held at the end.
+    private String endTitle = null;
+    private long endDur = 0;
 
     private MediaSessionCompat session;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -106,6 +109,17 @@ public class NbMediaService extends Service {
         boolean canNext = in.getBooleanExtra("canNext", false);
         long pos = (long) (in.getDoubleExtra("pos", 0) * 1000);
         long dur = (long) (in.getDoubleExtra("dur", 0) * 1000);
+
+        // [2026-12-10 14:35 | media-persist] A finished player stays at its end. Once one has been shown paused at its end, a paused update for the same item that lands in its first
+        // 1.5 seconds is a source reporting ~0 after it ended (or the page's own reset), not a person seeking: it is shown at the end. Playing, another item, or a paused position
+        // after the first 1.5 seconds (a real seek) lets go.
+        String tkey = title == null ? "" : title;
+        if (playing || dur <= 0 || !tkey.equals(endTitle) || dur != endDur) { endTitle = null; endDur = 0; }
+        if (!playing && dur > 0) {
+            if (pos >= dur - 400) { endTitle = tkey; endDur = dur; pos = dur; }
+            else if (endTitle != null && pos < 1500) pos = dur;
+            else { endTitle = null; endDur = 0; }
+        }
 
         String art = in.getStringExtra("art");
         if (art == null || art.isEmpty()) {
