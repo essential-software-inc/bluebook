@@ -1116,6 +1116,10 @@ body.sv-version-on #delete-overlay { z-index: 1000 } /* the confirm dialog has t
 /* [2026-12-08 | viewer-like-count] the like count beside the heart: the same number as the note card (_nbCompactCount), in the button's own colour so every theme and the red liked state apply */
 #story-viewer-like-btn { align-items: center }
 #story-viewer-like-btn .sv-like-n { margin-left: .25rem; font-size: .92rem; font-weight: 500; line-height: 19px; font-variant-numeric: tabular-nums; position: relative; top: 2px } /* 19px = the icon's height, so the number sits on the icon's line */
+/* [2026-12-11 00:24 | viewer-like-count] changed: only the heart takes the touch. The count sits beside it but is not part of the tap, so it gets no press, dip or highlight. The button itself ignores touches; the heart (with the button's old .3rem padding added back as its own padding, and the same amount taken off its margin so nothing moves) is the tap area. A tap on the heart still bubbles to the button's onclick and :active still dips the heart. */
+#story-viewer-like-btn { pointer-events: none; outline: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+#story-viewer-like-btn svg { pointer-events: auto; box-sizing: content-box; padding: .3rem; margin: -.3rem }
+#story-viewer-like-btn .sv-like-n { pointer-events: none; -webkit-user-select: none; user-select: none }
 /* Room for both buttons on the right so the @slug title doesn't run under them: the Like icon's left edge (40px + .3rem + 19px) plus the same gap the Subscribe icon has to the screen edge. */
 #story-viewer-header.has-actions #story-viewer-title { margin-right: calc(40px + .3rem + 19px + 6.4px + .3rem + var(--sv-like-n-w, 0px)) } /* --sv-like-n-w: the like count's width, set by _nbSvPaintLikeCount, so the marquee still stops before the heart */
 /* Like is the only action showing (no Subscribe, e.g. a note published without an account): Like takes Subscribe's slot at the screen edge, and the title ends the same gap before it as it would normally. */
@@ -5103,7 +5107,10 @@ body.pink .step-chk.checked{background:#bd2856;border-color:#bd2856}
 /* [2026-11-04 02:45 | author-page-like] Like button in a row: the heart and its count are one tap target, the rest of the row still opens the page. The touch area is bigger through padding with a matching negative margin, so the row looks the same as before. Liked = red #e0245e, the same red as the viewer header heart. This sheet has one fixed look in every theme (Light, Night, Pink, glass), like the comments sheet, so one rule covers them all. */
 .ap-like{font:inherit;color:inherit;background:none;border:0;padding:.35rem .5rem;margin:-.35rem -.5rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ap-like svg{transition:transform .12s ease}
-.ap-like:active svg{transform:scale(.85)}
+.ap-like svg:active{transform:scale(.85)}
+/* [2026-12-11 00:26 | viewer-like-count] changed: only the heart takes the touch, as in the viewer header. The press dip is on the heart itself (was .ap-like:active svg, which dipped it for a press on the count too). The heart's own box carries the old button padding (negative margin takes it back, so nothing moves) and the click handler only likes when the heart was hit. The count and the gap still swallow the tap, so it never reaches the row, but they do nothing and cannot be selected. */
+.ap-like svg{box-sizing:content-box;padding:.35rem .5rem;margin:-.35rem -.5rem}
+.ap-like .ap-n{-webkit-user-select:none;user-select:none}
 .ap-like.is-liked svg{fill:#e0245e;stroke:#e0245e}
 /* [2026-11-04 03:36 | author-page-like] Own page's heart: same look as the text it replaced, but a button so the tap never reaches the row. */
 .ap-own{font:inherit;color:inherit;background:none;border:0;padding:.35rem .5rem;margin:-.35rem -.5rem;cursor:default;-webkit-tap-highlight-color:transparent}
@@ -20088,6 +20095,46 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      4. WHEN IT DOES NOT WORK
         DEVELOPER_ERROR: the Android client's package or SHA-1. Sign-in works on the phone but the Worker refuses it: the Web client id is missing from
         GOOGLE_CLIENT_IDS, or the app and capacitor.config.pro.json hold different ids.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-11 00:26 | topics: viewer-like-count | AI: Claude (chat) | Recent pages sheet heart: only the heart takes the touch
+       Start state
+         The 00:24 entry made only the heart a touch target in the viewer header. The same heart-plus-count button (.ap-like) in the Recent pages sheet was left alone and listed as similar.
+       Work done
+         .ap-like: the press dip moved to the heart itself (.ap-like svg:active), the heart carries the old button padding as its own tap area, the count cannot be selected, and the onclick
+         only calls nbApLike when the tap hit the heart (event.target.closest('svg')). A tap on the count or the gap still stops at the button, so it never opens the row, but it does nothing.
+       Found
+         .ap-own (the author's own page heart, nbApOwnLike) has the same heart-plus-count shape. Left alone: it has no press effect and only shows a message.
+       Untested
+         Not run on a phone. Check in the Recent pages sheet: tap the heart (dips, likes), tap the count (nothing, row does not open), tap beside it on the row (row opens).
+       Depends on
+         Repo: upload index.html. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         Both like buttons (viewer header and Recent pages rows) respond to the heart only.
+       Next
+         Confirm on the phone.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-11 00:24 | topics: viewer-like-count | AI: Claude (chat) | Story viewer like button: only the heart takes the touch
+       Start state
+         The viewer header like button (#story-viewer-like-btn) holds the heart and, when there are likes, the count (.sv-like-n). A touch anywhere on the button, count included, was
+         a tap on the button. The only press effect in CSS was the heart dipping (:active svg).
+       Work done
+         CSS only, next to the viewer-like-count rules: the button ignores touches, the heart is the tap area (its padding is the button's old .3rem, taken off its margin so nothing moves),
+         the count ignores touches and cannot be selected, and the button has no outline. A tap on the heart still reaches onclick="nbToggleStoryLike()".
+       Important details
+         Not done: moving the count out of the button. The title margin and --sv-like-n-w are worked out from the count inside the button, so that would touch the marquee code too.
+         The person's words were "count shouldn't dip, no shadow or touch effect". A tap on the count now does nothing at all (no like). If they want the count to like too, remove the pointer-events: none on the button and the heart rule.
+       Untested
+         Not run on a phone. Check: tap the heart (it dips, likes), tap the count (nothing, no shadow), tap just beside the heart (nothing), Light, Night and Pink, with and without a count.
+       Depends on
+         Repo: upload index.html. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         Only the heart is a touch target in the viewer header like button.
+       Next
+         Confirm on the phone; adjust the heart's tap area if it feels small.
      ===================================================================== */
 
   /* =====================================================================
@@ -45356,7 +45403,7 @@ function _nbApRowHtml(s, ctx) {
   const cntTxt = likes === null ? '' : _nbCompactCount(likes);
   const likesHtml = mine
     ? (likes === null ? '' : `<button type="button" class="ap-stat ap-own" data-lk data-n="${likes}" aria-label="${_nbApLikeLabel(false, likes, true)}" onclick="event.stopPropagation();nbApOwnLike()">${_NB_AP_HEART}<span class="ap-n">${cntTxt}</span></button>`)
-    : `<button type="button" class="ap-stat ap-like${liked ? ' is-liked' : ''}" data-lk data-slug="${esc(s.slug)}" data-n="${likes === null ? '' : likes}" aria-pressed="${liked}" aria-label="${_nbApLikeLabel(liked, likes)}" onclick="event.stopPropagation();nbApLike(this)">${_NB_AP_HEART}<span class="ap-n">${cntTxt}</span></button>`;
+    : `<button type="button" class="ap-stat ap-like${liked ? ' is-liked' : ''}" data-lk data-slug="${esc(s.slug)}" data-n="${likes === null ? '' : likes}" aria-pressed="${liked}" aria-label="${_nbApLikeLabel(liked, likes)}" onclick="event.stopPropagation();if(event.target.closest('svg'))nbApLike(this)">${_NB_AP_HEART}<span class="ap-n">${cntTxt}</span></button>`;
   const cmtsHtml = cmts ? `<span class="ap-stat" aria-label="${_nbCapNum(cmts)} ${cmts === 1 ? 'comment' : 'comments'}"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>${_nbCompactCount(cmts)}</span>` : '';
   return `<div class="ap-row" data-slug="${esc(s.slug)}" onclick="if(event.target.closest('[data-lk]'))return;${open}" role="button" tabindex="0" onkeydown="if (event.key==='Enter' && event.target===this) { ${open} }">
     <div class="ap-av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>${img ? `<img src="${esc(img)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ap-has')" onerror="this.remove()">` : ''}</div>
