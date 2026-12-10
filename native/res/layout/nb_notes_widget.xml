@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- [2026-12-09 21:02 | notes-widget] Home-screen notes widget: a header with a New note button, then a list of the notes that scrolls up and down. -->
+<!-- [2026-12-10 08:59 | notes-widget] changed: the header says Bluebook, in a bigger (20sp) and heavier (sans-serif-black, falls back to bold) type. -->
 <!-- [2026-12-09 21:06 | notes-widget] changed: the five fixed rows became a scrolling list (all notes), and the empty and locked messages are centred in their own box instead of sitting in the first row. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/nbn_root"
@@ -32,9 +33,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFamily="sans-serif-black"
                 android:paddingStart="6dp"
-                android:text="Notes"
-                android:textSize="15sp"
+                android:text="Bluebook"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <FrameLayout
