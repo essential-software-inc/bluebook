@@ -40140,12 +40140,12 @@ async function hideSplash() {
   // app was merely backgrounded (see window.__nbIsLikelyResume, set by
   // the theme IIFE above from the timestamp _nbBindAppResumeListener
   // records). A real fresh launch still gets the full sequence.
-  const isResume = !!window.__nbIsLikelyResume;
   // [2026-12-06 | splash-3d-inplace] changed: the 3.2 s floor starts when the mark's animation starts (its first drawn frame), not when boot begins; minStart(ms) is called from the poll below, or at once when the wait ends without an animation.
   let minStart = null;
-  const minSplashPromise = isResume ? new Promise(resolve => setTimeout(resolve, 0)) : new Promise(resolve => { minStart = ms => { minStart = null; setTimeout(resolve, ms); }; });
+  // [2026-12-10 | splash-bar] changed: the 3.2 s floor applies on a resume too (the half-turn wait already outlasts it whenever the 3D mark runs)
+  const minSplashPromise = new Promise(resolve => { minStart = ms => { minStart = null; setTimeout(resolve, ms); }; });
   const bootWorkPromise = (async () => {
-    if (isResume) { _setSplashBarPct(92); return; }
+    // [2026-12-10 | splash-bar] changed: a resume no longer jumps the bar to 92% at once while the mark is still turning (hideSplash waits for the half turn anyway); the bar follows the turn here too
     // [2026-11-13 12:35 | splash-bar] changed: the bar follows the 3D mark's turn (8% to 92% over the half rotation) instead of a random timer, so it no longer finishes before the logo does
     // 3D not started yet: bar waits at 8%. No 3D (reduced motion, no WebGL): it follows the clock over the same half-rotation time. The hold releasing (half turn done, or its 8 s cap) also counts as done, except with no 3D, where the hold is released at once.
     let held = false;
@@ -40167,7 +40167,7 @@ async function hideSplash() {
   if (minStart) minStart(0);
   await minSplashPromise;
   _setSplashBarPct(100);
-  setTimeout(hideSplash, isResume ? 0 : 320); // [2026-12-10 15:00 | splash-bar] changed: 320 ms (was 200), so the bar's .25 s run from 92% to the end is seen before the fade starts
+  setTimeout(hideSplash, 320); // [2026-12-10 15:00 | splash-bar] changed: 320 ms (was 200), so the bar's .25 s run from 92% to the end is seen before the fade starts
 })();
 
 /* ===================== Notes data layer ===================== */
