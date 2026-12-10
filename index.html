@@ -19877,7 +19877,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         A script that fails stops the build in the Sync Capacitor step. A missing or misspelled template does this (FileNotFoundError with the path).
         native/res must contain only the folders layout, xml and drawable (never loose files in native/res itself: Android rejects them, and the script stops).
         [2026-12-10 21:26 | widget-guide] changed: native/res now also holds values/ (the picker description string). The script copies every subfolder as it is, so any standard res folder
-        name works (layout, xml, drawable, values); loose files in native/res itself still stop it. Step 3b also writes res/drawable-nodpi (the sample picture).
+        name works (layout, xml, drawable, values); loose files in native/res itself still stop it.
+        [2026-12-11 00:08 | widget-guide] changed: the script no longer writes res/drawable-nodpi (the sample picture is gone, see 3m).
         package.json also has "capacitor:sync:before": scripts/patch-ad-attest-client.py, which patches www/index.html (not native code). Keep both hooks.
         Each script skips the Admin app (package ending notebuilderadmin) and prints a line when it finishes, for example:
         Notes widget added (package com.essentialsoftware.notebuilderpro). Look for that line in the build log.
@@ -19890,13 +19891,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         native/res/xml/nb_notes_widget_info.xml size and resize rules      native/res/drawable/nb_widget_bg.xml, nb_widget_circle.xml   white shapes, tinted at run time
         Widget picker [2026-12-10 12:48 | widget-guide] added: the name people see is the receiver android:label (Bluebook Notes), written by the script, not the info file.
           native/res/values/nb_widget_strings.xml           the one-line description (android:description needs a string resource, never plain text; own file name, never strings.xml)
-          native/res/layout/nb_notes_widget_preview.xml     the sample for Android 12 and up (previewLayout): fixed text, Light theme colours, no list
+          [2026-12-11 00:11 | widget-guide] removed: native/res/layout/nb_notes_widget_preview.xml (the Android 12+ sample, previewLayout). No sample of any kind now, see 3m.
           [2026-12-10 21:26 | widget-guide] changed: the string file is nb_widget_strings.xml (this guide said nb_notes_widget_strings.xml; the code wins). The preview layout was named here before
-          it existed in the repo; it was added on this date, with previewLayout in nb_notes_widget_info.xml beside previewImage. It shows the same three sample notes as the PNG.
-          PREVIEW_PNG_B64 in scripts/add-notes-widget.py   the sample picture for Android 11 and below (previewImage), 480 by 360, kept as base64 TEXT inside the script
-             (no picture file and no extra file to upload from a phone). Step 3b decodes it into res/drawable-nodpi/nb_notes_widget_preview.png and stops with a clear
-             error if it is not a whole PNG. Redraw it and re-encode it if the look changes. [2026-12-10 12:51 | widget-guide] changed: was a separate .b64 file, before that a PNG inside native/res.
-          A new widget needs its own name, description and both samples. Keep the sample in step with the real layout (same header, same row look).
+          it existed in the repo; it was added on this date, with previewLayout in nb_notes_widget_info.xml.
+          [2026-12-11 00:08 | widget-guide] removed: the sample PICTURE (PREVIEW_PNG_B64 in scripts/add-notes-widget.py, script step 3b, res/drawable-nodpi/nb_notes_widget_preview.png and previewImage
+          in the info file). The picker did not show it. There is no picture file and no picture code any more. The picker sample was then only the preview layout (removed too, see 3m).
+          A new widget needs its own name and description. It has no picker sample: do not add a previewImage, a PNG or a previewLayout (see 3m).
         scripts/add-notes-widget.py             installs all of it       package.json   the hook line (see 1)       index.html   the page side (see 5)
         Names: classes NbNotes*, ids nbn_*, plugin name NbNotes, drawables nb_widget_*. A new widget gets its own prefix, plugin, script and hook entry.
         Before telling the person to build: list the repo paths above and check every one exists with that exact spelling.
@@ -19926,10 +19926,20 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         j. [2026-12-10 21:26 | widget-guide] added: the picker showed no sample. Every repo file was right (info file, script step 3b, a whole PNG, the hook). Launchers cache previews and an
            update over an old install keeps the old one. Before changing code: check the APK holds res/drawable-nodpi/nb_notes_widget_preview.png, uninstall and reinstall,
            and only then look at the files. previewLayout was added as well, because some Android 12+ launchers prefer it.
+           [2026-12-11 00:08 | widget-guide] changed: the PNG part of this is gone (see 3m). The cache and clean reinstall advice still holds for the layout sample.
         k. [2026-12-10 21:26 | widget-guide] added: the list showed a faint, blurry Loading... while rows loaded. getLoadingView() returned null, so Android used its own row with the system's
            low-contrast text and no theme. It now returns nb_notes_row saying Loading… in the widget's grey, read from the prefs (it can run before onDataSetChanged).
         l. [2026-12-10 21:26 | widget-guide] added: Play on a finished Media panel item carried on from where the source last reported, a little short of the end, in the panel and the notification
            player. playPause() now seeks to 0 and sends pos 0 when MD.endFired is set (same as restartCur). After an end, never resume from the stored position.
+        m. [2026-12-11 00:08 | widget-guide] added: the sample picture (previewImage, the PNG written by script step 3b) was removed because the picker did not show it. The build did NOT stop; the
+           first version of this note said it did, which was wrong (corrected 2026-12-11 00:12). The PNG was a whole, valid file (checked: 480 by 360, every chunk and checksum correct). Do not bring
+           the picture back to fix a missing sample.
+           [2026-12-11 00:11 | widget-guide] changed: the preview layout (previewLayout, nb_notes_widget_preview.xml) was removed as well, on request. The picker shows only the widget name and the
+           description, on every Android version, and that is correct. If the widget stops building or appearing, ask for the Sync Capacitor and Gradle lines before touching anything.
+        n. [2026-12-11 00:08 | widget-guide] added: after a finished item or voice message was played again, the notification player's bar started a little past the start (0:00 shown, bar not at the left).
+           The notification counts from the moment Play was pressed and the page only corrects it when it is 1.5 s out. The sound can start a moment later (a suspended audio context, a source that buffers),
+           so the notification ran ahead by that moment. Now for 4 seconds after a replay (NM.rp in the Media panel, _CH_NM.rp for voice messages) the page corrects at 0.15 s. Page only; NbMediaService
+           was not changed. Not confirmed on a phone: if the bar still starts late, look at how long the source takes to start before touching the hold rules in NbMediaService.show().
 
      4. WIDGET RULES
         Views: a widget layout may only use FrameLayout, LinearLayout, RelativeLayout, GridLayout, ListView, GridView, StackView, AdapterViewFlipper,
@@ -19971,7 +19981,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         1. Is the script in the package.json hook chain? 2. Does the build log show its finish line (section 1)? 3. Does every file in section 2 exist with that exact
         spelling in the repo? 4. Did Sync Capacitor fail with FileNotFoundError? 5. Is the receiver in the merged manifest once? 6. Only then look at the
         layout or the info file. Ask for the build log lines (from Sync Capacitor) before guessing.
-        [2026-12-10 21:26 | widget-guide] added: when the widget is there but the picker has no sample picture, see 3j (APK contents, clean reinstall) before touching any file.
+        [2026-12-10 21:26 | widget-guide] added: when the widget is there but the picker has no sample, see 3j (clean reinstall) before touching any file.
+        [2026-12-11 00:08 | widget-guide] changed: there is no sample picture now (3m), so a picker showing only the name and description is correct (the preview layout went too, see 3m).
 
      8. ADDING ANOTHER WIDGET (checklist)
         New prefix, templates, layout, info, script, hook entry in package.json, page code with its own stamps, WIDGET GUIDE kept up to date, a TOPICS slug,
@@ -20077,6 +20088,56 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      4. WHEN IT DOES NOT WORK
         DEVELOPER_ERROR: the Android client's package or SHA-1. Sign-in works on the phone but the Worker refuses it: the Web client id is missing from
         GOOGLE_CLIENT_IDS, or the app and capacitor.config.pro.json hold different ids.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-11 00:11 | topics: notes-widget, widget-guide | AI: Claude (chat) | Widget preview layout removed too
+       Start state
+         The 00:08 entry removed the sample picture and kept previewLayout. The person asked for the preview layout to go as well.
+       Work done
+         Removed previewLayout from nb_notes_widget_info.xml and deleted native/res/layout/nb_notes_widget_preview.xml. WIDGET GUIDE sections 2 and 7 and mistake 3m corrected.
+       Found
+         The 00:08 entry still says previewLayout stays and that it is the next suspect. That was true then and is now history.
+       Untested
+         Nothing compiled or run on a phone. The install chain was run twice on a mock project in the sandbox.
+       Depends on
+         Repo: upload scripts/add-notes-widget.py (00:08), native/res/xml/nb_notes_widget_info.xml and index.html. DELETE native/res/layout/nb_notes_widget_preview.xml on GitHub.
+         No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         The widget has no picker sample. The picker shows the name Bluebook Notes and the description.
+       Next
+         Confirm the build.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-11 00:08 | topics: notes-widget, widget-guide, media-replay | AI: Claude (chat) | Widget sample picture removed; replay position in the notification player
+       Start state
+         The repo was uploaded fresh (bluebook-main). The widget picker did not show the sample picture (previewImage in nb_notes_widget_info.xml, PREVIEW_PNG_B64 in
+         scripts/add-notes-widget.py step 3b), and the person asked for the picture code to go. [2026-12-11 00:12 changed: this entry first said the build stopped; the person never said that.] The 21:26 and 21:38 entries were in the file and matched what was given last. The 21:26 entry listed the replay fix for the Media panel only.
+       Work done
+         Removed the sample picture: previewImage from the info file; PREVIEW_PNG_B64, step 3b and the base64 import from the script. previewLayout stays.
+         Replay position: after a finished Media panel item (NM.rp, in playPause and restartCur) or voice message (_CH_NM.rp, in _chNmSync) is played again, the page checks the
+         position against the notification's own count every 0.15 s for 4 seconds (it was 1.5 s), so the bar follows the sound's real start.
+         WIDGET GUIDE brought in line: sections 1, 2 and 7 corrected, 3j noted, mistakes 3m (picture removed) and 3n (replay position) added.
+       Fixed
+         Nothing was fixed as such: the picture the picker did not show is gone, as asked.
+       Found
+         The removed PNG was whole and valid (480 by 360, all checksums right), so it was not a broken picture. The repo has no other picture code.
+         Older entries below still describe the picture and PREVIEW_PNG_B64. They are history and were left as written.
+       Important details
+         previewLayout was kept: the request was for the picture code. The layout was removed too at 00:11, on request.
+         The replay fix is page only. NbMediaService was not changed, because the page already sends position 0 and the notification only runs ahead of the sound by the start-up moment.
+         Option rejected: forcing the first playing position after an end to 0 inside NbMediaService.show(). It would hide a real position the page sends late.
+       Untested
+         Nothing compiled or run on a phone. Syntax and the install chain were checked in the sandbox only. On the phone: build and add the widget; play a Media item and a voice message
+         to the end, press Play in the notification and in the app, and watch the bar at 0:00 (screen on, then screen off).
+       Depends on
+         Repo files to upload with their paths: scripts/add-notes-widget.py, native/res/xml/nb_notes_widget_info.xml, index.html.
+         Nothing needs to be deleted on GitHub. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         The picker sample is previewLayout only (Android 12 and up). Android 11 and below shows the name and description. Replays of finished items and voice messages get a tight position check for 4 s.
+       Next
+         Confirm the build, then the bar at 0:00 on a phone. If the bar still starts late, measure how long the source takes to start before changing NbMediaService.show().
      ===================================================================== */
 
   /* =====================================================================
@@ -52990,7 +53051,7 @@ const _chAu = { m: new Map(), cur: '' }; // message id -> { url, a (Audio), busy
 /* [2026-12-09 08:00 | background-audio] A playing voice message shows on the lock screen and in the notification shade, and keeps playing when the app is
    minimised (compiled Android app only; same native NbMedia plugin as the Media panel, see nmSync). One message at a time, no next or previous.
    The session stays while a message is paused, so it can be resumed from the lock screen, and goes when the message ends or the chat closes. */
-const _CH_NM = { on: false, sig: '', id: '', pos: 0, t: 0, play: false, bound: false };
+const _CH_NM = { on: false, sig: '', id: '', pos: 0, t: 0, play: false, bound: false, rp: 0 }; // [2026-12-11 00:08 | media-replay] added: rp = when a finished message was last played again (see _chNmSync)
 function _chNmPlugin() { const cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbMedia) || null; }
 function _chNmOff(pl) {
   _CH_NM.on = false; _CH_NM.sig = ''; _CH_NM.id = '';
@@ -53005,13 +53066,15 @@ function _chNmSync() {
   const id = _CH_NM.id, st = id && _chAu.m.get(id), a = st && st.a;
   if (!a) { if (id) _chNmOff(pl); return; }
   const playing = !a.paused;
-  if (playing) st.fin = false; // [2026-12-10 08:59 | media-persist] added: playing again ends the finished state
+  if (playing) { if (st.fin) _CH_NM.rp = Date.now(); /* [2026-12-11 00:08 | media-replay] added: a finished message played again gets the tight position check for 4 s, see below */ st.fin = false; } // [2026-12-10 08:59 | media-persist] added: playing again ends the finished state
   if (!_CH_NM.on && !playing) return; // a paused message never starts the service
   _chNmBind(pl);
   const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = (st.fin && a.paused && a.currentTime < 0.3) ? d : a.currentTime; /* [2026-12-10 14:35 | media-persist] changed: was === 0, so a position a hair past 0 after the reset sent the start to the notification */ // [2026-12-10 08:59 | media-persist] changed: a finished message stays at its end in the lock screen player (the bubble itself still goes back to the start); was: sent at the start
   let locked = false; try { locked = !!(window.nbLock && window.nbLock.enabled()); } catch (e) {} // [2026-12-10 14:40 | nm-lock] added: app lock on, no sender or chat name on the lock screen (same as the notes widget)
   const sig = id + '|' + (playing ? 1 : 0) + '|' + Math.round(d) + '|' + (locked ? 1 : 0); // [2026-12-10 14:40 | nm-lock] changed: lock state added
-  const drift = _CH_NM.on && Math.abs(pos - (_CH_NM.pos + (_CH_NM.play ? (Date.now() - _CH_NM.t) / 1000 : 0))) > 1.5; // a seek
+  // [2026-12-11 00:08 | media-replay] added: 0.15 s instead of 1.5 s for 4 seconds after a finished message is played again. The notification counts from the moment Play was pressed; the sound starts a moment later (the audio may have to wake up first), so the bar began a little past the start.
+  const tol = (Date.now() - _CH_NM.rp < 4000) ? 0.15 : 1.5;
+  const drift = _CH_NM.on && Math.abs(pos - (_CH_NM.pos + (_CH_NM.play ? (Date.now() - _CH_NM.t) / 1000 : 0))) > tol; // a seek
   if (_CH_NM.on && sig === _CH_NM.sig && !drift) return;
   _CH_NM.on = true; _CH_NM.sig = sig; _CH_NM.pos = pos; _CH_NM.t = Date.now(); _CH_NM.play = playing; window._nbNmOwner = 'ch';
   const ct = document.getElementById('ch-title');
@@ -57716,7 +57779,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
      foreground service also keep the sound going when the app is minimised). The page keeps playing the sound. This only tells the plugin what is
      playing and where, and runs the buttons through the same playPause, step and seek the Media panel uses. Outside the app there is no plugin and
      none of this runs. Only items the panel can control (cap) are shown. */
-  var NM = { on: false, sig: '', pos: 0, t: 0, play: false, bound: false };
+  var NM = { on: false, sig: '', pos: 0, t: 0, play: false, bound: false, rp: 0 }; // [2026-12-11 00:08 | media-replay] added: rp = when a finished item was last started again (see nmSync)
   function nmPlugin() { var cap = window.Capacitor && window.Capacitor.Plugins; return (cap && cap.NbMedia) || null; }
   // [2026-12-09 08:00 | background-audio] changed: the Media panel and chat voice messages share one lock screen player; window._nbNmOwner says which one has it ('md' or 'ch'), and only that one answers the buttons or stops it.
   // [2026-12-09 19:34 | background-audio] the item's picture for the lock screen player and the widget: an https link, or a small data: image (large ones are skipped).
@@ -57733,7 +57796,9 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     var q = MD.queue, canNext = q.i < q.list.length - 1 || q.repeat === 'all', pos = (MD.endFired && !ps.playing && ps.dur > 0) ? ps.dur : curPos(); // [2026-12-10 08:59 | media-persist] changed: a finished item stays at its end in the lock screen player; sources report a position near 0 after they end
     var locked = false; try { locked = !!(window.nbLock && window.nbLock.enabled()); } catch (e) {} // [2026-12-10 14:40 | nm-lock] added: app lock on, no title, subtitle or picture on the lock screen (same as the notes widget)
     var art = locked ? '' : nmArt(it), sig = it.k + '|' + (ps.playing ? 1 : 0) + '|' + Math.round(ps.dur) + '|' + (canNext ? 1 : 0) + '|' + (art ? art.length + art.slice(-24) : '') + '|' + (locked ? 1 : 0); // [2026-12-10 14:40 | nm-lock] changed: lock state added
-    var drift = NM.on && Math.abs(pos - (NM.pos + (NM.play ? (NOW() - NM.t) / 1000 : 0))) > 1.5; // a seek
+    // [2026-12-11 00:08 | media-replay] added: for 4 seconds after a finished item is started again, a position that is 0.15 s off the notification's own count is sent (normally 1.5 s). The notification counts from the moment Play was pressed, the sound can start a moment later, so the bar began a little past the start.
+    var tol = (NOW() - NM.rp < 4000) ? 0.15 : 1.5;
+    var drift = NM.on && Math.abs(pos - (NM.pos + (NM.play ? (NOW() - NM.t) / 1000 : 0))) > tol; // a seek
     if (NM.on && sig === NM.sig && !drift) return;
     NM.on = true; NM.sig = sig; NM.pos = pos; NM.t = NOW(); NM.play = !!ps.playing; window._nbNmOwner = 'md';
     try {
@@ -58125,7 +58190,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   }
   function restartCur() {
     var ad = AD[MD.cur.p];
-    if (ad.cap && MD.ps.real && !MD.dead) { ad.seek(0); ad.play(); MD.endFired = false; } else mount(MD.cur);
+    if (ad.cap && MD.ps.real && !MD.dead) { ad.seek(0); ad.play(); MD.endFired = false; NM.rp = NOW(); /* [2026-12-11 00:08 | media-replay] added */ } else mount(MD.cur);
     syncUI();
   }
   function step(dir, auto) {
@@ -58154,7 +58219,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (!ad.cap) return;
     if (MD.dead) { mount(it); syncUI(); return; }
     if (MD.ps.playing) { ad.pause(); setPs({ playing: false }); }
-    else if (MD.endFired) { ad.seek(0); ad.play(); MD.endFired = false; setPs({ playing: true, pos: 0 }); } // [2026-12-10 ??:?? | media-replay] added: Play on a finished item starts it from 0; before, ps.pos still held the last position the source reported before it ended, so the bar and the notification player carried on from that stop-short point
+    else if (MD.endFired) { ad.seek(0); ad.play(); MD.endFired = false; NM.rp = NOW(); /* [2026-12-11 00:08 | media-replay] added: tight position check for 4 s, see nmSync */ setPs({ playing: true, pos: 0 }); } // [2026-12-10 ??:?? | media-replay] added: Play on a finished item starts it from 0; before, ps.pos still held the last position the source reported before it ended, so the bar and the notification player carried on from that stop-short point
     else { ad.play(); setPs({ playing: true }); }
   }
   function pauseAndStop() {
