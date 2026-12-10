@@ -2,6 +2,8 @@
 <!-- [2026-12-09 21:02 | notes-widget] Notes widget size: 4x3 to start, resizable both ways. How many notes show follows its height. -->
 <!-- [2026-12-10 | notes-widget] added: previewImage and description, so the picker shows a sample picture and a line of text. -->
 <!-- [2026-12-10 | notes-widget] added: previewLayout (Android 12+ launchers that prefer it over previewImage; older ones keep using previewImage). -->
+<!-- [2026-12-11 00:08 | notes-widget] removed: previewImage and its picture. The picker did not show it (the 00:08 reason said the build stopped; that was wrong, corrected 2026-12-11 00:12). -->
+<!-- [2026-12-11 00:11 | notes-widget] removed: previewLayout and native/res/layout/nb_notes_widget_preview.xml. The picker shows the widget name and description only. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
@@ -12,7 +14,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/nb_notes_widget"
-    android:previewImage="@drawable/nb_notes_widget_preview"
-    android:previewLayout="@layout/nb_notes_widget_preview"
     android:description="@string/nb_notes_widget_description"
     android:widgetCategory="home_screen" />
