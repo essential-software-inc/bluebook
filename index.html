@@ -8494,12 +8494,14 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <button class="lg-find-btn" id="privacy-find-next" type="button" aria-label="Next match" disabled><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,8 10,14 16,8"/></svg></button>
     </div>
     <!-- [2026-12-03 04:47 | own-sign-in] changed: Google sign-in wording replaced with username, password and authenticator app; kept word for word the same as LEGAL_DEFAULTS in the Worker -->
+    <!-- [2026-12-10 14:52 | legal-widget-player] changed: notes widget (On-device storage), widget and player while locked (App lock), new Lock screen player section, date 10 December 2026; same words must go into LEGAL_DEFAULTS in the Worker -->
     <!-- [2026-12-06 20:10 | privacy-library] changed: the Third-party requests paragraph no longer says three.js is loaded from cdnjs (the library is inside the app now); same words as LEGAL_DEFAULTS in the Worker. -->
     <div id="privacy-body">
-      <p><em>Effective 8 December 2026</em></p>
+      <p><em>Effective 10 December 2026</em></p>
       <p><strong>Bluebook</strong> is published by Essential Software (&ldquo;we&rdquo;, &ldquo;us&rdquo;, and &ldquo;our&rdquo; in this policy), and we're glad you're here. This page explains in plain language what the app stores, where it lives, and what leaves your device.</p>
       <h3>On-device storage</h3>
       <p>Your pages, drafts, images, favourites, playlists, preferences and app settings all stay on your device. There's one exception: when you're signed in, we keep track of which stories you've opened on our servers, under your account (see "Stories, subscriptions &amp; likes" below). For each account signed in on the device, the app also keeps a copy of which notes you've liked and which accounts you subscribe to (signing out clears the subscription copy). It keeps a short queue of any likes or subscriptions you tapped while offline that haven't been sent yet. If you sign in, your notes, along with your favourites, playlists, theme choice and your "All my notes" switches from Settings, are also backed up to our servers (see below). Those switches are kept on your device separately for each account, so one account's choices never touch another account's pages, even on a shared phone.</p>
+      <p>If you add the Bluebook Notes widget to your home screen, the app keeps a copy of up to 50 of your newest note titles on your device, each with a short line under it, so the widget can show them. It also keeps your theme colours for the widget. None of this is sent to us. Anyone who can see your home screen can see these titles.</p>
       <h3>App lock</h3>
       <p>App lock is optional, except that an author has to turn it on before they can add or remove editors or restore an earlier version of a shared page (see "Sharing a note with editors (Teams)" below). If you turn it on, Bluebook asks for a PIN or password whenever you open the app fresh or refresh the page, and again when you come back after being away for more than 30 seconds, so other people can't peek at your notes.</p>
       <p>Your PIN or password is never saved the way you typed it. The app turns it into a scrambled code (called a hash) and keeps only that code, on your device. When you type it later, the app scrambles what you typed and checks whether the two codes match. Nothing about your lock is sent to us or saved to your account, so we can't see it, reset it or recover it for you.</p>
@@ -8507,6 +8509,7 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <p>If you type a wrong PIN or a wrong answer five times in a row, the app makes you wait before you can try again. The wait starts at 30 seconds and grows up to 15 minutes. It's there to slow down anyone who's guessing.</p>
       <p>If you forget both your PIN and your recovery answer, we can't get you back in, and we can't reset it for you. The only way past it is to clear Bluebook's data in your phone or browser settings. Notes you backed up by signing in can be restored afterwards, but anything that only lived on this device is gone. So pick a PIN and answer you'll remember, and keep backups.</p>
       <p>One last thing: app lock is like a door lock for the app. It doesn't scramble the notes stored on your device. For extra privacy, keep your phone's own screen lock on too.</p>
+      <p>While app lock is on, the widget just says Locked and shows no titles, and the player on your lock screen shows Bluebook instead of what's playing or who sent it.</p>
       <h3>Signing in &amp; sync</h3>
       <p>Signing in is totally optional. To sign in, you pick a username and a password. We never keep your password as you typed it. We only keep a scrambled version, so nobody here can read it. You can also set up an authenticator app. If you forget your password, a code from that app is how you get back in. We keep your username and the secret that goes with your authenticator app, along with your sign-up date, your last sign-in date, the last time the app was active on your account (see "Activity counts" below), and a code that keeps you signed in. That code lasts up to 30 days. While you're signed in, we back up your notes (including embedded images and voice notes) to our servers so you can restore them on another device. We also back up your favourites, your playlists (their names and the songs and videos you put in them), your theme choice and your "All my notes" switches (see "All my notes" below). Your Pro purchase (if you have one), any ad view credit balance and your page space balance (see "In-app purchases" below) are linked to your account too, so they come with you. Signing out stops syncing. Your backup stays put, so you can pick it up again when you sign back in, and deleting your account removes it, as described below. If an image in your backup isn't used by any note any more (for example, after you delete a note or swap an image), we delete it once it's more than 14 days old.</p>
       <p>Your account is yours to keep or remove. You can delete it any time by going to Settings, tapping Account, and choosing Delete account under Show more. That signs this device out and schedules your account for deletion in 30 days. It can take up to a day longer than the 30 days. When it does, we permanently delete your account record and your backup: your synced notes, images, voice notes and playlists. We also delete your display name and profile picture, your subscriptions (the ones you made and the ones to you), the records of the stories you've opened, and your likes and subscriptions (including the times we noted for them). Your running ads and their view statistics go too, along with any unspent ad view credit balance, your page space balance and its list, your purchase notes, your invite code and any invites you made or used, and your ad access record. Last, we delete your team memberships, the list of people you've blocked from inviting you, your "Invitations to edit" choice, and your alerts (including ones you deleted from your list). In team chats, we delete your voice messages and images, your reactions and your read markers. Your text messages and summaries stay for the team with your name taken off, and if you were the author of a team, its whole chat is deleted (see "Messages (team chat)" above). We also take down every page you published (we keep a copy of each page, along with its record, for about 30 more days, as described under "Publishing a page"). Until then, your published pages and stories stay online. Changed your mind? Sign back in to the same account during the 30 days and the deletion is cancelled, with full access restored. Every device where you're signed in gets signed out as part of the deletion. Deleting your account doesn't delete anything held by Google or RevenueCat. Their own policies cover that.</p>
@@ -8588,6 +8591,8 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <p>We want you to know what's happening with your account and the app. When one of your pages is reported, or we remove or pause something of yours, change your account's status (that includes deleting it), or unpublish a page, you'll get an automatic message (an alert) that says what happened. It says why too, whenever there's a reason. You also get an alert when someone likes your note or your comment. It says "Someone", never who. You get one when someone comments on your note or replies to your comment too. Those show their name (or "Someone" if they appear as Anonymous) and the first part of what they wrote. We also use alerts for good news and updates, like announcements, new features, a bigger ad package unlocking, a friend adding your invite code, planned maintenance, safety tips, or a change to this policy or the Consumer Terms. They can go to every account or to specific ones, and they're saved, shown and deleted the same way as the others. Alerts show up under Alerts in your library, which only appears once your account has at least one. A number on it shows how many have arrived since you last looked at the list, and the list's title shows how many you have in total. We save the text of each alert (which can name the page or item it's about), when it was sent, and when you deleted it. We also save one marker on your account for the newest alert you've been shown, so the count follows you across your devices. Deleting an alert only removes it from your list. We keep the record, including deleted ones, for up to a year so we can review what was sent to an account. An alert never includes who reported, or the details they wrote, because we don't pass those on. If you delete your account, your alerts and that marker are deleted too.</p>
       <h3>Voice notes</h3>
       <p>When you record a voice note, the app asks your device for permission to use the microphone. It only records after you tap record, and it stops when you tap stop, after 5 minutes, or if you leave the app. The recording is saved inside the note on your device, just like a photo. If you're signed in, it's backed up to your account along with your other notes, and it's deleted if you delete your account. If you publish the note, the recording becomes part of the published page, so anyone with the link can listen. Voice notes can't be used in ads. We don't listen to your recordings or turn them into text. The one exception is a note you publish: its page, recording included, may be used as described under "Using published pages and comments" above. Recordings that only live in your notes or your backup aren't part of that. When you play a voice note, it plays right on your device. Voice messages in a team chat are different: they're sent to our servers when you send them (see "Messages (team chat)" above).</p>
+      <h3>Lock screen player</h3>
+      <p>When you play audio or video, or a voice message in a team chat, Bluebook shows a player in your notifications and on your lock screen, so you can pause, skip or jump ahead without opening the app. On Android 13 and newer, the app asks for permission to show notifications the first time something plays. You can say no. The player shows the title, and for a voice message, who sent it and the chat's name. Anyone who can see your lock screen can see these too, unless app lock is on (see "App lock" above). If an item has a picture, your phone loads it straight from where it's hosted, the same as the page does. None of this is sent to us.</p>
       <h3>External images &amp; embeds</h3>
       <p>Images you add to a page by URL are loaded straight from their source when the page is built. So are images you add to a team chat by link. Instagram, X, TikTok, Streamable, YouTube, Spotify and Audiomack embeds load straight from those services. We have nothing to do with these third-party hosts, with one exception: when you paste an Instagram share link, an X (t.co) short link or a TikTok short link using the editor's own tools, our server follows the link just to find out which post it points to. It doesn't read the page. It also counts requests from your IP address in a short-lived counter. We only need that count briefly. We then delete it, so it's gone within a day, and it isn't linked to your account. A page published as an ad can use images linked from any website. It can't contain images uploaded from your device or voice notes. Because ads are shown to other people, the website that hosts an image in an ad can see when the ad is shown. We check this automatically before an ad can go live or be updated.</p>
       <h3>Linked pages</h3>
@@ -19969,6 +19974,52 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          The notification now goes only when the person swipes it away, or the app is closed from recents. Errors (a voice message that fails to load, a Media item the panel cannot control) still remove it, because there is nothing to resume.
        Untested
          Not compiled and not run on a phone. Check: let a voice message and the last Media item finish and confirm the notification stays paused; swipe it away (Android 12, 13 and 14); press Play on it after the end; close the app from recents and confirm it goes.
+
+  /* =====================================================================
+     SESSION 2026-12-10 15:00 | topics: splash-bar, tour-loading | AI: Claude (chat) | Splash bar reaches the end before the fade
+       Start state
+         The splash loading bar (startup splash, which also plays after Exit tour, and the tour's splash copy) seemed to stop a bit short of the end.
+       Work done
+         The bar runs 8% to 92% with the mark's half turn, and 100% was set in the same moment the splash started to fade (the startup splash waited only 200 ms, the tour copy faded at once), while the bar's own width transition takes 250 ms. So the last 8% was cut off by the fade.
+         bootSplash: hideSplash now starts 320 ms after the bar is set to 100% (was 200). splashUncover (tour copy): the bar is set to 100%, and the fade and removal start 320 ms later. A resume (isResume) still has no wait.
+       Untested
+         Not compiled and not run on a phone. Check: launch the app, and Exit tour, and watch the bar reach the right end before the splash fades.
+
+  /* =====================================================================
+     SESSION 2026-12-10 14:52 | topics: legal-widget-player | AI: Claude (chat) | Privacy: notes widget and lock screen player
+       Start state
+         The Privacy Policy said nothing about the notes widget, the lock screen player, the notification permission or the player fetching cover pictures (09:02 and 21:02 entries of 9 Dec: Depends on).
+       Work done
+         Privacy (app): a paragraph at the end of On-device storage (widget titles kept on the phone, seen on the home screen); a paragraph at the end of App lock (widget and player while locked); new section Lock screen player after Voice notes; Effective 10 December 2026. Terms: no change (no new rules for people).
+       Depends on
+         LEGAL_DEFAULTS (Worker): NOT changed here, the Worker was not uploaded. The same three paragraphs, the new heading and the date must go in word for word (WORK LOG GUIDE 4A). TECH_NOTES: add the widget store (50 titles, colours, lock state) and that the player sends only the title Bluebook, with no subtitle or picture, while app lock is on.
+       Untested
+         Text only. Open Privacy in the app and check the new heading shows in the find box.
+
+  /* =====================================================================
+     SESSION 2026-12-10 14:40 | topics: nm-lock, background-audio | AI: Claude (chat) | Lock screen player hides details while app lock is on
+       Start state
+         nmSync and _chNmSync sent the item title, subtitle and picture (Media) and the sender and chat name (voice messages) whatever the app lock said. The notes widget already shows Locked with no titles.
+       Work done
+         Both now read nbLock.enabled() (as _nbWgSyncNow does). While it is on: title Bluebook, empty subtitle, no picture. The lock state is part of sig, so the next sync after it changes resends.
+       Important details
+         A lock turned on or off mid-play shows on the next update (play, pause, seek, next item), not at once. Buttons and the bar still work while locked.
+       Depends on
+         Privacy (app) and LEGAL_DEFAULTS (Worker) and TECH_NOTES: the Privacy and Terms changes for the widget and the lock screen player are still NOT made (WORK LOG GUIDE 4A); the App lock wording should now say the lock screen player hides details too.
+       Untested
+         Not run on a phone. Check: turn app lock on, play a Media item and a voice message from someone else, and look at the shade and the lock screen; turn it off and press pause and play.
+
+  /* =====================================================================
+     SESSION 2026-12-10 14:35 | topics: media-persist, background-audio | AI: Claude (chat) | Finished player: bar kept at the end
+       Start state
+         A chat voice message that finished still showed the notification bar going back to the start and creeping forward, after the 08:59 change.
+       Work done
+         Ran the page's own end of playback (_ChPcm ended, _chNmSync) in node: it sends one update, paused at the full length, and nothing after, so the chat bubble's reset to 0 does not reach the plugin on that path.
+         _chNmSync: the finished test is now currentTime under 0.3 (was exactly 0). Repo: NbMediaService.show() remembers a player shown paused at its end (endTitle, endDur) and shows a later paused update for the same item inside its first 1.5 seconds at the end too. Playing, another item, or a paused position after 1.5 seconds lets go.
+       Important details
+         Cause on the phone not seen: the guard in NbMediaService holds the bar at the end whichever source moves it. A seek on the lock screen to the first 1.5 seconds of a finished item is held at the end; Play from there starts from the start as before.
+       Untested
+         Not compiled and not run on a phone. Check: let a voice message finish with the screen off and on and watch the shade and lock screen bar for 10 seconds; do the same for a Media item.
 
   /* =====================================================================
      SESSION 2026-12-10 12:51 | topics: notes-widget, widget-guide | AI: Claude (chat) | Sample picture text moved into the script
@@ -40116,7 +40167,7 @@ async function hideSplash() {
   if (minStart) minStart(0);
   await minSplashPromise;
   _setSplashBarPct(100);
-  setTimeout(hideSplash, isResume ? 0 : 200);
+  setTimeout(hideSplash, isResume ? 0 : 320); // [2026-12-10 15:00 | splash-bar] changed: 320 ms (was 200), so the bar's .25 s run from 92% to the end is seen before the fade starts
 })();
 
 /* ===================== Notes data layer ===================== */
@@ -52783,14 +52834,15 @@ function _chNmSync() {
   if (playing) st.fin = false; // [2026-12-10 08:59 | media-persist] added: playing again ends the finished state
   if (!_CH_NM.on && !playing) return; // a paused message never starts the service
   _chNmBind(pl);
-  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = (st.fin && a.paused && a.currentTime === 0) ? d : a.currentTime; // [2026-12-10 08:59 | media-persist] changed: a finished message stays at its end in the lock screen player (the bubble itself still goes back to the start); was: sent at the start
-  const sig = id + '|' + (playing ? 1 : 0) + '|' + Math.round(d);
+  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = (st.fin && a.paused && a.currentTime < 0.3) ? d : a.currentTime; /* [2026-12-10 14:35 | media-persist] changed: was === 0, so a position a hair past 0 after the reset sent the start to the notification */ // [2026-12-10 08:59 | media-persist] changed: a finished message stays at its end in the lock screen player (the bubble itself still goes back to the start); was: sent at the start
+  let locked = false; try { locked = !!(window.nbLock && window.nbLock.enabled()); } catch (e) {} // [2026-12-10 14:40 | nm-lock] added: app lock on, no sender or chat name on the lock screen (same as the notes widget)
+  const sig = id + '|' + (playing ? 1 : 0) + '|' + Math.round(d) + '|' + (locked ? 1 : 0); // [2026-12-10 14:40 | nm-lock] changed: lock state added
   const drift = _CH_NM.on && Math.abs(pos - (_CH_NM.pos + (_CH_NM.play ? (Date.now() - _CH_NM.t) / 1000 : 0))) > 1.5; // a seek
   if (_CH_NM.on && sig === _CH_NM.sig && !drift) return;
   _CH_NM.on = true; _CH_NM.sig = sig; _CH_NM.pos = pos; _CH_NM.t = Date.now(); _CH_NM.play = playing; window._nbNmOwner = 'ch';
   const ct = document.getElementById('ch-title');
   try {
-    const r = pl.update({ title: 'Voice message' + (m.name && !m.me ? ' from ' + m.name : ''), artist: ct ? ct.textContent : '', playing, pos, dur: d, canPrev: false, canNext: false, art: '' });
+    const r = pl.update({ title: locked ? 'Bluebook' : 'Voice message' + (m.name && !m.me ? ' from ' + m.name : ''), artist: locked ? '' : (ct ? ct.textContent : ''), playing, /* [2026-12-10 14:40 | nm-lock] changed: generic while locked */ pos, dur: d, canPrev: false, canNext: false, art: '' });
     if (r && r.catch) r.catch(() => { _CH_NM.on = false; _CH_NM.sig = ''; });
   } catch (e) { _CH_NM.on = false; _CH_NM.sig = ''; }
 }
@@ -54686,8 +54738,11 @@ async function _chImSend(p) {
     // [2026-12-06 18:25 | splash-3d-only] changed: the copy is not dismissed before its 3D mark has turned half a rotation (at most 4.5 s of waiting)
     // [2026-12-06 19:46 | splash-3d-only] changed: the wait is capped at 8 s, the same as the splash, so a slow device still sees the half turn
     const go = () => {
-      _setSplashBarPct(100); sp.classList.add('out');
-      setTimeout(() => { try { if (ctl) ctl.stop(); } catch (e) {} if (sp.parentNode) sp.parentNode.removeChild(sp); }, 460); // [2026-11-29 07:18 | tour-reboot] the copy's 3D mark stops once the splash has faded out
+      _setSplashBarPct(100); // [2026-12-10 15:00 | splash-bar] changed: the bar runs to the end first (.25 s), then the copy fades; it used to fade in the same moment, so the last 8% was never seen
+      setTimeout(() => {
+        sp.classList.add('out');
+        setTimeout(() => { try { if (ctl) ctl.stop(); } catch (e) {} if (sp.parentNode) sp.parentNode.removeChild(sp); }, 460); // [2026-11-29 07:18 | tour-reboot] the copy's 3D mark stops once the splash has faded out
+      }, 320);
     };
     if (ctl && ctl.halfSpin) Promise.race([ctl.halfSpin, new Promise(r => setTimeout(r, 8000))]).then(go); else go();
   }
@@ -57502,12 +57557,13 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (!ps.real || (!NM.on && !ps.playing)) return; // a switching item sends nothing; a paused one never starts the service
     nmBind(pl);
     var q = MD.queue, canNext = q.i < q.list.length - 1 || q.repeat === 'all', pos = (MD.endFired && !ps.playing && ps.dur > 0) ? ps.dur : curPos(); // [2026-12-10 08:59 | media-persist] changed: a finished item stays at its end in the lock screen player; sources report a position near 0 after they end
-    var art = nmArt(it), sig = it.k + '|' + (ps.playing ? 1 : 0) + '|' + Math.round(ps.dur) + '|' + (canNext ? 1 : 0) + '|' + (art ? art.length + art.slice(-24) : '');
+    var locked = false; try { locked = !!(window.nbLock && window.nbLock.enabled()); } catch (e) {} // [2026-12-10 14:40 | nm-lock] added: app lock on, no title, subtitle or picture on the lock screen (same as the notes widget)
+    var art = locked ? '' : nmArt(it), sig = it.k + '|' + (ps.playing ? 1 : 0) + '|' + Math.round(ps.dur) + '|' + (canNext ? 1 : 0) + '|' + (art ? art.length + art.slice(-24) : '') + '|' + (locked ? 1 : 0); // [2026-12-10 14:40 | nm-lock] changed: lock state added
     var drift = NM.on && Math.abs(pos - (NM.pos + (NM.play ? (NOW() - NM.t) / 1000 : 0))) > 1.5; // a seek
     if (NM.on && sig === NM.sig && !drift) return;
     NM.on = true; NM.sig = sig; NM.pos = pos; NM.t = NOW(); NM.play = !!ps.playing; window._nbNmOwner = 'md';
     try {
-      var r = pl.update({ title: titleOf(it), artist: subOf(it), playing: !!ps.playing, pos: pos, dur: ps.dur || 0, canPrev: true, canNext: canNext, art: art });
+      var r = pl.update({ title: locked ? 'Bluebook' : titleOf(it), artist: locked ? '' : subOf(it), playing: /* [2026-12-10 14:40 | nm-lock] changed: generic while locked */ !!ps.playing, pos: pos, dur: ps.dur || 0, canPrev: true, canNext: canNext, art: art });
       if (r && r.catch) r.catch(function () { NM.on = false; NM.sig = ''; });
     } catch (e) { NM.on = false; NM.sig = ''; }
   }
