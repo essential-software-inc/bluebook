@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- [2026-11-02 00:19 | session-guide] AI, DO THIS FIRST: (1) run grep -n "DESIGN PARITY CHECKLIST\|WORK LOG GUIDE\|SESSION LOG" on this file and read those three blocks; (2) get the real time (WAT) before stamping; (3) add a SESSION LOG entry when you finish. (4) before writing a design sheet, open the nearest existing sheet and copy its parts; before presenting, compare side by side (checklist items 11 and 12). The next line has the full note. READFIRST.md (uploaded beside this file) repeats it. [2026-11-03 01:10 | session-guide] Also: the Privacy and Terms here and LEGAL_DEFAULTS in the Worker must stay word for word the same, TECH_NOTES in the Worker (Technical notes) must be kept up to date and checked against the code, and legal wording stays friendly, welcoming, plain UK English, simple enough for a 13 year old (short sentences, everyday words) (WORK LOG GUIDE 4A).[2026-11-03 01:27 | tech-notes] Also: text people read (Privacy, Terms, help, switch notes, alerts, messages) must not reveal how the app works inside (how long a pass lasts, how often it is renewed, table, key or route names, how a hidden page answers). That detail goes in TECH_NOTES in the Worker, and the public text keeps only what a person can decide or act on (WORK LOG GUIDE 4A, item 6).[2026-11-03 07:53 | session-guide] Also: every word shown on screen (labels, descriptions, dialogs, toasts, hints) follows WORK LOG GUIDE 4B: plain words for someone who has never seen the app, every number checked against the real data, each thing said once. [2026-12-05 19:12 | session-guide] Also: that tone is friendly and welcoming, plain UK English a 13 year old can follow, for every word on screen and not only the legal text (WORK LOG GUIDE 4B, item 8). -->
+<!-- [2026-11-02 00:19 | session-guide] AI, DO THIS FIRST: (1) run grep -n "DESIGN PARITY CHECKLIST\|WORK LOG GUIDE\|SESSION LOG" on this file and read those three blocks; (2) get the real time (WAT) before stamping; (3) add a SESSION LOG entry when you finish. (4) before writing a design sheet, open the nearest existing sheet and copy its parts; before presenting, compare side by side (checklist items 11 and 12). The next line has the full note. READFIRST.md (uploaded beside this file) repeats it. [2026-11-03 01:10 | session-guide] Also: the Privacy and Terms here and LEGAL_DEFAULTS in the Worker must stay word for word the same, TECH_NOTES in the Worker (Technical notes) must be kept up to date and checked against the code, and legal wording stays friendly, welcoming, plain UK English, simple enough for a 13 year old (short sentences, everyday words) (WORK LOG GUIDE 4A).[2026-11-03 01:27 | tech-notes] Also: text people read (Privacy, Terms, help, switch notes, alerts, messages) must not reveal how the app works inside (how long a pass lasts, how often it is renewed, table, key or route names, how a hidden page answers). That detail goes in TECH_NOTES in the Worker, and the public text keeps only what a person can decide or act on (WORK LOG GUIDE 4A, item 6).[2026-11-03 07:53 | session-guide] Also: every word shown on screen (labels, descriptions, dialogs, toasts, hints) follows WORK LOG GUIDE 4B: plain words for someone who has never seen the app, every number checked against the real data, each thing said once. [2026-12-05 19:12 | session-guide] Also: that tone is friendly and welcoming, plain UK English a 13 year old can follow, for every word on screen and not only the legal text (WORK LOG GUIDE 4B, item 8). [2026-12-10 09:02 | widget-guide] Also: before you add, change or fix a home-screen widget, or touch native/, scripts/ or package.json, read the WIDGET GUIDE (search WIDGET GUIDE). A script missing from the package.json hook never runs and the build still passes, and the person's uploaded repo can be missing files or differ from yours: check both first. -->
 <!-- [2026-11-01 13:50 | session-guide] READ FIRST, before editing any code: search this file for DESIGN PARITY CHECKLIST, WORK LOG GUIDE and SESSION LOG (all in one comment block, about line 18100). Read the checklist and the newest SESSION LOG entries, then work. The Worker (index.js) follows the same notes. Essentials: stamp every block [YYYY-MM-DD HH:MM | topic] in WAT (Africa/Lagos). Add a SESSION LOG entry in the app file when you finish. Make small, targeted edits and work from the newest file. Colours follow the app themes (Light, Night, Pink; Night has no blue): app UI uses var(--al-acc) and var(--al-on); pages the Worker serves use prefers-color-scheme. LEGAL_DEFAULTS in index.js and the Privacy and Terms text in the app must stay word for word the same. -->
 <html lang="en">
 <head>
@@ -19856,6 +19856,110 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     WIDGET GUIDE (home-screen widgets and all native Android code)   [search: WIDGET GUIDE]
+     [2026-12-10 09:02 | widget-guide] added. Read this, the WORK LOG GUIDE and the newest SESSION LOG entries before you add, change or fix a home-screen
+     widget, or any file under native/ or scripts/ in the repo, or package.json. Every rule below is a mistake that really happened and cost builds.
+     The notes widget (NbNotes*) is the working model: copy its shape for any new widget.
+
+     1. HOW NATIVE CODE GETS INTO THE APP (nothing native is committed)
+        The android/ folder does not exist in the repo. The workflow runs npx cap add android on every build, so android/ is brand new each time.
+        Anything native therefore lives in the repo as a template and is installed by a script:
+          native/*.java.tmpl   Java source with the placeholder __PACKAGE__ (the script fills in MainActivity's package, Free and Pro differ)
+          native/res/layout/   layouts      native/res/xml/   widget info files      native/res/drawable/   drawables
+          scripts/add-*.py     copy the templates and resources into android/, register plugins in MainActivity, add manifest entries
+          package.json         "capacitor:sync:after" runs the scripts in order joined by &&: add-play-integrity.py, add-media-session.py, add-notes-widget.py
+        A script that is not in that chain NEVER RUNS. The build still passes and the widget is simply missing. This happened.
+        A script that fails stops the build in the Sync Capacitor step. A missing or misspelled template does this (FileNotFoundError with the path).
+        native/res must contain only the folders layout, xml and drawable (never loose files in native/res itself: Android rejects them, and the script stops).
+        Each script skips the Admin app (package ending notebuilderadmin) and prints a line when it finishes, for example:
+        Notes widget added (package com.essentialsoftware.notebuilderpro). Look for that line in the build log.
+
+     2. FILES A WIDGET NEEDS (notes widget as the model; keep these exact names, a typo breaks the build)
+        native/NbNotesPlugin.java.tmpl          bridge to the page: sync() in, an open event out
+        native/NbNotesWidget.java.tmpl          the AppWidgetProvider: draws the widget, builds the tap intents
+        native/NbNotesWidgetService.java.tmpl   feeds the scrolling list (only needed because the widget has a list)
+        native/res/layout/nb_notes_widget.xml   the widget      native/res/layout/nb_notes_row.xml   one row of the list
+        native/res/xml/nb_notes_widget_info.xml size and resize rules      native/res/drawable/nb_widget_bg.xml, nb_widget_circle.xml   white shapes, tinted at run time
+        Widget picker [2026-12-10 12:48 | widget-guide] added: the name people see is the receiver android:label (Bluebook Notes), written by the script, not the info file.
+          native/res/values/nb_notes_widget_strings.xml     the one-line description (android:description needs a string resource, never plain text; own file name, never strings.xml)
+          native/res/layout/nb_notes_widget_preview.xml     the sample for Android 12 and up (previewLayout): fixed text, Light theme colours, no list
+          PREVIEW_PNG_B64 in scripts/add-notes-widget.py   the sample picture for Android 11 and below (previewImage), 480 by 360, kept as base64 TEXT inside the script
+             (no picture file and no extra file to upload from a phone). Step 3b decodes it into res/drawable-nodpi/nb_notes_widget_preview.png and stops with a clear
+             error if it is not a whole PNG. Redraw it and re-encode it if the look changes. [2026-12-10 12:51 | widget-guide] changed: was a separate .b64 file, before that a PNG inside native/res.
+          A new widget needs its own name, description and both samples. Keep the sample in step with the real layout (same header, same row look).
+        scripts/add-notes-widget.py             installs all of it       package.json   the hook line (see 1)       index.html   the page side (see 5)
+        Names: classes NbNotes*, ids nbn_*, plugin name NbNotes, drawables nb_widget_*. A new widget gets its own prefix, plugin, script and hook entry.
+        Before telling the person to build: list the repo paths above and check every one exists with that exact spelling.
+
+     3. WHAT WENT WRONG BEFORE (do not repeat)
+        a. The player widget could not be resized: it was 4x1 with resizeMode horizontal only, which is already full width on a 4 column screen,
+           so the handles did nothing. Use resizeMode horizontal|vertical with minResizeWidth, minResizeHeight and targetCellWidth, targetCellHeight.
+        b. The widget was a copy of what the notification player already does. A new widget must do something the notification player, the app
+           and the lock screen do not. If unsure, say what you think it adds before building it.
+        c. A placeholder message (Nothing playing, No notes yet) was written into the first row and sat against the left edge. Empty and locked
+           messages go in their own box that fills the space under the header, with gravity center on the box and on both texts.
+        d. Swipe left and right inside a widget was asked for and cannot be done. A widget has no swipe handler: the launcher owns sideways swipes.
+           Offer what exists: a list that scrolls up and down, or buttons. Say plainly that the gesture is not possible and why.
+        e. package.json lost the add-notes-widget.py line, and native/res/layout, native/res/xml and NbNotesWidgetService.java.tmpl were missing from
+           the repo the person uploaded. Result: the build passed with no widget, then stopped in Sync Capacitor. Another chat session had edited the same
+           repo. When the person uploads the repo, ALWAYS diff it against what you last gave them before you edit. Restore only what is missing,
+           keep the newer work, and record it in the session entry.
+        f. A file was uploaded as NbNotesWidgetSerice.java.tmpl (a letter missing) through the GitHub web page. Tell the person to keep the folder paths
+           when they upload, and to check the file names against section 2.
+        g. A tap used the launcher intent (MAIN and LAUNCHER). A running app can answer that by only bringing itself forward and never delivering
+           the extras. Use an explicit intent to MainActivity with its own action (nb.widget.open) and NEW_TASK plus SINGLE_TOP.
+        h. The notification player showed the bar a little past the start at 0:00 after a track ended, because some sources (YouTube and others) report a
+           position near 0 once they end. Fix used: a finished player stays at its END with the last time shown (chat voice: st.fin, Media panel: MD.endFired
+           with ps.dur). Do not trust a position near 0 right after an end, and do not round small positions to 0: that did not help.
+        i. NbMediaService.loadArt() showed the player again with the update that had asked for the picture, so a late picture rolled back the position and
+           play state. It now shows lastIn, the newest update. Never keep an old Intent to show later; keep the newest.
+
+     4. WIDGET RULES
+        Views: a widget layout may only use FrameLayout, LinearLayout, RelativeLayout, GridLayout, ListView, GridView, StackView, AdapterViewFlipper,
+        ViewFlipper, TextView, Button, ImageView, ImageButton, ProgressBar, Chronometer, TextClock, AnalogClock. No custom views, no text boxes (a widget cannot hold typing).
+        Colour: drawables are plain white shapes, tinted at run time with setColorFilter and setImageAlpha. Colours come from the page's theme (Light, Night, Pink).
+        Resizing: widget info needs minWidth, minHeight, minResizeWidth, minResizeHeight, targetCellWidth, targetCellHeight, resizeMode horizontal|vertical,
+        widgetCategory home_screen, updatePeriodMillis 0 and initialLayout. The launcher decides the final limits and some need a long press for the handles.
+        Lists: ListView in the layout, a RemoteViewsService with a RemoteViewsFactory, setRemoteAdapter with an intent that carries the widget id in its data,
+        and ONE tap template (setPendingIntentTemplate) with each row adding its id through setOnClickFillInIntent. The template PendingIntent must use
+        FLAG_MUTABLE (the fill-in cannot work otherwise on Android 12 and up). Every other PendingIntent uses FLAG_IMMUTABLE, with a different request code each.
+        Manifest: the receiver has the APPWIDGET_UPDATE filter, the provider meta-data and exported false. The list service has permission
+        android.permission.BIND_REMOTEVIEWS and exported false.
+        Words on the widget follow WORK LOG GUIDE 4B (friendly, plain, short). The header says Bluebook, large and heavy.
+        Privacy: with the app lock on the widget shows Locked and NO titles (the app hides notes in the recents preview for the same reason).
+        The widget keeps up to 50 note titles in the app's private storage on the phone and sends nothing anywhere. If this changes, run WORK LOG GUIDE 4A
+        (Privacy and Terms here and LEGAL_DEFAULTS in the Worker, word for word) and say so under Depends on.
+
+     5. HOW THE PAGE AND THE WIDGET TALK (all in index.html, search _nbWg)
+        Page to widget: _nbWgSyncNow sends notes (nbVisibleNotes, newest edit first), colours (computed style of the body, --al-acc, --al-on) and the lock state
+        through the NbNotes plugin. It runs 0.8 seconds after every nbSaveNotesArr and straight away when the app goes to the background.
+        It does nothing until the splash has gone (the splash pins the page colours). The widget only changes when the page sends something. No timers.
+        Widget to page: the plugin raises an open event with isNew or an id and keeps it until the page has a listener (notifyListeners with retain true), so a tap
+        from a closed app is not lost. It also takes the extras off the intent so a recreated activity does not repeat the tap. The page binds the listener in
+        _nbBindAppResumeListener (called when the splash goes), waits half a second, ignores the tap before the Terms are accepted, and opens a note the way a
+        card tap does (nbOpenNoteForEdit) or starts one the way the + button does (nbCreateNew, so the free note limit still applies).
+
+     6. BEFORE YOU HAND OVER (what you can and cannot check in the chat)
+        Run in the sandbox: node --check on every inline script of index.html; python3 -m py_compile on every script; parse every XML file.
+        Run the install chain on a mock project, twice, and read the result: create android/app/src/main/java/com/essentialsoftware/notebuilderpro/MainActivity.java
+        (package line, import com.getcapacitor.BridgeActivity, public class MainActivity extends BridgeActivity with an empty body), android/app/build.gradle
+        (an empty dependencies block) and android/app/src/main/AndroidManifest.xml (a manifest with an empty application), then from that folder run
+        every script in the package.json hook, in order, with its full path. Check: each .java landed next to MainActivity, the layouts, xml and drawables are in
+        res/layout, res/xml and res/drawable, the manifest has each receiver and service ONCE after two runs, and MainActivity registers each plugin ONCE.
+        You cannot compile Java here (no Android SDK) or see a home screen. Say so under Untested and list what to look at on the phone.
+        Give the person every new and changed file in a code block for copy and paste, and present the files. Say where each goes (the full repo path).
+
+     7. WHEN A WIDGET DOES NOT APPEAR (check in this order, do not patch on top)
+        1. Is the script in the package.json hook chain? 2. Does the build log show its finish line (section 1)? 3. Does every file in section 2 exist with that exact
+        spelling in the repo? 4. Did Sync Capacitor fail with FileNotFoundError? 5. Is the receiver in the merged manifest once? 6. Only then look at the
+        layout or the info file. Ask for the build log lines (from Sync Capacitor) before guessing.
+
+     8. ADDING ANOTHER WIDGET (checklist)
+        New prefix, templates, layout, info, script, hook entry in package.json, page code with its own stamps, WIDGET GUIDE kept up to date, a TOPICS slug,
+        a SESSION LOG entry, and a line for every item in section 6. Keep the plugin, the script and the widget each small. No extras that were not asked for.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-09 22:05 | topics: background-audio | AI: Claude (chat) | Notification player stays after playback ends
        Start state
          The notification and lock screen player disappeared when playback finished: a chat voice message that ended told the plugin to stop, and NbMediaService also let go of a paused player after 5 minutes (idleStop).
@@ -19865,6 +19969,60 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          The notification now goes only when the person swipes it away, or the app is closed from recents. Errors (a voice message that fails to load, a Media item the panel cannot control) still remove it, because there is nothing to resume.
        Untested
          Not compiled and not run on a phone. Check: let a voice message and the last Media item finish and confirm the notification stays paused; swipe it away (Android 12, 13 and 14); press Play on it after the end; close the app from recents and confirm it goes.
+
+  /* =====================================================================
+     SESSION 2026-12-10 12:51 | topics: notes-widget, widget-guide | AI: Claude (chat) | Sample picture text moved into the script
+       Start state
+         The sample picture text lived in its own file, native/nb_notes_widget_preview.png.b64, next to the script that decodes it.
+       Work done
+         The text is now the constant PREVIEW_PNG_B64 inside scripts/add-notes-widget.py. Step 3b decodes it and writes res/drawable-nodpi/nb_notes_widget_preview.png, and stops with a clear message if the text is not a whole PNG (signature and end marker checked). WIDGET GUIDE section 2 updated.
+       Removed
+         native/nb_notes_widget_preview.png.b64.
+       Untested
+         Not compiled and not seen in a picker. The script was run twice on a mock android/ project and the decoded PNG matched the original byte for byte; a cut-off text stops it with the message above.
+
+  /* =====================================================================
+     SESSION 2026-12-10 12:50 | topics: notes-widget, widget-guide | AI: Claude (chat) | Sample picture kept as base64 text
+       Start state
+         The widget sample picture was a PNG in native/res/drawable-nodpi, which cannot be added from a phone through GitHub's web page.
+       Work done
+         The picture is now native/nb_notes_widget_preview.png.b64 (base64 text, 480 by 360, 96 colours, about 9 thousand characters). scripts/add-notes-widget.py decodes it into android/app/src/main/res/drawable-nodpi/nb_notes_widget_preview.png and stops with a clear message if the file is missing or is not a PNG. WIDGET GUIDE section 2 updated.
+       Removed
+         native/res/drawable-nodpi/nb_notes_widget_preview.png (replaced by the text file above).
+       Untested
+         Not compiled and not seen in a picker. The script was run twice on a mock android/ project and the decoded PNG matched the original byte for byte; a broken file stops it with the message above.
+
+  /* =====================================================================
+     SESSION 2026-12-10 12:48 | topics: notes-widget, widget-guide | AI: Claude (chat) | Widget name, description and sample picture
+       Start state
+         The widget showed in the picker as Bluebook notes with no description and no sample.
+       Work done
+         Name: Bluebook Notes (the receiver label written by scripts/add-notes-widget.py). Description: See your notes at a glance. Tap one to open it, or tap + to start a new note (native/res/values/nb_notes_widget_strings.xml, used by android:description). Sample: nb_notes_widget_preview.xml for Android 12 and up and nb_notes_widget_preview.png for older Android, both shown in the Light theme with three sample notes (previewLayout and previewImage in nb_notes_widget_info.xml). WIDGET GUIDE section 2 lists the new files. No page code changed.
+       Important details
+         android:description only takes a string resource, so the text lives in its own values file. The preview layout has no list and fixed text because the picker draws it with no data.
+       Untested
+         Not compiled and not seen in a picker. Check: add widget, find Bluebook Notes, read the description, and look at the sample on the phone. Some launchers ignore the description or the sample.
+
+  /* =====================================================================
+     SESSION 2026-12-10 09:02 | topics: widget-guide | AI: Claude (chat) | Widget guide added
+       Start state
+         Several widget and notification player mistakes had been made and fixed in this chat and by other sessions, with nothing written down for the next AI.
+       Work done
+         Added WIDGET GUIDE (right after the WORK LOG GUIDE): how native code reaches the app, the exact files a widget needs, every past mistake with its rule, widget design and tap rules, how the page and widget talk, what to check before handing over, and what to check when a widget does not appear. Added step (5) to the READ FIRST note on line 2 and the widget-guide slug to TOPICS. No code changed.
+       Untested
+         Nothing to run. The guide was written from the files and from what the person reported; the build and phone results it describes were not seen by this session.
+
+  /* =====================================================================
+     SESSION 2026-12-10 08:59 | topics: media-persist, notes-widget | AI: Claude (chat) | Finished player stays at its end; widget header
+       Start state
+         The 07:52 changes (a paused player inside its first second shown at 0, and a just-ended message sent at 0) did not stop the bar sitting a little past the start at 0:00 after a player finished. Some sources report a position near 0 after they end (the Media panel already treats pos under 0.3 right after the end as an end).
+       Work done
+         A finished player now stays at its end in the lock screen player, with the last time shown, and the play button replays it. Chat voice: the ended handler marks the message finished (st.fin); _chNmSync reports its duration while it is finished, paused and sitting at 0 (the bubble in the chat still resets to the start); playing again clears it. Media panel: nmSync reports the duration while MD.endFired is set and nothing is playing; a seek from the lock screen, a drag of the panel's own bar, or a new item clears it.
+         Notes widget header: Bluebook (was Notes), 20sp in sans-serif-black with bold as the fallback (native/res/layout/nb_notes_widget.xml).
+       Removed
+         NbMediaService.show(): the rule that sent a paused player inside its first second at position 0 (07:52), and the a.ended ? 0 change in _chNmSync (07:52). Neither is needed once a finished player sits at its end.
+       Untested
+         Not compiled and not run on a phone. Check: finish a voice message, a Media audio item and a YouTube item with the screen off, and confirm the shade and lock screen show the full bar and the full time; press Play and confirm it starts again from the start; seek on the lock screen after the end.
 
   /* =====================================================================
      SESSION 2026-12-10 07:54 | topics: media-persist, background-audio | AI: Claude (chat) | Late cover picture no longer rolls the player back
@@ -20715,6 +20873,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
 
      TOPICS
         editor-widget      the home-screen editor widget: six tiles that start a new note, optionally with a component already added (this app, native/ and scripts/add-notes-widget.py)
+        widget-guide       the WIDGET GUIDE: rules and past mistakes for home-screen widgets and native Android code (this file, search WIDGET GUIDE)
         notes-widget       the home-screen notes widget: newest notes, tap to open one, + for a new note, Locked with the app lock on; replaces the player widget of background-audio (this app, native/ and scripts/add-notes-widget.py in the repo)
         background-audio   sound keeps playing when the app is minimised, and the Media panel player shows on the lock screen and in the notification shade (this app, scripts/add-media-session.py and native/ in the repo)
         about-shots        the store screenshots shown between the About sections (this app only)
@@ -52621,9 +52780,10 @@ function _chNmSync() {
   const id = _CH_NM.id, st = id && _chAu.m.get(id), a = st && st.a;
   if (!a) { if (id) _chNmOff(pl); return; }
   const playing = !a.paused;
+  if (playing) st.fin = false; // [2026-12-10 08:59 | media-persist] added: playing again ends the finished state
   if (!_CH_NM.on && !playing) return; // a paused message never starts the service
   _chNmBind(pl);
-  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = a.ended ? 0 : a.currentTime; // [2026-12-10 07:52 | media-persist] changed: a message that has just ended is sent at the start straight away, not at its end first
+  const m = st.m || {}, d = isFinite(a.duration) && a.duration > 0 ? a.duration : (Number(m.dur) || 0), pos = (st.fin && a.paused && a.currentTime === 0) ? d : a.currentTime; // [2026-12-10 08:59 | media-persist] changed: a finished message stays at its end in the lock screen player (the bubble itself still goes back to the start); was: sent at the start
   const sig = id + '|' + (playing ? 1 : 0) + '|' + Math.round(d);
   const drift = _CH_NM.on && Math.abs(pos - (_CH_NM.pos + (_CH_NM.play ? (Date.now() - _CH_NM.t) / 1000 : 0))) > 1.5; // a seek
   if (_CH_NM.on && sig === _CH_NM.sig && !drift) return;
@@ -52747,7 +52907,7 @@ async function _chVnToggle(m, startFrac) {
     const a = st.a = new _ChPcm(st.blob);
     a.addEventListener('timeupdate', () => _chVnPaint(id));
     a.addEventListener('pause', () => { if (!a.ended) { if (_chAu.cur === id) _chAu.cur = ''; _chVnPaint(id); } });
-    a.addEventListener('ended', () => { try { a.currentTime = 0; } catch (e) {} if (_chAu.cur === id) _chAu.cur = ''; _chNmSync(); _chVnPaint(id); }); // [2026-12-09 22:05 | media-persist] changed: a finished voice message leaves the lock screen player paused at the start (was: stopped and removed it); it goes only when the person dismisses it // [2026-12-09 08:00 | background-audio] changed: ends the lock screen player
+    a.addEventListener('ended', () => { st.fin = true; /* [2026-12-10 08:59 | media-persist] added: the lock screen player keeps showing the end of a finished message */ try { a.currentTime = 0; } catch (e) {} if (_chAu.cur === id) _chAu.cur = ''; _chNmSync(); _chVnPaint(id); }); // [2026-12-09 22:05 | media-persist] changed: a finished voice message leaves the lock screen player paused at the start (was: stopped and removed it); it goes only when the person dismisses it // [2026-12-09 08:00 | background-audio] changed: ends the lock screen player
     a.addEventListener('error', () => { if (_chAu.cur === id) _chAu.cur = ''; _chNmDone(id); _chVnPaint(id); });
     if (startFrac > 0 && Number(m.dur) > 0) { try { a.currentTime = startFrac * Number(m.dur); } catch (e) {} }
   }
@@ -57341,7 +57501,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (!it || MD.dead || !AD[it.p].cap) { if (NM.on) nmOff(pl); return; }
     if (!ps.real || (!NM.on && !ps.playing)) return; // a switching item sends nothing; a paused one never starts the service
     nmBind(pl);
-    var q = MD.queue, canNext = q.i < q.list.length - 1 || q.repeat === 'all', pos = curPos();
+    var q = MD.queue, canNext = q.i < q.list.length - 1 || q.repeat === 'all', pos = (MD.endFired && !ps.playing && ps.dur > 0) ? ps.dur : curPos(); // [2026-12-10 08:59 | media-persist] changed: a finished item stays at its end in the lock screen player; sources report a position near 0 after they end
     var art = nmArt(it), sig = it.k + '|' + (ps.playing ? 1 : 0) + '|' + Math.round(ps.dur) + '|' + (canNext ? 1 : 0) + '|' + (art ? art.length + art.slice(-24) : '');
     var drift = NM.on && Math.abs(pos - (NM.pos + (NM.play ? (NOW() - NM.t) / 1000 : 0))) > 1.5; // a seek
     if (NM.on && sig === NM.sig && !drift) return;
@@ -57362,7 +57522,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
         else if (a === 'pause') { if (MD.ps.playing) playPause(); }
         else if (a === 'next') step(1, false);
         else if (a === 'prev') step(-1, false);
-        else if (a === 'seek') { AD[it.p].seek(+e.pos || 0); setPs({ pos: +e.pos || 0 }); }
+        else if (a === 'seek') { MD.endFired = false; /* [2026-12-10 08:59 | media-persist] added */ AD[it.p].seek(+e.pos || 0); setPs({ pos: +e.pos || 0 }); }
         else if (a === 'stop') { if (MD.ps.playing) playPause(); nmOff(pl); }
       });
     } catch (err) { NM.bound = false; }
@@ -58833,7 +58993,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     function endDrag(commit) {
       if (!MD.dragging) return;
       MD.dragging = false;
-      if (commit && MD.cur && AD[MD.cur.p].cap) { var s = MD.dragFrac * MD.ps.dur; AD[MD.cur.p].seek(s); setPs({ pos: s }); } else uiProg();
+      if (commit && MD.cur && AD[MD.cur.p].cap) { var s = MD.dragFrac * MD.ps.dur; MD.endFired = false; /* [2026-12-10 08:59 | media-persist] added */ AD[MD.cur.p].seek(s); setPs({ pos: s }); } else uiProg();
     }
     bar.addEventListener('pointerup', function () { endDrag(true); });
     bar.addEventListener('pointercancel', function () { endDrag(false); });
