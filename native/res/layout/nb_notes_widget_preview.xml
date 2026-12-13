@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- [2026-12-11 00:52 | widget-guide] added back: the Android 12+ picker sample (previewLayout in nb_notes_widget_info.xml). Same look as nb_notes_widget.xml with three fixed sample notes, in the Light colours. No ids and no list, because the picker draws it without running the widget code. Rebuilt from the compiled layout in the installed build (the earlier source file was not in the repo). -->
+<!-- [2026-12-13 | notes-widget] changed: the "+" in the Add button is smaller (padding 7dp to 11dp) to match the real button. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -50,7 +51,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="@null"
-                    android:padding="7dp"
+                    android:padding="11dp"
                     android:scaleType="fitCenter"
                     android:src="@android:drawable/ic_input_add"
                     android:tint="#ffffff" />
