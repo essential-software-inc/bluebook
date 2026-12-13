@@ -11642,10 +11642,15 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
 .cv-tbm-btn[aria-expanded="true"] .cv-tbm-car{transform:rotate(180deg)}
 #cv-toolbar[data-tbadd="menu"] .cv-toolbar-add-scroll,#cv-toolbar[data-tbfmt="menu"] .cv-fmt-scroll{display:none}
 #cv-toolbar[data-tbadd="menu"] #cv-toolbar-add .cv-tbm-btn,#cv-toolbar[data-tbfmt="menu"] #cv-toolbar-fmt .cv-tbm-btn{display:inline-flex}
-.cv-tbm-panel{position:absolute;top:100%;right:.5rem;z-index:25;width:min(21rem,calc(100vw - 1rem));max-height:min(26rem,calc(100vh - 8rem));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.35rem;padding:.5rem;background:#fff;border:1px solid #e0e0db;border-radius:14px;box-shadow:0 14px 30px rgba(20,20,20,.16),0 1px 2px rgba(20,20,20,.06)}
+.cv-tbm-panel{position:absolute;top:100%;right:.5rem;z-index:25;width:min(21rem,calc(100vw - 1rem));max-height:calc(100vh - 6rem);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.35rem;padding:.5rem;background:#fff;border:1px solid #e0e0db;border-radius:14px;box-shadow:0 14px 30px rgba(20,20,20,.16),0 1px 2px rgba(20,20,20,.06)}
 .cv-tbm-panel[hidden]{display:none}
 .cv-tbm-item{flex:0 0 calc((100% - .7rem) / 3);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:56px;padding:.4rem .2rem;border-radius:10px;border:1px solid transparent;background:#f7f7f5;font:inherit;font-size:.68rem;font-weight:600;color:#4a4a46;text-align:center;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cv-tbm-item svg{width:18px;height:18px;flex-shrink:0}
+/* [2026-12-13 18:28 | toolbar-menu] changed: the list always shows every option without scrolling. The 26rem height cap is gone (the panel only scrolls if the screen is too short for even the tightest layout), and open() steps up from three columns to four, then to tighter four-column items, until nothing is cut off. */
+/* [2026-12-13 18:41 | toolbar-menu] changed: four-column items are a hair narrower (0.5px) so rounding can never push a fourth item onto the next row; a short last row stays centred in all three layouts (justify-content:center on the panel). */
+.cv-tbm-panel.cv-tbm-4 .cv-tbm-item{flex:0 0 calc((100% - 1.05rem) / 4 - .5px)}
+.cv-tbm-panel.cv-tbm-tight{gap:.25rem;padding:.35rem}
+.cv-tbm-panel.cv-tbm-tight .cv-tbm-item{flex:0 0 calc((100% - .75rem) / 4 - .5px);min-height:46px;padding:.25rem .1rem;font-size:.64rem;gap:.15rem}
 .cv-tbm-item:hover,.cv-tbm-item:active{border-color:#5b5bd6;color:#5b5bd6}
 .cv-tbm-item.cv-tbm-on{background:#eceafd;border-color:#5b5bd6;color:#5b5bd6}
 .cv-fmt-highlight{background:#fff1a8;border-radius:2px;padding:0 .05em;color:inherit}
@@ -11658,6 +11663,8 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
    than cv-fmt-highlight's yellow, so it doesn't read as an actual applied
    highlight. */
 .cv-color-pending-sel{background:rgba(91,91,214,.28);border-radius:2px}
+/* [2026-12-13 19:05 | toolbar-menu] Stand-in for the native selection while a toolbar menu list is open (the real selection, its handles and its copy/paste bubble are cleared so they cannot draw over the list). Same tint as the color picker's stand-in, but no markup is touched. */
+::highlight(nb-tbm-sel){background-color:rgba(91,91,214,.28)}
 .cv-fmt-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.06);border-radius:4px;padding:.05em .3em;font-size:.9em}
 
 .cv-canvas{padding:1.5rem 1.1rem 4rem;min-height:200px;display:flex;flex-wrap:wrap;align-items:flex-start}
@@ -32118,10 +32125,21 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         while (y > x && !pbWc(s.charAt(y - 1))) y--;
         return s.slice(x, y).toLowerCase();
       }
+      // [2026-12-13 19:45 | editor-page-bar] changed: Printed pages is now Pages if printed, and its value says how it is worked out (500 words each).
+      // [2026-12-13 19:30 | editor-page-bar] changed: the Just for fun card has livelier figures (see pbSheetHtml); pbTrimCase is pbClean without the lower-casing, used to spot words in capitals.
+      function pbTrimCase(s) {
+        var x = 0, y = s.length;
+        while (x < y && !pbWc(s.charAt(x))) x++;
+        while (y > x && !pbWc(s.charAt(y - 1))) y--;
+        return s.slice(x, y);
+      }
       var PB_SKIP = ' that with this have from they will would there their what about which when were been them then than your into some could just also more ';
       function pbStatsOf(hosts) {
         var strs = [], blocks = 0, imgs = 0, links = 0, w = 0, c = 0, cn = 0, sen = 0, lines = 0, heads = 0, tables = 0, qs = 0, ex = 0, emo = 0;
         var seen = Object.create(null), uniq = 0, freq = Object.create(null), top = '', topN = 0, longest = '';
+        var letters = [], li, sw = 0, ls = 0, caps = 0, pal = Object.create(null), palN = 0, palL = [], efreq = Object.create(null), emoTop = '', emoTopN = 0;
+        for (li = 0; li < 26; li++) letters.push(0);
+        function endS() { sen++; if (sw > ls) ls = sw; sw = 0; }
         hosts.forEach(function(h) {
           pbEdits(h).forEach(function(el) { strs.push(pbMap(el).s); links += el.querySelectorAll('a[href]').length; });
           blocks += h.querySelectorAll(':scope > .blk').length;
@@ -32134,6 +32152,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
           if (!k) return;
           if (!seen[k]) { seen[k] = 1; uniq++; }
           if (k.indexOf('/') >= 0 || k.indexOf('@') >= 0) return; // addresses and paths are not words to brag about
+          var t = pbTrimCase(cur);
+          if (t.length >= 2 && t === t.toUpperCase() && t !== t.toLowerCase()) caps++; // SHOUTING
+          if (k.length >= 3 && k.toUpperCase() !== k.toLowerCase() && !pal[k]) { // level, noon, radar
+            var pa = 0, pb = k.length - 1;
+            while (pa < pb && k.charAt(pa) === k.charAt(pb)) { pa++; pb--; }
+            if (pa >= pb) { pal[k] = 1; palN++; if (palL.length < 3) palL.push(k); }
+          }
           if (k.length > longest.length) longest = k;
           if (k.length < 4 || PB_SKIP.indexOf(' ' + k + ' ') >= 0) return;
           freq[k] = (freq[k] || 0) + 1;
@@ -32143,19 +32168,20 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
           var str = raw.split(NBSP).join(' '), inW = false, inS = false, i, ch, term, cur = '', last = str.length;
           for (i = 0; i < last; i++) {
             ch = str.charCodeAt(i);
-            if (ch === 10) { if (inS) { sen++; inS = false; } if (inW) { flush(cur); cur = ''; } inW = false; continue; }
+            if (ch === 10) { if (inS) { endS(); inS = false; } else sw = 0; if (inW) { flush(cur); cur = ''; } inW = false; continue; }
             c++;
+            if (ch < 128) { li = (ch | 32) - 97; if (li >= 0 && li < 26) letters[li]++; }
             term = ch === 33 || ch === 63 || ch === 8230 || (ch === 46 && (i + 1 >= last || str.charCodeAt(i + 1) <= 32));
             if ((ch === 63 || ch === 33) && (i + 1 >= last || str.charCodeAt(i + 1) <= 32)) { if (ch === 63) qs++; else ex++; }
-            if (ch >= 55356 && ch <= 55358) emo++; // the first half of most emoji (U+1F300 to U+1FBFF)
-            if (ch > 32) { cn++; if (!inW) { w++; inW = true; } cur += str.charAt(i); } else { if (inW) { flush(cur); cur = ''; } inW = false; }
-            if (term) { if (inS) { sen++; inS = false; } } else if (ch > 32) inS = true;
+            if (ch >= 55356 && ch <= 55358) { emo++; var eg = str.substr(i, 2); efreq[eg] = (efreq[eg] || 0) + 1; if (efreq[eg] > emoTopN) { emoTopN = efreq[eg]; emoTop = eg; } } // the first half of most emoji (U+1F300 to U+1FBFF)
+            if (ch > 32) { cn++; if (!inW) { w++; sw++; inW = true; } cur += str.charAt(i); } else { if (inW) { flush(cur); cur = ''; } inW = false; }
+            if (term) { if (inS) { endS(); inS = false; } else sw = 0; } else if (ch > 32) inS = true;
           }
           if (inW) flush(cur);
-          if (inS) sen++;
+          if (inS) endS(); else sw = 0;
           str.split(NL).forEach(function(l) { if (l.trim()) lines++; });
         });
-        return { w: w, c: c, cn: cn, sen: sen, lines: lines, blocks: blocks, imgs: imgs, links: links, heads: heads, tables: tables, qs: qs, ex: ex, emo: emo, uniq: uniq, top: top, topN: topN, longest: longest };
+        return { w: w, c: c, cn: cn, sen: sen, lines: lines, blocks: blocks, imgs: imgs, links: links, heads: heads, tables: tables, qs: qs, ex: ex, emo: emo, uniq: uniq, top: top, topN: topN, longest: longest, letters: letters, ls: ls, caps: caps, pal: palN, palL: palL, emoTop: emoTop, emoTopN: emoTopN };
       }
       function pbRows(pairs) {
         // [2026-12-06 20:45 | editor-page-bar] changed: each section is a card of rows, name on the left and the number on the right with a thin line between rows, so the three sections (Text, Time, On the page) read as separate blocks and the width is used. It was stacked small grey names over values, all on the left.
@@ -32164,7 +32190,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       function pbSheetHtml() {
         var pages = pgPages(), cur = pbStatsOf([canvas]), all = pbStatsOf(pages.map(function(p) { return p.el; }).filter(Boolean));
         function tab(label, title, t, np) {
-          var on = [], none = String.fromCharCode(8211), ell = String.fromCharCode(8230), pg = t.w / 500, avg = t.sen ? Math.round(t.w / t.sen * 10) / 10 : 0;
+          var on = [], none = String.fromCharCode(8211), ell = String.fromCharCode(8230), pg = t.w / 500, avg = t.sen ? Math.round(t.w / t.sen * 10) / 10 : 0, fav = -1, used = 0, q;
+          for (q = 0; q < 26; q++) { if (t.letters[q]) { used++; if (fav < 0 || t.letters[q] > t.letters[fav]) fav = q; } }
           if (np) on.push(['Pages', pbNum(np)]);
           on.push(['Blocks', pbNum(t.blocks)], ['Headings', pbNum(t.heads)], ['Images', pbNum(t.imgs)], ['Links', pbNum(t.links)], ['Tables', pbNum(t.tables)]);
           // [2026-12-06 21:05 | editor-page-bar] more figures: unique words and words per sentence (Text), typing and handwriting times (Time), headings and tables (On the page), and a Just for fun card. Typed words only, as before. Printed page = 500 words.
@@ -32175,8 +32202,16 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
             + dzSec('Just for fun', pbRows([
               ['Longest word', t.longest ? dzEsc(t.longest.length > 18 ? t.longest.slice(0, 17) + ell : t.longest) : none],
               ['Most used word', t.topN > 1 ? dzEsc(t.top) + ' (' + pbNum(t.topN) + ' times)' : none],
-              ['Question marks', pbNum(t.qs)], ['Exclamation marks', pbNum(t.ex)], ['Emoji', pbNum(t.emo)],
-              ['Printed pages', !t.w ? '0' : pg < 1 ? 'Under 1' : 'About ' + pbNum(Math.round(pg * 10) / 10)]]));
+              ['Favourite letter', fav >= 0 ? String.fromCharCode(65 + fav) + ' (' + pbNum(t.letters[fav]) + ' times)' : none],
+              ['Alphabet used', used ? used + ' of 26' + (used === 26 ? ' \u2013 a pangram!' : '') : none],
+              ['Longest sentence', t.ls ? pbNum(t.ls) + (t.ls === 1 ? ' word' : ' words') : none],
+              ['Palindromes', t.pal ? pbNum(t.pal) + ' (' + dzEsc(t.palL.join(', ')) + (t.pal > 3 ? ', ' + ell : '') + ')' : none],
+              ['Words in capitals', pbNum(t.caps)],
+              ['Question marks', pbNum(t.qs)], ['Exclamation marks', pbNum(t.ex)],
+              ['Emoji', pbNum(t.emo) + (t.emoTopN > 1 ? ' (most used ' + t.emoTop + ')' : '')],
+              ['Tweets it would fill', !t.c ? '0' : t.c < 280 ? 'Under 1' : 'About ' + pbNum(Math.round(t.c / 28) / 10)],
+              ['Of a 50,000-word novel', !t.w ? '0%' : t.w < 25 ? 'Under 0.1%' : pbNum(Math.round(t.w / 50) / 10) + '%'],
+              ['Pages if printed', !t.w ? '0' : (pg < 1 ? 'Under 1' : 'About ' + pbNum(Math.round(pg * 10) / 10)) + ' (500 words each)']]));
         }
         return tab('This page', 'Page statistics', cur, 0) + tab('Whole note', 'Note statistics', all, pages.length);
       }
@@ -32622,12 +32657,37 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       b.innerHTML = iconOf(el) + '<span>' + labelOf(which, el).split('<').join('') + '</span>' + CARET;
       b.setAttribute('aria-label', (which === 'add' ? 'Add a block: ' : 'Format text: ') + labelOf(which, el));
     }
-    function close() {
+    // [2026-12-13 19:05 | toolbar-menu] changed: the text cursor, selection handles and the copy/paste bubble no longer show over the menu lists. Same idea as the color picker: while a list is open the real selection is saved and cleared (a faint highlight stands in for it, with no markup touched), and it is put back when the list closes or an item is picked, so every item still acts on the same text or caret.
+    var held = null;
+    function holdSel() {
+      try {
+        var sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return;
+        var r = sel.getRangeAt(0).cloneRange();
+        held = r; window.__nbTbHold = true;
+        if (!r.collapsed && window.CSS && CSS.highlights && window.Highlight) { try { CSS.highlights.set('nb-tbm-sel', new Highlight(r)); } catch (e) {} }
+        sel.removeAllRanges();
+      } catch (e) { held = null; window.__nbTbHold = false; }
+    }
+    function releaseSel(restore) {
+      var r = held; held = null;
+      try { if (window.CSS && CSS.highlights) CSS.highlights.delete('nb-tbm-sel'); } catch (e) {}
+      if (restore !== false && r) {
+        try {
+          if (r.startContainer.isConnected && r.endContainer.isConnected) { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        } catch (e) {}
+      }
+      window.__nbTbHold = false;
+    }
+    function close(noRestore) {
+      var wasOpen = !panel.hidden;
       panel.hidden = true; openFor = '';
       ['add', 'fmt'].forEach(function(w) { if (trig[w]) trig[w].setAttribute('aria-expanded', 'false'); });
+      if (wasOpen || held) releaseSel(noRestore === true ? false : true);
     }
     function open(which) {
       var l = srcs(which), cur = current(which);
+      if (held) releaseSel(true);
       panel.innerHTML = '';
       l.forEach(function(el, i) {
         var it = document.createElement('button');
@@ -32646,6 +32706,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         panel.appendChild(it);
       });
       panel.hidden = false; openFor = which;
+      holdSel();
+      // [2026-12-13 18:28 | toolbar-menu] changed: step up to four columns, then tighter items, until the whole list fits with no scrolling.
+      panel.classList.remove('cv-tbm-4', 'cv-tbm-tight');
+      if (panel.scrollHeight > panel.clientHeight + 1) { panel.classList.add('cv-tbm-4'); }
+      if (panel.scrollHeight > panel.clientHeight + 1) { panel.classList.add('cv-tbm-tight'); }
       trig[which].setAttribute('aria-expanded', 'true');
     }
     function mk(which, host) {
@@ -32674,7 +32739,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     // The format button shows whichever format is on right now, so repaint when the buttons light up or the two bars swap.
     if (window.MutationObserver) {
       new MutationObserver(function() { paint('fmt'); }).observe(tFmt, { attributes: true, subtree: true, attributeFilter: ['class'] });
-      new MutationObserver(function() { close(); paint('add'); paint('fmt'); }).observe(tb, { attributes: true, subtree: true, attributeFilter: ['style'] });
+      new MutationObserver(function() { close(true); paint('add'); paint('fmt'); }).observe(tb, { attributes: true, subtree: true, attributeFilter: ['style'] });
     }
     document.addEventListener('pointerdown', function(e) { if (!panel.hidden && !panel.contains(e.target) && !(e.target.closest && e.target.closest('.cv-tbm-btn'))) close(); }, true);
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !panel.hidden) close(); });
@@ -32740,6 +32805,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
 
     document.addEventListener('selectionchange', function() {
+      // [2026-12-13 19:05 | toolbar-menu] changed: while a toolbar menu list is open its selection is parked on purpose (see holdSel), so the bar must not swap.
+      if (window.__nbTbHold) return;
       var sel = window.getSelection();
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
         exitFmtMode();
