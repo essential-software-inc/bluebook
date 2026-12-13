@@ -8927,7 +8927,8 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <p>Social links are a row of little logos that take people to your profiles, your email or your phone. They're great for the bottom of a page, so people know where to find you. Tap Social links in the bar to add one. It starts with three logos for you to fill in.</p>
       <p>Tap the sliders icon on the block. In the Items tab, type a link or a handle next to each logo. A handle like @yourname becomes the right profile link by itself, an email address opens a new email, and a phone number opens the phone. Tap a logo in the Add a logo list to add another, use the arrows to put them in order, and tap Remove to take one out.</p>
       <p>The Style and Layout tabs let you choose Solid, Outline, Soft or Plain logos, keep each one in its own brand colour or pick one colour for all of them, and set the size, shape, spacing and whether the row sits left, centre or right.</p>
-      <p>Good to know: a logo with no link is left off your published page, so fill in every logo you want people to see.</p>
+      <p>Want your own picture instead of a logo? Tap Custom at the end of the Add a logo list, then tap the small box beside its link to choose an image.</p>
+      <p>Good to know: a logo with no link, or a Custom logo with no picture, is left off your published page, so fill in every logo you want people to see.</p>
       <h3>Add a scroll to top button</h3>
       <p>Tap To top in the bar to add a round button. It sits in a corner of your page, and when someone taps it, they go straight back to the top. Tap the sliders icon on the button to change how it looks: its colour, icon, size and shape. You can also pick which corner it sits in, how far it is from the edge, and whether it shows on just this page or on every page. While you edit, it always shows so you can see it. On your published page, it only pops up once people have scrolled down a bit.</p>
       <h3>Change a photo, video, or post</h3>
@@ -8935,7 +8936,7 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <h3>Add a caption</h3>
       <p>Photos, carousels, videos, and posts have a spot underneath for a caption. Just start typing. Tap the X beside it to delete it, or the up-and-down arrow to move it above or below.</p>
       <h3>Style your words</h3>
-      <p>Select some text and a small bar pops up. Use it to make words bold, italic, underlined, crossed off, or highlighted, add a link, or change the colour, font, size, or alignment.</p>
+      <p>Select some text and a small bar pops up. Use it to make words bold, italic, underlined, crossed off, or highlighted, add a link, or change the colour, font, size, or alignment. If you would rather not swipe along the bar, go to Settings, then Writing, and set Block toolbar or Format toolbar to Menu. You then get one button on the right that opens a list of everything, with names.</p>
       <h3>Make it look like you</h3>
       <p>In a piece's top-left corner, tap the drop-shaped button to change its colour, or the circular arrow next to it to tilt it. The drop-shaped button in the bottom-left corner of the screen changes the background colour of the whole note.</p>
       <h3>Count, search and replace</h3>
@@ -11632,6 +11633,21 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
 .cv-fmt-btn:hover,.cv-fmt-btn:active{border-color:#5b5bd6;color:#5b5bd6}
 .cv-fmt-btn-active{background:#eceafd;border-color:#5b5bd6;color:#5b5bd6}
 .cv-fmt-btn svg{width:15px;height:15px}
+/* [2026-12-13 08:50 | toolbar-menu] changed: the list is a centred wrapping row of three, so a short last row (such as Starters alone) sits in the middle. */
+/* [2026-12-13 07:41 | toolbar-menu] Menu style for the add bar and the format bar (Settings > Writing). #cv-toolbar carries data-tbadd / data-tbfmt = menu: the scrolling row is hidden and one button sits on the right showing the current or most recent option with its name; tapping it opens a list of everything with names. Scrolling (the default) is untouched. */
+.cv-tbm-btn{display:none;align-items:center;gap:.4rem;margin:.55rem .9rem .55rem auto;padding:0 .7rem;height:34px;flex-shrink:0;border-radius:999px;border:1px solid #e0e0db;background:#fff;font:inherit;font-size:.78rem;font-weight:600;color:#4a4a46;cursor:pointer;white-space:nowrap;max-width:62vw;-webkit-tap-highlight-color:transparent}
+.cv-tbm-btn svg{width:15px;height:15px;flex-shrink:0}
+.cv-tbm-btn .cv-tbm-car{width:12px;height:12px;opacity:.7;transition:transform .15s}
+.cv-tbm-btn[aria-expanded="true"]{border-color:#5b5bd6;color:#5b5bd6;background:#eceafd}
+.cv-tbm-btn[aria-expanded="true"] .cv-tbm-car{transform:rotate(180deg)}
+#cv-toolbar[data-tbadd="menu"] .cv-toolbar-add-scroll,#cv-toolbar[data-tbfmt="menu"] .cv-fmt-scroll{display:none}
+#cv-toolbar[data-tbadd="menu"] #cv-toolbar-add .cv-tbm-btn,#cv-toolbar[data-tbfmt="menu"] #cv-toolbar-fmt .cv-tbm-btn{display:inline-flex}
+.cv-tbm-panel{position:absolute;top:100%;right:.5rem;z-index:25;width:min(21rem,calc(100vw - 1rem));max-height:min(26rem,calc(100vh - 8rem));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.35rem;padding:.5rem;background:#fff;border:1px solid #e0e0db;border-radius:14px;box-shadow:0 14px 30px rgba(20,20,20,.16),0 1px 2px rgba(20,20,20,.06)}
+.cv-tbm-panel[hidden]{display:none}
+.cv-tbm-item{flex:0 0 calc((100% - .7rem) / 3);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:56px;padding:.4rem .2rem;border-radius:10px;border:1px solid transparent;background:#f7f7f5;font:inherit;font-size:.68rem;font-weight:600;color:#4a4a46;text-align:center;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cv-tbm-item svg{width:18px;height:18px;flex-shrink:0}
+.cv-tbm-item:hover,.cv-tbm-item:active{border-color:#5b5bd6;color:#5b5bd6}
+.cv-tbm-item.cv-tbm-on{background:#eceafd;border-color:#5b5bd6;color:#5b5bd6}
 .cv-fmt-highlight{background:#fff1a8;border-radius:2px;padding:0 .05em;color:inherit}
 .cv-fmt-link{color:#3366cc;text-decoration:underline;text-underline-offset:2px}
 /* Stand-in for the native text selection while it's intentionally cleared
@@ -11813,7 +11829,8 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
    renumbering anything). */
 .cv-page .cv-canvas{position:relative;display:block}
 .cv-page .blk{position:absolute;margin:0}
-.cv-classic-drop-slot{position:absolute;pointer-events:none;border:2px dashed #5b5bd6;border-radius:8px;background:rgba(91,91,214,.08);opacity:0;transition:opacity .1s;z-index:1}
+/* [2026-12-13 07:41 | drop-ring-visible] changed: z-index 1 -> 30, above every block (they sit at 10-19, the one being dragged on top) and below the drag guides (40), so the ring shows over the white drag container instead of hiding behind it */
+.cv-classic-drop-slot{position:absolute;pointer-events:none;border:2px dashed #5b5bd6;border-radius:8px;background:rgba(91,91,214,.08);opacity:0;transition:opacity .1s;z-index:30}
 .cv-classic-drop-slot.cv-visible{opacity:1}
 .cv-classic-drop-slot-new{border-style:solid;background:#5b5bd6}
 .cv-classic-drop-slot-swap{border-style:solid;border-color:#e0a039;background:rgba(224,160,57,.16)}
@@ -20135,6 +20152,30 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-13 07:46 | topics: social-links-custom, drop-ring-visible, toolbar-menu | AI: Claude (chat) | Custom social logo, drop ring above blocks, Menu style for the add and format bars
+       Start state
+         Social links had 29 logos (the grid stopped one short of 6 x 5). The dashed drop ring (.cv-classic-drop-slot) sat at z-index 1, under every block, so the dragged block hid it. The add bar and format bar were scrolling rows only.
+       Work done
+         Social links: SL_P.custom and 'custom' last in SL_ORDER (30). The item holds a real img.blk-sl-img that applySocialLinks keeps through every redraw; Size and Shape apply to the picture. Items tab row has a picture slot (slPick) that opens imgPicker, then reopens the sheet on the same tab and scroll. Placeholder Custom handle/link. Export drops a Custom logo with no picture, like one with no link.
+         Drop ring: z-index 1 to 30 (blocks sit at 10 to 19, drag guides at 40).
+         Toolbars: Settings > Writing has Block toolbar and Format toolbar (tbAdd, tbFmt: scroll or menu, default scroll). Editor: an IIFE before the selection toolbar code adds a right-aligned button (current or last used option, with its name) and a 3 column list; a tap in the list clicks the real hidden button. #cv-toolbar carries data-tbadd and data-tbfmt. nbTbSync() re-reads the settings.
+       Found
+         Nothing else changed.
+       Important details
+         The list passes taps to the real buttons instead of copying their handlers, so every action behaves as in the scrolling row. Rejected: one shared setting for both bars; two settings let people match or differ. The editor script is a template string: the new code has no backslashes, backticks or dollar-brace.
+       Removed
+         Nothing.
+       Untested
+         Not run. Check: add a Custom logo, pick a picture, change Size and Shape, publish and restore; drag a block over another and look at the ring; both bars in Menu mode with a text selection (colour, font, link, size), the Starters and repost buttons, and the setting changed while the editor is open.
+       Depends on
+         Repo: upload index.html. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed. Write guide updated.
+       Final state
+         The three changes are in the file.
+       Next
+         Test the items under Untested on a phone.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-11 00:55 | topics: widget-guide | AI: Claude (chat) | WIDGET GUIDE brought up to date (picker sample, APK versus repo)
        Start state
          The 00:52 entry put the picker sample back, but the WIDGET GUIDE still told the story as removed, then added back, in several places, with no single statement of the current rules.
@@ -21282,6 +21323,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        social-links-custom  a Custom logo (your own picture) as the 30th Social links logo (this app only)
+        drop-ring-visible  the dashed drop ring shows above the dragged block (this app only)
+        toolbar-menu       Menu style for the block toolbar and the format toolbar, set in Settings > Writing (this app only)
         editor-widget      the home-screen editor widget: six tiles that start a new note, optionally with a component already added (this app, native/ and scripts/add-notes-widget.py)
         widget-guide       the WIDGET GUIDE: rules and past mistakes for home-screen widgets and native Android code (this file, search WIDGET GUIDE)
         splash-bar         the startup splash's loading bar and its wait before the fade (this app only)
@@ -26551,10 +26595,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     email: { n: 'Email', c: '#6b6b66', b: '', g: '<g transform="translate(-0.667 -0.667) scale(1.056)" stroke-width="1.8"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3.500 7.500l8.500 6 8.500-6"/></g>' },
     phone: { n: 'Phone', c: '#34a853', b: '', g: '<g transform="translate(-1.2 -2.4) scale(1.2)" stroke-width="1.583"><path d="M5 4.500h3.500l1.500 4-2 1.300a11 11 0 0 0 5.200 5.200l1.300-2 4 1.500V18a1.500 1.500 0 0 1-1.500 1.500A14.500 14.500 0 0 1 3.500 6 1.500 1.500 0 0 1 5 4.500z"/></g>' },
     website: { n: 'Website', c: '#5b5bd6', b: '', g: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.500 3.500 5.500 3.500 9s-1 6.500-3.500 9c-2.500-2.500-3.500-5.500-3.500-9s1-6.500 3.500-9z"/>' },
-    link: { n: 'Link', c: '#5b5bd6', b: '', g: '<g transform="translate(-1.707 -1.707) scale(1.142)" stroke-width="1.663"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></g>' }
+    link: { n: 'Link', c: '#5b5bd6', b: '', g: '<g transform="translate(-1.707 -1.707) scale(1.142)" stroke-width="1.663"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></g>' },
+    // [2026-12-13 07:41 | social-links-custom] the 30th logo: your own picture. Its item holds a real <img> (kept through every redraw); the glyph below shows only until a picture is chosen
+    custom: { n: 'Custom', c: '#5b5bd6', b: '', g: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17.500l5-5 3.500 3.500 2.500-2.500 5 5"/>' }
   };
+  // [2026-12-13 07:41 | social-links-custom] changed: 'custom' added last, so the grid is a full 6 x 5 (30)
   // [2026-11-02 00:09 | social-links] order of the Add a logo chips, and the size, gap and shape tables
-  var SL_ORDER = ['instagram', 'facebook', 'x', 'youtube', 'tiktok', 'linkedin', 'github', 'pinterest', 'snapchat', 'threads', 'whatsapp', 'telegram', 'spotify', 'twitch', 'discord', 'reddit', 'tumblr', 'medium', 'substack', 'bluesky', 'patreon', 'kofi', 'soundcloud', 'audiomack', 'bandcamp', 'dribbble', 'email', 'phone', 'website'];
+  var SL_ORDER = ['instagram', 'facebook', 'x', 'youtube', 'tiktok', 'linkedin', 'github', 'pinterest', 'snapchat', 'threads', 'whatsapp', 'telegram', 'spotify', 'twitch', 'discord', 'reddit', 'tumblr', 'medium', 'substack', 'bluesky', 'patreon', 'kofi', 'soundcloud', 'audiomack', 'bandcamp', 'dribbble', 'email', 'phone', 'website', 'custom'];
   var SL_SZ = { s: 36, m: 48, l: 60, xl: 76 };
   var SL_GAP = { s: 8, m: 14, l: 22 };
   var SL_SHAPES = [['sharp', 'Sharp'], ['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle']];
@@ -26593,14 +26640,25 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     list.style.justifyContent = BT_J[dzGet(block, 'slA', 'c')] || 'center';
     Array.prototype.forEach.call(list.querySelectorAll('.blk-sl-it'), function(a) {
       var p = a.getAttribute('data-sl-p'); if (!SL_P[p]) { p = 'link'; a.setAttribute('data-sl-p', p); }
+      // [2026-12-13 07:41 | social-links-custom] Custom: the picture fills the item and follows Size and Shape; with no picture yet the glyph shows. The <img> is kept and put back after the redraw.
+      var cim = p === 'custom' ? a.querySelector('img.blk-sl-img') : null;
+      if (p === 'custom' && !cim) { cim = document.createElement('img'); cim.className = 'blk-sl-img'; cim.alt = ''; }
+      var cHas = !!(cim && (cim.getAttribute('src') || '').trim());
       var base = custom || SL_P[p].c, css = 'width:' + sz + 'px;height:' + sz + 'px;border-radius:' + rad + ';';
       if (st === 'solid') css += 'background:' + base + ';color:' + slInk(base) + ';border:2px solid transparent;';
       else if (st === 'outline') css += 'background:transparent;color:' + base + ';border:2px solid ' + base + ';';
       else if (st === 'soft') css += 'background:' + dzRgba(base, 0.16) + ';color:' + base + ';border:2px solid transparent;';
       else css += 'background:transparent;color:' + base + ';border:2px solid transparent;';
       if (st === 'plain') css += 'width:auto;height:auto;border:0;';
+      if (cHas) { var ipx = st === 'plain' ? Math.round(sz * 0.8) : sz; css = 'width:' + ipx + 'px;height:' + ipx + 'px;border-radius:' + rad + ';background:transparent;border:0;overflow:hidden;'; }
       a.style.cssText = css;
-      a.innerHTML = slSvg(p, st === 'plain' ? Math.round(sz * 0.8) : Math.round(sz * 0.52));
+      if (cHas) {
+        cim.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:' + rad + ';max-width:none;max-height:none;margin:0';
+        cim.hidden = false; a.innerHTML = ''; a.appendChild(cim);
+      } else {
+        if (cim) cim.hidden = true;
+        a.innerHTML = slSvg(p, st === 'plain' ? Math.round(sz * 0.8) : Math.round(sz * 0.52));
+      }
       a.setAttribute('aria-label', SL_P[p].n);
       var href = (a.getAttribute('href') || '').trim();
       if (/^https?:/i.test(href)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
@@ -26619,20 +26677,23 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   }
   // [2026-11-02 00:09 | social-links] design sheet: Items, Style, Layout, Effects; undo as the other blocks
   // [2026-11-02 00:30 | social-links] changed: link rows, arrows, Remove and the logo grid now use the same pieces as the Poll options and the Icon picker; logos can be moved up and down
-  function openSocialLinksDesign(block) {
-    var before = hcBeginBlock(block);
+  // [2026-12-13 07:41 | social-links-custom] changed: Custom logo rows have a picture slot that opens the shared image picker, then the sheet comes back to the same tab and scroll
+  function openSocialLinksDesign(block, startTab, startTop) {
+    var before = hcBeginBlock(block), picking = null;
     function items() { return Array.prototype.slice.call(block.querySelectorAll('.blk-sl-it')); }
     function render() {
       var rows = '', its = items();
       its.forEach(function(a, i) {
         var p = a.getAttribute('data-sl-p'), d = SL_P[p] || SL_P.link;
-        var ph = p === 'email' ? 'name@mail.com' : p === 'phone' ? '+1 555 123 4567' : d.b ? d.n + ' handle/link' : d.n + ' link';
-        rows += '<div class="dz-mq-row"><span class="dz-ico" aria-hidden="true">' + slSvg(p, 22) + '</span><input type="text" class="dz-input" maxlength="300" data-k="slLink' + i + '" value="' + dzEsc(a.getAttribute('href') || '') + '" placeholder="' + dzEsc(ph) + '" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="' + d.n + ' link">' +
+        var ph = p === 'email' ? 'name@mail.com' : p === 'phone' ? '+1 555 123 4567' : p === 'custom' ? 'Custom handle/link' : d.b ? d.n + ' handle/link' : d.n + ' link';
+        var cimg = p === 'custom' ? a.querySelector('img.blk-sl-img') : null, csrc = cimg ? (cimg.getAttribute('src') || '') : '';
+        var lead = p === 'custom' ? '<button type="button" class="dz-mq-slot" data-k="slPick" data-v="' + i + '" aria-label="' + (csrc ? 'Change image' : 'Choose image') + '">' + (csrc ? '<img src="' + dzEsc(csrc) + '" alt="">' : '<span class="dz-mq-plus">+</span>') + '</button>' : '<span class="dz-ico" aria-hidden="true">' + slSvg(p, 22) + '</span>';
+        rows += '<div class="dz-mq-row">' + lead + '<input type="text" class="dz-input" maxlength="300" data-k="slLink' + i + '" value="' + dzEsc(a.getAttribute('href') || '') + '" placeholder="' + dzEsc(ph) + '" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="' + d.n + ' link">' +
           '<button type="button" class="dz-action" data-k="slUp" data-v="' + i + '" aria-label="Move ' + d.n + ' up">' + dzArrow('up', 16) + '</button>' +
           '<button type="button" class="dz-action" data-k="slDn" data-v="' + i + '" aria-label="Move ' + d.n + ' down">' + dzArrow('dn', 16) + '</button>' +
           '<button type="button" class="dz-action" data-k="slDel" data-v="' + i + '" aria-label="Remove ' + d.n + '">Remove</button></div>';
       });
-      var pick = SL_ORDER.map(function(k) { return '<button type="button" class="dz-ico" data-k="slAdd" data-v="' + k + '" data-sq="' + SL_P[k].n.toLowerCase() + ' ' + k + '" aria-label="Add ' + SL_P[k].n + '" title="' + SL_P[k].n + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + SL_P[k].g + '</svg></button>'; }).join('');
+      var pick = SL_ORDER.map(function(k) { return '<button type="button" class="dz-ico" data-k="slAdd" data-v="' + (k === 'custom' ? 'ownpic' : k) + '" data-sq="' + SL_P[k].n.toLowerCase() + ' ' + k + '" aria-label="Add ' + SL_P[k].n + '" title="' + SL_P[k].n + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + SL_P[k].g + '</svg></button>'; }).join('');
       var h = dzTab('Items', 'Social links') + dzSec('Links', rows ? '<div class="dz-mq-inputs">' + rows + '</div><div class="dz-hint">A logo with no link is left off the published page.</div>' : '<div class="dz-hint">No logos yet. Tap one below to add it.</div>');
       h += dzSec('Add a logo', '<div class="dz-icons">' + pick + '</div>');
       h += dzTab('Style', 'Logo style') + dzSec('Style', dzChips('slS', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft'], ['plain', 'Plain']], dzGet(block, 'slS', 'solid'), 4));
@@ -26645,13 +26706,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       h += dzAnimSecs(block);
       return h;
     }
+    dzStartTab = startTab || 0; dzStartTop = startTop || 0;
     dzSheet('Social links design', render, function(k, v) {
+      if (k === 'slPick') { picking = { i: parseInt(v, 10), tab: dzCtl.tab(), top: dzCtl.top() }; closeVariantSheet(true); return false; }
       if (k.indexOf('slLink') === 0) {
         var a = items()[parseInt(k.slice(6), 10)];
         if (a) { var href = slNormalize(a.getAttribute('data-sl-p'), v); if (href) a.setAttribute('href', href); else a.removeAttribute('href'); applySocialLinks(block); }
         return false;
       }
       if (k === 'slAdd') {
+        // [2026-12-13 08:02 | social-links-custom] the grid button carries ownpic, not custom: the sheet opens the colour wheel for any tap whose value is custom
+        if (v === 'ownpic') v = 'custom';
         var list = block.querySelector('.blk-sl-list'), n = document.createElement('a');
         if (!list || !SL_P[v]) return false;
         n.className = 'blk-sl-it'; n.setAttribute('data-sl-p', v); list.appendChild(n);
@@ -26676,6 +26741,22 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var sb = res === ST_BACK;
       if (res !== true && !sb) { hcRevertBlock(block, before); return; }
       blockAnimDone(block);
+      if (picking) {
+        // [2026-12-13 07:41 | social-links-custom] the sheet is closed while the image picker is open; either way it comes back on the same tab
+        var pa = items()[picking.i], pt = picking, pim = null;
+        var again = function() { openSocialLinksDesign(block, pt.tab, pt.top); };
+        if (!pa) { hcCommitBlock(block, before); again(); return; }
+        pim = pa.querySelector('img.blk-sl-img');
+        if (!pim) { pim = document.createElement('img'); pim.className = 'blk-sl-img'; pim.alt = ''; pim.hidden = true; pa.appendChild(pim); }
+        imgPicker.open(pim, function() {
+          if (!(pim.getAttribute('src') || '').trim() && pim.parentNode) pim.remove();
+          hcCommitBlock(block, before); again();
+        }, function() {
+          applySocialLinks(block);
+          dzAfterLoad(pim, function() { hcCommitBlock(block, before); again(); });
+        });
+        return;
+      }
       hcCommitBlock(block, before);
       if (sb) stReopen(block);
     });
@@ -32101,7 +32182,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       }
       function pbSync() {
         var on = true;
-        try { on = !(window.parent && window.parent._nbSt && window.parent._nbSt('edPageBar') === false); } catch (e) {}
+        // [2026-12-13 08:35 | toolbar-menu] changed: the app page sends this choice by message (nb-tb, window.nbEdBarOn), so it applies where reaching into the parent page or reading storage is blocked; reading the parent is the fallback
+        if (typeof window.nbEdBarOn === 'boolean') on = window.nbEdBarOn;
+        else { try { on = !(window.parent && window.parent._nbSt && window.parent._nbSt('edPageBar') === false); } catch (e) {} }
         pbar.hidden = !on;
         if (!on) pbClose();
       }
@@ -32494,6 +32577,109 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     applyCanvasZoomVisuals();
   };
+
+  // [2026-12-13 07:41 | toolbar-menu] Menu style for the add bar and the format bar. Settings > Writing (tbAdd, tbFmt: scroll or menu) is read from the app page; nbTbSync() re-reads it when the setting changes. In menu mode the real buttons stay where they are (hidden); the list only passes each tap on to the real button, so every action behaves exactly as in the scrolling row.
+  (function() {
+    var tb = document.getElementById('cv-toolbar'), tAdd = document.getElementById('cv-toolbar-add'), tFmt = document.getElementById('cv-toolbar-fmt');
+    if (!tb || !tAdd || !tFmt) return;
+    Array.prototype.forEach.call(tb.querySelectorAll('[data-tbm]'), function(n) { n.remove(); });
+    var CARET = '<svg class="cv-tbm-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    var last = { add: 'text', fmt: 'bold' }, trig = {}, openFor = '', pushed = null;
+    var panel = document.createElement('div');
+    panel.className = 'cv-tbm-panel'; panel.hidden = true; panel.setAttribute('role', 'menu');
+    panel.setAttribute('data-tbm', '1'); panel.setAttribute('data-noteinfra', '1');
+    tb.appendChild(panel);
+    panel.addEventListener('mousedown', function(e) { e.preventDefault(); });
+    // [2026-12-13 08:20 | toolbar-menu] changed: the app page now sends the two choices by message (nb-tb), so it works where reaching into the parent page or reading storage is blocked. Reading the parent stays as the fallback.
+    function pref(which) {
+      var v = '';
+      if (pushed) v = pushed[which];
+      else { try { v = window.parent._nbSt(which === 'add' ? 'tbAdd' : 'tbFmt'); } catch (e) {} }
+      return v === 'menu' ? 'menu' : 'scroll';
+    }
+    function srcs(which) {
+      var l = which === 'add' ? tAdd.querySelectorAll('.cv-add') : tFmt.querySelectorAll('.cv-fmt-btn[data-fmt]');
+      return Array.prototype.slice.call(l).filter(function(el) { return window.getComputedStyle(el).display !== 'none'; });
+    }
+    function keyOf(which, el) { return which === 'add' ? (el.getAttribute('data-type') || el.getAttribute('data-rp-plat') || el.id || labelOf(which, el)) : el.getAttribute('data-fmt'); }
+    function labelOf(which, el) {
+      if (which === 'fmt') return el.getAttribute('aria-label') || el.getAttribute('data-fmt') || '';
+      var c = el.cloneNode(true), sv = c.querySelectorAll('svg');
+      Array.prototype.forEach.call(sv, function(x) { x.remove(); });
+      return (c.textContent || el.getAttribute('aria-label') || '').trim();
+    }
+    function iconOf(el) { var sv = el.querySelector('svg'); return sv ? sv.outerHTML : ''; }
+    function current(which) {
+      var l = srcs(which), i, a = null;
+      if (which === 'fmt') { for (i = 0; i < l.length; i++) { if (l[i].classList.contains('cv-fmt-btn-active')) { a = l[i]; break; } } if (a) return a; }
+      for (i = 0; i < l.length; i++) { if (keyOf(which, l[i]) === last[which]) return l[i]; }
+      return l[0] || null;
+    }
+    function paint(which) {
+      var b = trig[which], el = current(which);
+      if (!b) return;
+      if (!el) { b.innerHTML = ''; return; }
+      b.innerHTML = iconOf(el) + '<span>' + labelOf(which, el).split('<').join('') + '</span>' + CARET;
+      b.setAttribute('aria-label', (which === 'add' ? 'Add a block: ' : 'Format text: ') + labelOf(which, el));
+    }
+    function close() {
+      panel.hidden = true; openFor = '';
+      ['add', 'fmt'].forEach(function(w) { if (trig[w]) trig[w].setAttribute('aria-expanded', 'false'); });
+    }
+    function open(which) {
+      var l = srcs(which), cur = current(which);
+      panel.innerHTML = '';
+      l.forEach(function(el, i) {
+        var it = document.createElement('button');
+        it.type = 'button'; it.className = 'cv-tbm-item' + (which === 'fmt' && el.classList.contains('cv-fmt-btn-active') ? ' cv-tbm-on' : (which === 'add' && el === cur ? ' cv-tbm-on' : '')); it.setAttribute('role', 'menuitem');
+        it.setAttribute('data-i', String(i));
+        it.innerHTML = iconOf(el) + '<span></span>';
+        it.lastChild.textContent = labelOf(which, el);
+        it.addEventListener('click', function() {
+          var src = l[i];
+          last[which] = keyOf(which, src);
+          close();
+          paint(which);
+          src.click();
+          setTimeout(function() { paint(which); }, 0);
+        });
+        panel.appendChild(it);
+      });
+      panel.hidden = false; openFor = which;
+      trig[which].setAttribute('aria-expanded', 'true');
+    }
+    function mk(which, host) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cv-tbm-btn'; b.setAttribute('data-tbm', '1'); b.setAttribute('data-noteinfra', '1');
+      b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function() { if (openFor === which) close(); else { open(which); } });
+      host.appendChild(b); trig[which] = b;
+    }
+    mk('add', tAdd); mk('fmt', tFmt);
+    function sync() {
+      tb.setAttribute('data-tbadd', pref('add')); tb.setAttribute('data-tbfmt', pref('fmt'));
+      close(); paint('add'); paint('fmt');
+    }
+    window.nbTbSync = sync;
+    window.addEventListener('message', function(e) {
+      if (e.source !== window.parent || !e.data || e.data.type !== 'nb-tb') return;
+      pushed = { add: e.data.add === 'menu' ? 'menu' : 'scroll', fmt: e.data.fmt === 'menu' ? 'menu' : 'scroll' };
+      if (typeof e.data.bar === 'boolean') { window.nbEdBarOn = e.data.bar; if (window.nbEdBarSync) window.nbEdBarSync(); }
+      sync();
+    });
+    try { window.parent.postMessage({ type: 'nb-tb-ready' }, '*'); } catch (e) {}
+    // A tap on an add button in the scrolling row (or a tap that came through the list) is remembered as the latest option.
+    tAdd.addEventListener('click', function(e) { var b = e.target.closest ? e.target.closest('.cv-add') : null; if (b && tAdd.contains(b)) { last.add = keyOf('add', b); paint('add'); } }, true);
+    tFmt.addEventListener('click', function(e) { var b = e.target.closest ? e.target.closest('.cv-fmt-btn[data-fmt]') : null; if (b) { last.fmt = keyOf('fmt', b); } setTimeout(function() { paint('fmt'); }, 0); }, true);
+    // The format button shows whichever format is on right now, so repaint when the buttons light up or the two bars swap.
+    if (window.MutationObserver) {
+      new MutationObserver(function() { paint('fmt'); }).observe(tFmt, { attributes: true, subtree: true, attributeFilter: ['class'] });
+      new MutationObserver(function() { close(); paint('add'); paint('fmt'); }).observe(tb, { attributes: true, subtree: true, attributeFilter: ['style'] });
+    }
+    document.addEventListener('pointerdown', function(e) { if (!panel.hidden && !panel.contains(e.target) && !(e.target.closest && e.target.closest('.cv-tbm-btn'))) close(); }, true);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !panel.hidden) close(); });
+    sync();
+  })();
 
   // Selection-driven formatting toolbar: whenever text is selected inside
   // any editable block, the normal "add block" toolbar swaps for a row of
@@ -34025,7 +34211,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   // [2026-11-03 08:38 | floating-nav] [2026-11-04 17:52 | floating-nav] changed: Floating page arrows is on by default (floatPageNav: true). A phone that already saved the setting keeps its own choice.
   // [2026-11-24 13:45 | eye-care] Eye care is off by default (eyeCare: false).
   // [2026-12-06 06:23 | editor-page-bar] Editor page bar is on by default (edPageBar: true). A phone that already saved its settings gets the default for this one, because it was never saved.
-  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true };
+  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true };
   let S = null, lastPoll = 0;
   function load() {
     try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
@@ -34043,6 +34229,17 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
     document.querySelectorAll('style[data-nb-glass]').forEach(el => { el.media = glass ? 'all' : 'not all'; });
     if (typeof window._nbSyncBars === 'function') window._nbSyncBars();
   }
+  // [2026-12-13 08:20 | toolbar-menu] sends the Block toolbar, Format toolbar and Editor page bar choices to the editor. Runs when a choice changes and when the editor says it is ready (nb-tb-ready); needs no storage.
+  window._nbTbPush = function () {
+    try {
+      const fr = document.getElementById('markup-iframe');
+      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'nb-tb', add: window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', fmt: window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', bar: window._nbSt('edPageBar') !== false }, '*');
+    } catch (e) {}
+  };
+  window.addEventListener('message', function (e) {
+    const fr = document.getElementById('markup-iframe');
+    if (e.data && e.data.type === 'nb-tb-ready' && fr && e.source === fr.contentWindow) window._nbTbPush();
+  });
   window._nbSt = function (k) {
     if (!S) load();
     if (k === 'reduceMotion' && S.reduceMotion === null) return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -34135,7 +34332,10 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'chips', k: 'resetSource', l: 'Reset to original', s: 'Last saved discards your edits and goes back to the version you last saved. Published copy fetches the live page and replaces the note with it (published notes only; other notes use Last saved).', o: [['saved', 'Last saved'], ['published', 'Published copy']] },
       { t: 'sw', k: 'confirmDelete', l: 'Confirm before deleting', s: 'Off removes a note the moment you tap the bin. Published notes still ask to unpublish first.' },
       // [2026-12-06 06:23 | editor-page-bar] Kept on this phone. The editor reads it when it opens; changing it here updates an editor that is already open (nbEdBarSync).
-      { t: 'sw', k: 'edPageBar', l: 'Editor page bar', s: 'Show a see-through bar at the bottom of the editor with Statistics, Search, and Find and replace. Off hides it. The bar fades away when you stop scrolling.', after: () => { try { const w = document.getElementById('markup-iframe').contentWindow; if (w && w.nbEdBarSync) w.nbEdBarSync(); } catch (e) {} } }]],
+      { t: 'sw', k: 'edPageBar', l: 'Editor page bar', s: 'Show a see-through bar at the bottom of the editor with Statistics, Search, and Find and replace. Off hides it. The bar fades away when you stop scrolling.', after: () => { window._nbTbPush(); } },
+      // [2026-12-13 07:41 | toolbar-menu] Two separate choices, kept on this phone, so the bars can match or differ. The editor reads them when it opens; changing one here updates an editor that is already open (nbTbSync).
+      { t: 'chips', k: 'tbAdd', l: 'Block toolbar', s: 'Scrolling is a row you swipe sideways. Menu shows one button on the right, with its name, and opens a list of every block so you can pick one without scrolling.', o: [['scroll', 'Scrolling'], ['menu', 'Menu']], get: () => window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', set: v => { put('tbAdd', v); window._nbTbPush(); } },
+      { t: 'chips', k: 'tbFmt', l: 'Format toolbar', s: 'The bar that appears when you select text. Menu shows the format that is on, or the one you used last, and opens a list of every format with its name.', o: [['scroll', 'Scrolling'], ['menu', 'Menu']], get: () => window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', set: v => { put('tbFmt', v); window._nbTbPush(); } }]],
     ['Privacy', [
       { t: 'link', l: 'Use my pages & comments to improve apps', show: () => nbIsSignedIn(), s: () => { const v = _nbMlOptGet(); const d = _nbStAcctGet(); if (!d || d.mlOptOut === undefined) return '\u2014'; return v === true ? 'Kept out of app improvements' : v === false ? 'May be used to improve our apps' : 'Not chosen yet'; }, go: () => _nbStMlTileTap() },
       { t: 'chips', k: 'storyAvatar', l: 'Story picture', show: () => nbIsSignedIn(), s: 'Profile picture shows your picture on your stories and in Charts (the note\u2019s first image if you have no picture). Note image shows the note\u2019s first image on your stories, and in Charts the first image of your newest page (your picture if it has none). Never my picture keeps your picture off your stories and out of Charts, and shows the note\u2019s first image (a letter if the note has none). It does not change how your teammates see your picture in team chats.', o: [['picture', 'Profile picture'], ['note', 'Note image'], ['never', 'Never my picture']], get: () => _nbStoryAvatarGet(), set: v => _nbSetDisplayPref({ storyAvatar: v }) },
@@ -41094,7 +41294,8 @@ function _nbCleanContentForExport(html) {
   // Polls: ship the plain form (the page script draws state and results), never editor preview state. A poll with fewer than two options is dropped.
   // [2026-11-02 00:09 | social-links] A logo with no link is left out; a block with no links at all is left out whole (counted as dropped, so the publish notice names it).
   container.querySelectorAll('.blk[data-type="sociallinks"]').forEach(b => {
-    b.querySelectorAll('.blk-sl-it').forEach(a => { if (!(a.getAttribute('href') || '').trim()) a.remove(); else a.classList.remove('blk-sl-empty'); });
+    // [2026-12-13 07:41 | social-links-custom] a Custom logo with no picture is left off too, like one with no link
+    b.querySelectorAll('.blk-sl-it').forEach(a => { const pim = a.querySelector('img.blk-sl-img'), noPic = a.getAttribute('data-sl-p') === 'custom' && !(pim && (pim.getAttribute('src') || '').trim()); if (!(a.getAttribute('href') || '').trim() || noPic) a.remove(); else a.classList.remove('blk-sl-empty'); });
     if (!b.querySelector('.blk-sl-it')) b.remove();
   });
   container.querySelectorAll('.blk[data-type="poll"]').forEach(b => {
