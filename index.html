@@ -8909,6 +8909,8 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <h3>Make a scrolling row</h3>
       <p>A scrolling row is a row of little things that glides sideways all by itself, a bit like the scrolling headlines on a news channel. It's great for favourite things, shout-outs, shop items, reviews, or a row of friends. Tap Scrolling row in the bar to add one.</p>
       <p>While you're editing, the row stays still so it's easy to work on. Swipe it sideways to see everything in it. Tap the eye button in the bottom-right corner to watch it move, just like it will for everyone else. In its settings, careful: picking a layout replaces the items already in your row.</p>
+      <!-- [2026-12-13 ??:?? | guide-text] Scrolling row: pictures, Add several photos and what you see while they load -->
+      <p>Some kinds of row have a little picture box beside each item. Tap it to choose a photo, and tap the small x to take the photo away again. A box that is still loading its photo shimmers until the photo is ready. To fill a row with photos quickly, tap Add several photos in the Items tab and pick as many as you like. A new item appears for each one straight away and its photo drops in as soon as it is ready. If a photo can't be read, you'll be told and that item is left out.</p>
       <h3>Make a poll</h3>
       <p>A poll is a question that people can vote on, like "Which photo should I use?" or "Are you coming on Saturday?" Tap Poll in the bar to add one. Tap the question to type your own, and tap an answer to change its words. In its settings you can pick the kind of poll (single choice, multiple choice, Yes / No, or a rating), when results show, and a close date. The Results tab shows how people voted.</p>
       <p>Votes only count on a published page. While you're editing, tapping Vote just shows sample results. So publish your note, then open the Results tab to see the real votes. If you change your poll later, publish the note again so visitors see the changes.</p>
@@ -8936,11 +8938,11 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <h3>Add a caption</h3>
       <p>Photos, carousels, videos, and posts have a spot underneath for a caption. Just start typing. Tap the X beside it to delete it, or the up-and-down arrow to move it above or below.</p>
       <h3>Style your words</h3>
-      <p>Select some text and a small bar pops up. Use it to make words bold, italic, underlined, crossed off, or highlighted, add a link, or change the colour, font, size, or alignment. If you would rather not swipe along the bar, go to Settings, then Writing, and set Block toolbar or Format toolbar to Menu. You then get one button on the right that opens a list of everything, with names.</p>
+      <p>Select some text and a small bar pops up. Use it to make words bold, italic, underlined, crossed off, or highlighted, add a link, or change the colour, font, size, or alignment. If you would rather not swipe along the bar, go to Settings, then Writing, and set Block toolbar or Format toolbar to Menu. You then get one button on the right that opens a list of everything, with names. The whole list shows at once, so there is nothing to scroll, and your selected words stay lightly highlighted while it is open.</p>
       <h3>Make it look like you</h3>
       <p>In a piece's top-left corner, tap the drop-shaped button to change its colour, or the circular arrow next to it to tilt it. The drop-shaped button in the bottom-left corner of the screen changes the background colour of the whole note.</p>
       <h3>Count, search and replace</h3>
-      <p>The see-through bar at the bottom of the screen has three buttons. Statistics counts your words, shows how long your note takes to read, and has a few fun facts too. Search finds words on the page you are on. Find and replace swaps one word for another, one at a time or all at once, and you can undo it. You can hide the bar in Settings.</p>
+      <p>The see-through bar at the bottom of the screen has three buttons. Statistics counts your words, shows how long your note takes to read, and has a few fun facts too, like your favourite letter, your longest sentence and how many tweets your note would fill. Search finds words on the page you are on. Find and replace swaps one word for another, one at a time or all at once, and you can undo it. You can hide the bar in Settings.</p>
       <h3>See what others will see</h3>
       <p>Tap the eye button in the bottom-right corner to hide the editing buttons and see your note the way everyone else will. Tap the pencil that replaces it to go back to editing.</p>
     </div>
@@ -11647,7 +11649,7 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
 .cv-tbm-item{flex:0 0 calc((100% - .7rem) / 3);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:56px;padding:.4rem .2rem;border-radius:10px;border:1px solid transparent;background:#f7f7f5;font:inherit;font-size:.68rem;font-weight:600;color:#4a4a46;text-align:center;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cv-tbm-item svg{width:18px;height:18px;flex-shrink:0}
 /* [2026-12-13 18:28 | toolbar-menu] changed: the list always shows every option without scrolling. The 26rem height cap is gone (the panel only scrolls if the screen is too short for even the tightest layout), and open() steps up from three columns to four, then to tighter four-column items, until nothing is cut off. */
-/* [2026-12-13 18:41 | toolbar-menu] changed: four-column items are a hair narrower (0.5px) so rounding can never push a fourth item onto the next row; a short last row stays centred in all three layouts (justify-content:center on the panel). */
+/* [2026-12-13 ??:?? | toolbar-menu] changed: four-column items are a hair narrower (0.5px) so rounding can never push a fourth item onto the next row; a short last row stays centred in all three layouts (justify-content:center on the panel). */
 .cv-tbm-panel.cv-tbm-4 .cv-tbm-item{flex:0 0 calc((100% - 1.05rem) / 4 - .5px)}
 .cv-tbm-panel.cv-tbm-tight{gap:.25rem;padding:.35rem}
 .cv-tbm-panel.cv-tbm-tight .cv-tbm-item{flex:0 0 calc((100% - .75rem) / 4 - .5px);min-height:46px;padding:.25rem .1rem;font-size:.64rem;gap:.15rem}
@@ -11663,7 +11665,7 @@ html:not(.nb-repost) .cv-add[data-rp-only]{display:none !important}
    than cv-fmt-highlight's yellow, so it doesn't read as an actual applied
    highlight. */
 .cv-color-pending-sel{background:rgba(91,91,214,.28);border-radius:2px}
-/* [2026-12-13 19:05 | toolbar-menu] Stand-in for the native selection while a toolbar menu list is open (the real selection, its handles and its copy/paste bubble are cleared so they cannot draw over the list). Same tint as the color picker's stand-in, but no markup is touched. */
+/* [2026-12-13 ??:?? | toolbar-menu] Stand-in for the native selection while a toolbar menu list is open (the real selection, its handles and its copy/paste bubble are cleared so they cannot draw over the list). Same tint as the color picker's stand-in, but no markup is touched. */
 ::highlight(nb-tbm-sel){background-color:rgba(91,91,214,.28)}
 .cv-fmt-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.06);border-radius:4px;padding:.05em .3em;font-size:.9em}
 
@@ -13734,6 +13736,12 @@ html[data-nb-glass="1"] .blk[data-tb-st="line"] .blk-tb-i{background:transparent
 .dz-mq-slot{width:3.1rem;height:3.1rem;border-radius:10px;border:1.5px dashed #c8c8c2;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;color:#5b5bd6}
 .dz-mq-slot img{width:100%;height:100%;object-fit:cover;display:block}
 .dz-mq-slot svg{width:1.4rem;height:1.4rem}
+/* [2026-12-13 ??:?? | slot-loading] A slot whose picture is still loading or resolving shows a soft shimmer instead of the + / check, and the picture fades in when it is ready. */
+.dz-mq-slot img{transition:opacity .2s}
+.dz-mq-slot.dz-mq-load{border-style:solid;border-color:#e3e3de;background:linear-gradient(90deg,#efefea 25%,#f8f8f4 50%,#efefea 75%);background-size:200% 100%;animation:dzMqSh 1.1s linear infinite}
+.dz-mq-slot.dz-mq-load img{opacity:0}
+@keyframes dzMqSh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.dz-mq-slot.dz-mq-load{animation:none}}
 .dz-mq-round{border-radius:50%}
 .dz-mq-x{position:absolute;top:-.35rem;right:-.35rem;width:1.15rem;height:1.15rem;border-radius:50%;border:none;background:#2c2c29;color:#fff;font-size:.8rem;line-height:1;padding:0;cursor:pointer}
 .dz-mq-cap{font-size:.66rem;color:#8f8f89}
@@ -20159,6 +20167,36 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-13 ??:?? | topics: toolbar-menu, editor-page-bar, slot-loading, editor-widget | AI: Claude (chat) | Menu lists fit without scrolling, selection kept off them, livelier Statistics, picture slots wait and shimmer, widget picker sample sized like the real one
+       Start state
+         Block and Format toolbar menu lists were capped at 26rem and scrolled; the native text cursor, selection handles and copy/paste bubble drew over them. The Statistics Just for fun card was plain and Printed pages was unclear. The Scrolling row and Nav bar sheets came back from the photo picker before the picture had loaded, and Add several photos showed nothing until every photo was processed. The widget picker sample showed a larger + than the real Add button and squeezed text.
+       Work done
+         Menu lists: max-height is now calc(100vh - 6rem); open() adds cv-tbm-4 (four columns) and then cv-tbm-tight (smaller items) while scrollHeight is above clientHeight, so everything shows without scrolling when it can. Four-column items are 0.5px narrower so rounding cannot wrap a fourth item; a short last row stays centred because justify-content:center is on the panel.
+         Selection: the menu IIFE saves the selection when a list opens (holdSel) and clears it, with a CSS Highlight API stand-in (nb-tbm-sel) when text was selected. releaseSel puts it back when the list closes or an item is picked, before the real button is clicked. window.__nbTbHold stops the selectionchange handler swapping the format bar while the selection is parked. close(true) is used when the toolbars swap, so nothing is restored then.
+         Statistics, Just for fun: Longest word, Most used word, Favourite letter, Alphabet used (every letter at 26 of 26), Longest sentence, Palindromes (count and the first three), Words in capitals, Question marks, Exclamation marks, Emoji (and the most used one), Tweets it would fill, Of a 50,000-word novel, Pages if printed (500 words each). New helper pbTrimCase; pbStatsOf also returns letters, ls, caps, pal, palL, emoTop, emoTopN.
+         Picture slots: a slot whose picture is loading shows a shimmer (dz-mq-load) until its picture loads; a global load and error listener (next to dzAfterLoad) clears it or falls back to a check mark. Scrolling row slots also poll every 0.4 s for a picture that has not resolved yet (pendTick, gives up after about 24 s). The Scrolling row and Nav bar pickers now wait for the picture with dzAfterLoad before the sheet returns, as Display image, background and Social links already did. Social links and Nav bar slots get the shimmer too.
+         Add several photos: the rows are made straight away (data-mq-wait on each) and each picture is dropped into its row as it is ready. A picture that cannot be read removes its row and a toast says so once all have been tried.
+         Write guide: Make a scrolling row has a paragraph on picture boxes and Add several photos; Style your words says the menu list shows everything at once; Count, search and replace names a few of the fun facts. The Scrolling row sheet Help tab (Items) says the same about Add several photos.
+         Repo, scripts/add-notes-widget.py and native/res/layout/nb_notes_widget_preview.xml: the sample picture is drawn again in Roboto at the layout sizes, with the + copied from a screenshot of the real widget (20 px on a 64 px circle); the preview layout padding is 11dp (was 7dp).
+       Found
+         The real Add button measured from a phone screenshot: circle 64 px, + 20 px. Choosing a slot picture closes the Scrolling row sheet as Done, so earlier edits are kept at that point; a draft version was tried and put back because that is how the sheet was designed to work.
+       Important details
+         The stand-in highlight needs the CSS Highlight API; without it the text is simply not tinted while a list is open. The Statistics figures use typed words only, as before, and the alphabet figures count A to Z only.
+       Found
+         The stamps I first wrote for this session carried made-up times; they now read ??:?? because the real times were not known (WORK LOG GUIDE 1). Words on screen were checked against WORK LOG GUIDE 4B on 2026-12-15 07:26: Palindromes, Emoji and Pages if printed lost their brackets, the full-alphabet note says every letter (pangram is a hard word), the failed-photo message says We couldn't read it, so we left it out, and the Scrolling row Help line no longer has a semicolon.
+       Depends on
+         Nothing in the Worker. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed. The Write guide was updated (see Work done). The repo files scripts/add-notes-widget.py and native/res/layout/nb_notes_widget_preview.xml go up beside this file.
+       Next
+         Run the Untested checks on a phone first.
+       Removed
+         addPhotos in the Scrolling row sheet (replaced by rows made first and filled as pictures arrive).
+       Untested
+         Not run on a device. Check: both toolbars in Menu mode with and without a selection, with the keyboard open on a small phone, and tapping outside; Statistics on an empty page, a short page and a note with emoji; Add several photos with a big photo, an unreadable file and the Logo design; picking a slot picture in Scrolling row, Social links and Nav bar on a slow connection.
+       Final state
+         As in Work done.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-13 07:46 | topics: social-links-custom, drop-ring-visible, toolbar-menu | AI: Claude (chat) | Custom social logo, drop ring above blocks, Menu style for the add and format bars
        Start state
          Social links had 29 logos (the grid stopped one short of 6 x 5). The dashed drop ring (.cv-classic-drop-slot) sat at z-index 1, under every block, so the dragged block hid it. The add bar and format bar were scrolling rows only.
@@ -21333,6 +21371,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         social-links-custom  a Custom logo (your own picture) as the 30th Social links logo (this app only)
         drop-ring-visible  the dashed drop ring shows above the dragged block (this app only)
         toolbar-menu       Menu style for the block toolbar and the format toolbar, set in Settings > Writing (this app only)
+        slot-loading       picture slots in design sheets (Scrolling row, Social links, Nav bar) wait for and shimmer while a picture loads; Add several photos fills rows as photos are ready (this app only)
         editor-widget      the home-screen editor widget: six tiles that start a new note, optionally with a component already added (this app, native/ and scripts/add-notes-widget.py)
         widget-guide       the WIDGET GUIDE: rules and past mistakes for home-screen widgets and native Android code (this file, search WIDGET GUIDE)
         splash-bar         the startup splash's loading bar and its wait before the fade (this app only)
@@ -24402,6 +24441,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var btn = block.querySelector('.blk-design');
     if (btn && !btn._dzWired) { btn._dzWired = true; btn.addEventListener('click', function() { openPanelDesign(block); }); }
   }
+  // [2026-12-13 ??:?? | slot-loading] changed: the picture-slot shimmer is shared by every design sheet that has picture slots (Scrolling row, Social links, Nav bar): a slot marked dz-mq-load clears when its picture loads, and falls back to a check mark if it cannot.
+  (function() {
+    function slotOf(e) { var t = e.target; return t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('dz-mq-slot') ? t.parentNode : null; }
+    document.addEventListener('load', function(e) { var b = slotOf(e); if (b) b.classList.remove('dz-mq-load'); }, true);
+    document.addEventListener('error', function(e) { var b = slotOf(e); if (b) { b.classList.remove('dz-mq-load'); b.innerHTML = '<span class="dz-mq-plus">\u2713</span>'; } }, true);
+  })();
   function dzAfterLoad(im, fn) {
     var done = false;
     function go() { if (done) return; done = true; fn(); }
@@ -26694,7 +26739,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         var p = a.getAttribute('data-sl-p'), d = SL_P[p] || SL_P.link;
         var ph = p === 'email' ? 'name@mail.com' : p === 'phone' ? '+1 555 123 4567' : p === 'custom' ? 'Custom handle/link' : d.b ? d.n + ' handle/link' : d.n + ' link';
         var cimg = p === 'custom' ? a.querySelector('img.blk-sl-img') : null, csrc = cimg ? (cimg.getAttribute('src') || '') : '';
-        var lead = p === 'custom' ? '<button type="button" class="dz-mq-slot" data-k="slPick" data-v="' + i + '" aria-label="' + (csrc ? 'Change image' : 'Choose image') + '">' + (csrc ? '<img src="' + dzEsc(csrc) + '" alt="">' : '<span class="dz-mq-plus">+</span>') + '</button>' : '<span class="dz-ico" aria-hidden="true">' + slSvg(p, 22) + '</span>';
+        var lead = p === 'custom' ? '<button type="button" class="dz-mq-slot' + (csrc && !cimg.complete ? ' dz-mq-load' : '') + '" data-k="slPick" data-v="' + i + '" aria-label="' + (csrc ? 'Change image' : 'Choose image') + '">' + (csrc ? '<img src="' + dzEsc(csrc) + '" alt="">' : '<span class="dz-mq-plus">+</span>') + '</button>' : '<span class="dz-ico" aria-hidden="true">' + slSvg(p, 22) + '</span>';
         rows += '<div class="dz-mq-row">' + lead + '<input type="text" class="dz-input" maxlength="300" data-k="slLink' + i + '" value="' + dzEsc(a.getAttribute('href') || '') + '" placeholder="' + dzEsc(ph) + '" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="' + d.n + ' link">' +
           '<button type="button" class="dz-action" data-k="slUp" data-v="' + i + '" aria-label="Move ' + d.n + ' up">' + dzArrow('up', 16) + '</button>' +
           '<button type="button" class="dz-action" data-k="slDn" data-v="' + i + '" aria-label="Move ' + d.n + ' down">' + dzArrow('dn', 16) + '</button>' +
@@ -27258,10 +27303,35 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function openMarqueeDesign(block, startTab, startTop) {
     var before = hcBeginBlock(block), iconFor = -1, picking = null, ret = null, draft = block.hasAttribute('data-st-draft'); // draft: a new row that is on the page only as a live preview until Done
     function icSvg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + DZ_ICONS[k] + '</svg>'; }
+    // [2026-12-13 ??:?? | slot-loading] changed: a picture that is still loading (or whose data has not resolved yet) now shows a shimmer in its slot, then the picture itself, instead of a bare + or check that only updated after Done and reopening.
+    var pendT = null, pendN = 0;
+    function pendTick() {
+      var sl = variantSheet ? variantSheet.querySelectorAll('.dz-mq-load') : [];
+      pendN++;
+      if (!sl.length || pendN > 60) { // nothing left to wait for, or gave up after about 24 s
+        clearInterval(pendT); pendT = null;
+        Array.prototype.forEach.call(sl, function(b) {
+          b.classList.remove('dz-mq-load');
+          if (b.querySelector('img')) return;
+          var gp = (b.getAttribute('data-v') || '').split(':'), gi = mqItemsOf(block)[parseInt(gp[0], 10)], gm = gi ? gi.querySelector(gp[1] === 'av' ? '.blk-mq-av' : '.blk-mq-img') : null;
+          b.innerHTML = '<span class="dz-mq-plus">' + (mqHasImg(gm) ? '\u2713' : '+') + '</span>';
+        });
+        return;
+      }
+      Array.prototype.forEach.call(sl, function(b) {
+        var img = b.querySelector('img');
+        if (img) { if (img.complete && img.naturalWidth > 0) b.classList.remove('dz-mq-load'); return; }
+        var pp = (b.getAttribute('data-v') || '').split(':'), its2 = mqItemsOf(block), it2 = its2[parseInt(pp[0], 10)];
+        var im2 = it2 ? it2.querySelector(pp[1] === 'av' ? '.blk-mq-av' : '.blk-mq-img') : null, s2 = im2 ? (im2.currentSrc || im2.getAttribute('src') || '') : '';
+        if (s2) b.innerHTML = '<img src="' + dzEsc(s2) + '" alt="">'; // its load event clears the shimmer
+      });
+    }
     function slot(it, i, kind, label) {
       var im = it.querySelector(kind === 'av' ? '.blk-mq-av' : '.blk-mq-img'), has = mqHasImg(im), src = has ? (im.currentSrc || im.getAttribute('src') || '') : '';
-      return '<div class="dz-mq-slotw"><button type="button" class="dz-mq-slot' + (kind === 'av' ? ' dz-mq-round' : '') + '" data-k="mqPick" data-v="' + i + ':' + kind + '" aria-label="' + (has ? 'Change ' : 'Add ') + label.toLowerCase() + '">' +
-        (src ? '<img src="' + dzEsc(src) + '" alt="">' : '<span class="dz-mq-plus">' + (has ? '✓' : '+') + '</span>') + '</button>' +
+      var wait = has ? (!src || !im.complete) : it.getAttribute('data-mq-wait') === '1'; // a row that Add several photos has made and is still filling
+      if (wait) { pendN = 0; if (!pendT) pendT = setInterval(pendTick, 400); }
+      return '<div class="dz-mq-slotw"><button type="button" class="dz-mq-slot' + (kind === 'av' ? ' dz-mq-round' : '') + (wait ? ' dz-mq-load' : '') + '" data-k="mqPick" data-v="' + i + ':' + kind + '" aria-label="' + (has ? 'Change ' : 'Add ') + label.toLowerCase() + '">' +
+        (src ? '<img src="' + dzEsc(src) + '" alt="">' : wait ? '' : '<span class="dz-mq-plus">' + (has ? '✓' : '+') + '</span>') + '</button>' +
         (has ? '<button type="button" class="dz-mq-x" data-k="mqUnpick" data-v="' + i + ':' + kind + '" aria-label="Remove ' + label.toLowerCase() + '">×</button>' : '') +
         '<span class="dz-mq-cap">' + label + '</span></div>';
     }
@@ -27342,7 +27412,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       h += dzTab('Help', 'How to use a scrolling row') + '<div class="dz-help">' +
         '<p>A scrolling row is a row of things that slides sideways, like the headlines on a news channel. Here is what each tab does. You can switch between them any time, and your changes show up on the page right away.</p>' +
         '<h4>Layouts</h4><p>Not sure where to start? Tap a ready-made row to try it out. It swaps out the items and the look of this row. Use the search bar to find one by name.</p>' +
-        '<h4>Items</h4><p>Every box here is one thing in your row. Type your own words into it. Some boxes have little squares you can tap to add an icon or a photo. Use the up and down arrows to move a box earlier or later in the row, Remove to delete it, and Add item to make a new one at the end.</p>' +
+        '<h4>Items</h4><p>Every box here is one thing in your row. Type your own words into it. Some boxes have little squares you can tap to add an icon or a photo. Use the up and down arrows to move a box earlier or later in the row, Remove to delete it, and Add item to make a new one at the end. Add several photos makes one item for each photo you pick. They appear straight away and each photo drops in when it is ready. A picture box shimmers while its photo loads.</p>' +
         '<h4>Design</h4><p>This is where you change how the row looks. Item design decides what each item is, like plain text, a card, a review or a photo. Then pick a style, a colour and a size. You can also add a small label that stays pinned on the left, give the row a coloured band behind it, or stretch it from one edge of the screen to the other.</p>' +
         '<h4>Motion</h4><p>Pick how fast the row slides, which way it goes, and how much space sits between items. You can also choose whether it pauses when someone touches it, and whether the ends fade out. While you are editing, the row stays still so it is easy to work on. It only moves in preview and on your published page.</p>' +
         '<h4>Effects</h4><p>Make the whole row see-through with Opacity, or pick an animation for how it shows up when someone scrolls to it.</p>' +
@@ -27358,12 +27428,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var ri = variantSheet && variantSheet.querySelector('[data-k="mqRefresh"]');
       if (ri) ri.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    function addPhotos(urls, names) {
-      var d = dzGet(block, 'mqD', 'text'), set = mqSetOf(block);
-      urls.forEach(function(u, i) { if (u) set.insertAdjacentHTML('beforeend', mqItemHtml({ img: u, t: d === 'logo' ? names[i] : '' })); });
-      applyMarquee(block);
-      refresh();
-    }
     function pickMany() {
       if (!mqManyInput) {
         mqManyInput = document.createElement('input');
@@ -27374,13 +27438,31 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var inp = mqManyInput;
       inp.value = '';
       inp.onchange = function() {
-        var files = Array.prototype.slice.call(inp.files || []), urls = [], names = [], left = files.length;
-        if (!left) return;
-        files.forEach(function(file, i) {
-          names[i] = file.name.replace(/[.][^.]*$/, '').replace(/[-_]+/g, ' ');
-          downscaleImageForEmbed(file, function(url) { urls[i] = url; fin(); }, function() { fin(); });
+        // [2026-12-13 ??:?? | slot-loading] changed: the rows appear in the list straight away, each with a shimmering slot, and every picture drops into its row as soon as it is ready (a picture that cannot be read removes its row again).
+        var files = Array.prototype.slice.call(inp.files || []), d = dzGet(block, 'mqD', 'text'), set = mqSetOf(block), rows = [];
+        if (!files.length || !set) return;
+        files.forEach(function(file) {
+          set.insertAdjacentHTML('beforeend', mqItemHtml({ t: d === 'logo' ? file.name.replace(/[.][^.]*$/, '').replace(/[-_]+/g, ' ') : '' }));
+          var its0 = set.querySelectorAll('.blk-mq-item:not([data-rep])'), row = its0[its0.length - 1];
+          row.setAttribute('data-mq-wait', '1');
+          rows.push(row);
         });
-        function fin() { if (--left === 0) addPhotos(urls, names); }
+        applyMarquee(block); refresh();
+        // [2026-12-15 07:26 | slot-loading] changed: the message for a photo that cannot be read is friendly (WORK LOG GUIDE 4B item 8): We couldn't read it, so we left it out.
+        var pendingN = files.length, failed = [];
+        files.forEach(function(file, i) {
+          function settle(url) {
+            var row = rows[i], im = row.querySelector('.blk-mq-img');
+            if (url && im) { im.setAttribute('src', url); row.removeAttribute('data-mq-wait'); } else { row.remove(); failed.push(file.name); }
+            applyMarquee(block); refresh();
+            // a picture that cannot be read is not dropped quietly: once every picture has settled, say which ones did not make it
+            if (--pendingN === 0 && failed.length) {
+              var msg = failed.length === 1 ? "We couldn't read \\u201c" + failed[0] + "\\u201d, so we left it out." : "We couldn't read " + failed.length + " photos, so we left them out.";
+              try { dzMvToast(msg); } catch (e) { try { parent.showToast(msg); } catch (e2) {} }
+            }
+          }
+          downscaleImageForEmbed(file, function(url) { settle(url); }, function() { settle(''); });
+        });
       };
       inp.click();
     }
@@ -27449,7 +27531,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       // The photo picker records its own undo step. Whether a photo was chosen or not, come back to the marquee sheet exactly where it was left.
       var backTab = picking.tab, backTop = picking.top;
       function back() { openMarqueeDesign(block, backTab, backTop); }
-      imgPicker.open(im, back, back);
+      imgPicker.open(im, back, function() { dzAfterLoad(im, back); }); // like the Display image and Social links sheets, wait for the picture so the slot shows it when the sheet is back
     });
   }
 
@@ -29620,7 +29702,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     function nvSlots(who, noImg, noIcon) {
       var t = visT(who), cur = t.cur(), im = t.img(), has = !noImg && nvHasImg(im), src = has ? (im.currentSrc || im.getAttribute('src') || '') : '';
       return '<div class="dz-mq-slots">' + (noIcon ? '' : '<div class="dz-mq-slotw"><button type="button" class="dz-mq-slot" data-k="nvIcOpen" data-v="' + who + '" aria-label="Choose icon">' + (cur && cur !== 'none' && DZ_ICONS[cur] ? nvSvg(cur) : '<span class="dz-mq-plus">+</span>') + '</button>' + (cur && cur !== 'none' && DZ_ICONS[cur] ? '<button type="button" class="dz-mq-x" data-k="nvIcClr" data-v="' + who + '" aria-label="Remove icon">×</button>' : '') + '<span class="dz-mq-cap">Icon</span></div>') +
-        (noImg ? '' : '<div class="dz-mq-slotw"><button type="button" class="dz-mq-slot" data-k="nvImgPick" data-v="' + who + '" aria-label="' + (has ? 'Change image' : 'Add image') + '">' + (src ? '<img src="' + dzEsc(src) + '" alt="">' : '<span class="dz-mq-plus">' + (has ? '✓' : '+') + '</span>') + '</button>' +
+        (noImg ? '' : '<div class="dz-mq-slotw"><button type="button" class="dz-mq-slot' + (src && !im.complete ? ' dz-mq-load' : '') + '" data-k="nvImgPick" data-v="' + who + '" aria-label="' + (has ? 'Change image' : 'Add image') + '">' + (src ? '<img src="' + dzEsc(src) + '" alt="">' : '<span class="dz-mq-plus">' + (has ? '✓' : '+') + '</span>') + '</button>' +
         (has ? '<button type="button" class="dz-mq-x" data-k="nvImgDel" data-v="' + who + '" aria-label="Remove image">×</button>' : '') + '<span class="dz-mq-cap">Image</span></div>') + '</div>' +
         (has && !noIcon ? '<div class="dz-hint">The image is shown instead of the icon.</div>' : ''); // [2026-11-04 18:52 | nav-hint-fix] no icon slot (brand-as-text designs) means nothing for the image to replace, so no hint
     }
@@ -30181,7 +30263,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         applyNavbar(block); nvSync(block);
         openNavbarDesign(block, pk.tab, pk.it, pk.top, pk.dg, pk.sub);
       }
-      imgPicker.open(pk.im, function() { back(true); }, function() { back(false); });
+      imgPicker.open(pk.im, function() { back(true); }, function() { dzAfterLoad(pk.im, function() { back(false); }); });
     });
   }
 
@@ -32125,8 +32207,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         while (y > x && !pbWc(s.charAt(y - 1))) y--;
         return s.slice(x, y).toLowerCase();
       }
-      // [2026-12-13 19:45 | editor-page-bar] changed: Printed pages is now Pages if printed, and its value says how it is worked out (500 words each).
-      // [2026-12-13 19:30 | editor-page-bar] changed: the Just for fun card has livelier figures (see pbSheetHtml); pbTrimCase is pbClean without the lower-casing, used to spot words in capitals.
+      // [2026-12-13 ??:?? | editor-page-bar] changed: Printed pages is now Pages if printed, and its value says how it is worked out (500 words each).
+      // [2026-12-13 ??:?? | editor-page-bar] changed: the Just for fun card has livelier figures (see pbSheetHtml); pbTrimCase is pbClean without the lower-casing, used to spot words in capitals.
+      // [2026-12-15 07:26 | editor-page-bar] changed: wording follows WORK LOG GUIDE 4B. Palindromes, Emoji and Pages if printed no longer use brackets for asides, the full-alphabet note says every letter, and the novel row reads Part of a 50,000-word novel.
       function pbTrimCase(s) {
         var x = 0, y = s.length;
         while (x < y && !pbWc(s.charAt(x))) x++;
@@ -32203,15 +32286,15 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
               ['Longest word', t.longest ? dzEsc(t.longest.length > 18 ? t.longest.slice(0, 17) + ell : t.longest) : none],
               ['Most used word', t.topN > 1 ? dzEsc(t.top) + ' (' + pbNum(t.topN) + ' times)' : none],
               ['Favourite letter', fav >= 0 ? String.fromCharCode(65 + fav) + ' (' + pbNum(t.letters[fav]) + ' times)' : none],
-              ['Alphabet used', used ? used + ' of 26' + (used === 26 ? ' \u2013 a pangram!' : '') : none],
+              ['Alphabet used', used ? used + ' of 26' + (used === 26 ? ', every letter!' : '') : none],
               ['Longest sentence', t.ls ? pbNum(t.ls) + (t.ls === 1 ? ' word' : ' words') : none],
-              ['Palindromes', t.pal ? pbNum(t.pal) + ' (' + dzEsc(t.palL.join(', ')) + (t.pal > 3 ? ', ' + ell : '') + ')' : none],
+              ['Palindromes', t.pal ? pbNum(t.pal) + ': ' + dzEsc(t.palL.join(', ')) + (t.pal > 3 ? ', ' + ell : '') : none],
               ['Words in capitals', pbNum(t.caps)],
               ['Question marks', pbNum(t.qs)], ['Exclamation marks', pbNum(t.ex)],
-              ['Emoji', pbNum(t.emo) + (t.emoTopN > 1 ? ' (most used ' + t.emoTop + ')' : '')],
+              ['Emoji', pbNum(t.emo) + (t.emoTopN > 1 ? ', most used ' + t.emoTop : '')],
               ['Tweets it would fill', !t.c ? '0' : t.c < 280 ? 'Under 1' : 'About ' + pbNum(Math.round(t.c / 28) / 10)],
-              ['Of a 50,000-word novel', !t.w ? '0%' : t.w < 25 ? 'Under 0.1%' : pbNum(Math.round(t.w / 50) / 10) + '%'],
-              ['Pages if printed', !t.w ? '0' : (pg < 1 ? 'Under 1' : 'About ' + pbNum(Math.round(pg * 10) / 10)) + ' (500 words each)']]));
+              ['Part of a 50,000-word novel', !t.w ? '0%' : t.w < 25 ? 'Under 0.1%' : pbNum(Math.round(t.w / 50) / 10) + '%'],
+              ['Pages if printed', !t.w ? '0' : (pg < 1 ? 'Under 1' : 'About ' + pbNum(Math.round(pg * 10) / 10)) + ' at 500 words a page']]));
         }
         return tab('This page', 'Page statistics', cur, 0) + tab('Whole note', 'Note statistics', all, pages.length);
       }
@@ -32657,7 +32740,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       b.innerHTML = iconOf(el) + '<span>' + labelOf(which, el).split('<').join('') + '</span>' + CARET;
       b.setAttribute('aria-label', (which === 'add' ? 'Add a block: ' : 'Format text: ') + labelOf(which, el));
     }
-    // [2026-12-13 19:05 | toolbar-menu] changed: the text cursor, selection handles and the copy/paste bubble no longer show over the menu lists. Same idea as the color picker: while a list is open the real selection is saved and cleared (a faint highlight stands in for it, with no markup touched), and it is put back when the list closes or an item is picked, so every item still acts on the same text or caret.
+    // [2026-12-13 ??:?? | toolbar-menu] changed: the text cursor, selection handles and the copy/paste bubble no longer show over the menu lists. Same idea as the color picker: while a list is open the real selection is saved and cleared (a faint highlight stands in for it, with no markup touched), and it is put back when the list closes or an item is picked, so every item still acts on the same text or caret.
     var held = null;
     function holdSel() {
       try {
@@ -32805,7 +32888,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
 
     document.addEventListener('selectionchange', function() {
-      // [2026-12-13 19:05 | toolbar-menu] changed: while a toolbar menu list is open its selection is parked on purpose (see holdSel), so the bar must not swap.
+      // [2026-12-13 ??:?? | toolbar-menu] changed: while a toolbar menu list is open its selection is parked on purpose (see holdSel), so the bar must not swap.
       if (window.__nbTbHold) return;
       var sel = window.getSelection();
       if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
