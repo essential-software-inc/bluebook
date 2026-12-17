@@ -215,19 +215,44 @@ jobs:
                   getBridge().getWebView().addJavascriptInterface(new Object() {
                       @android.webkit.JavascriptInterface
                       public String saveToDownloads(final String path, final String name, final String mime) {
+                          return nbSave(path, name, mime, "");
+                      }
+                      // [2026-12-17 | file-folders] same save, into Downloads/Bluebook/<folder> (PDFs, Backups). The page calls this when it exists.
+                      @android.webkit.JavascriptInterface
+                      public String saveToDownloadsIn(final String path, final String name, final String mime, final String folder) {
+                          return nbSave(path, name, mime, folder);
+                      }
+                      private String nbSave(final String path, final String name, final String mime, final String folder) {
                           try {
                               if (android.os.Build.VERSION.SDK_INT < 29) return "ERR:unsupported";
                               String p = path.startsWith("file://") ? android.net.Uri.parse(path).getPath() : path;
                               java.io.File src = new java.io.File(p);
                               String cache = MainActivity.this.getCacheDir().getCanonicalPath();
                               if (!src.getCanonicalPath().startsWith(cache + java.io.File.separator)) return "ERR:path";
-                              String safeName = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                              // [2026-12-17 | file-names] changed: the name keeps its original text (spaces, accents, other scripts, emoji). Only characters a file name cannot hold become a space.
+                              StringBuilder nb = new StringBuilder();
+                              for (int i = 0; i < name.length(); i++) {
+                                  char c = name.charAt(i);
+                                  boolean bad = c < 32 || c == 127 || c == 34 || c == 47 || c == 92 || "<>:|?*".indexOf(c) >= 0;
+                                  nb.append(bad ? ' ' : c);
+                              }
+                              String safeName = nb.toString().trim();
+                              if (safeName.length() == 0) safeName = "Bluebook file";
+                              // folder: letters, digits and spaces only, so it can never climb out of Downloads/Bluebook
+                              StringBuilder fb = new StringBuilder();
+                              String fo = folder == null ? "" : folder;
+                              for (int i = 0; i < fo.length(); i++) {
+                                  char c = fo.charAt(i);
+                                  if (Character.isLetterOrDigit(c) || c == ' ') fb.append(c);
+                              }
+                              String sub = fb.toString().trim();
+                              String rel = android.os.Environment.DIRECTORY_DOWNLOADS + "/Bluebook" + (sub.length() > 0 ? "/" + sub : "");
                               // [2026-12-17 15:14 | pdf-name] changed: PDFs keep their type, so Android no longer adds .json to the name
                               String safeMime = "text/html".equals(mime) || "application/pdf".equals(mime) ? mime : "application/json";
                               android.content.ContentValues v = new android.content.ContentValues();
                               v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safeName);
                               v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, safeMime);
-                              v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Bluebook");
+                              v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, rel);
                               android.net.Uri u = MainActivity.this.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                               if (u == null) return "ERR:insert";
                               java.io.InputStream in = new java.io.FileInputStream(src);
