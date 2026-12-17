@@ -222,7 +222,8 @@ jobs:
                               String cache = MainActivity.this.getCacheDir().getCanonicalPath();
                               if (!src.getCanonicalPath().startsWith(cache + java.io.File.separator)) return "ERR:path";
                               String safeName = name.replaceAll("[^A-Za-z0-9._-]", "_");
-                              String safeMime = "text/html".equals(mime) ? "text/html" : "application/json";
+                              // [2026-12-17 15:14 | pdf-name] changed: PDFs keep their type, so Android no longer adds .json to the name
+                              String safeMime = "text/html".equals(mime) || "application/pdf".equals(mime) ? mime : "application/json";
                               android.content.ContentValues v = new android.content.ContentValues();
                               v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safeName);
                               v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, safeMime);
