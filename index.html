@@ -8781,7 +8781,8 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <ul>
         <li>Publish any note as a web page with your own address</li>
         <!-- [2026-12-17 07:20 | pdf-name] About names the PDF export -->
-        <li>Save any note as a <strong>PDF</strong>. Open the preview with the eye button, then tap the PDF button beside it. Choose the page size, portrait or landscape, and how wide the margins are. Tap Preview to see where each page starts and ends. Pages are saved as pictures, so you can&rsquo;t select the text, and videos show as grey boxes.</li>
+        <!-- [2026-12-17 15:11 | pdf-name] changed: bullet cut to one line, like the ones around it -->
+        <li>Save any note as a <strong>PDF</strong> in the paper size you like</li>
         <li>Show it in the <strong>Stories</strong> strip, where it stays for 24 hours</li>
         <li>Let people <strong>like</strong>, <strong>comment on</strong> and <strong>subscribe</strong> to you. Subscribers get your notes in their Subscribed feed.</li>
         <li>Turn comments on, hide them, or disable new ones, for a single page or all of your pages at once</li>
@@ -20713,6 +20714,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-17 15:11 | topics: pdf-name | AI: Claude (chat) | About PDF bullet cut to one line
+       Start state
+         PDF export works on the phone, but the saved name gets .json added.
+       Work done
+         About (Share and grow): the PDF bullet is now one short line.
+       Found
+         [15:14] The .json came from NbFiles.saveToDownloads in .github/workflows/android-freemium.yml, which saved anything
+         but HTML as JSON. Fixed there for PDF. The same method still turns spaces and non-English letters in names into _.
+       Untested
+         Not opened on a phone.
+
      SESSION 2026-12-17 | topics: pdf-fix | AI: Claude (chat) | Export as PDF and Preview the pages work again; the page fits the paper
        Start state
          Both Export PDF and Preview the pages answered Could not make the PDF here (or preview the pages here) on the phone.
