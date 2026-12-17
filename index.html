@@ -12476,6 +12476,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 [data-pdf-go].nb-morphing,[data-pdf-prev].nb-morphing{overflow:hidden;white-space:nowrap !important}
 [data-pdf-prev]:disabled{opacity:.45;pointer-events:none}
 [data-pdf-prev][aria-busy="true"]:disabled{opacity:.6}
+/* [2026-12-17 23:37 | pdf-progress] progress on the PDF sheet: a bar, the stage, and which page and sheet it is on. */
+.nb-pdf-prog{margin:0 0 .6rem}
+.nb-pdf-prog[hidden],.nb-pdf-sub[hidden]{display:none}
+.nb-pdf-bar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}
+.nb-pdf-bar>i{display:block;height:100%;width:0;border-radius:3px;background:#5b5bd6;transition:width .25s ease}
+.nb-pdf-stage{margin-top:.45rem;text-align:center;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums}
+.nb-pdf-sub{margin-top:.1rem;text-align:center}
+@media (prefers-reduced-motion:reduce){.nb-pdf-bar>i{transition:none}}
 .img-pick-cancel{width:100%;text-align:center;border:1px solid #e5e5e0;border-radius:10px;background:#fff;color:#8f8f89;font-size:.85rem;font-weight:600;padding:.6rem 0;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s}
 /* [2026-12-16 19:48 | alt-text-sheet] the one-line help under Describe this image. No shared class fits: .dz-hint is smaller, lighter and has no bottom space. */
 .cv-alt-hint{margin:0 0 .6rem;font-size:.85rem;line-height:1.4;color:#6b6b66}
@@ -20722,6 +20730,23 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-17 23:37 | topics: pdf-text, pdf-scope, pdf-progress | AI: Claude (chat) | PDF text layer placed more exactly; export sheet: all pages or this page, page count, stage and progress
+       Start state
+         index.html as uploaded (after the pdf-text entry below). Words were placed from one box each and some could not be found or selected. The sheet did not say how many pages it would save or what stage it was at.
+       Work done
+         pdf-text: found with a test note in headless Chromium, comparing the invisible words with the picture. Causes fixed: (1) a word over two or more lines used only its first line (long words, links, text without spaces), now one piece per line; (2) each word was one letter short because its space was counted in its width, now the space is its own run; (3) text was 80% of the word's height and sat low, now full height; (4) soft hyphens made a search miss the word, now dropped, and upper or lower case follows the page; (5) the measuring frame was 800px tall but each sheet was drawn at its own height, so a block sized in vh pushed every word below it onto the wrong sheet, now both use one sheet's height; (6) the frame could show a scroll bar and lay the page out narrower than it is drawn, now off; (7) words below or above the page were lost, now the first and last sheet take them; (8) a link that wraps gets an area per line.
+         pdf-scope: Pages choice (All N pages or This page only) when the note has more than one page, with a line saying what will be saved. Saved in nbPdfOpts.scope.
+         pdf-progress: the export checks every page first, then draws, so the sheet shows a bar, the stage, and Drawing sheet i of n counted over the whole note, plus Page p of N. The sheet stays open until the file is saved.
+       Removed
+         nbPdfPages (replaced by nbPdfPlanPage and the two steps in nbPdfBuild).
+       Fixed after the first entry (23:58)
+         pdf-fonts: font families are gathered from every page while it is on screen, so a font used only on another page is kept. pdf-outline: Preview copies the page with the same wrapping as the export, so its page breaks match. pdf-text: the pieces of a word that wraps carry the whole word as ActualText, so a search or copy gets it in one piece (checked with pdftotext only, other viewers differ). The old comment saying the text cannot be selected was corrected.
+       Untested
+         Not run on a phone or in the real app. Preview with the new wrapping was not run at all. Run in desktop Chromium on a mock note only: wrapped words, text without spaces, upper case, soft hyphens, a vh block, three pages, current page only. The sheet itself (layout, words) was not looked at on a screen. Check on a phone: search and select in the saved PDF, the Pages choice, the bar and lines.
+       Depends on
+         This file only. Worker not touched. Nothing collected or kept, so WORK LOG GUIDE 4A is not needed.
+
+  /* =====================================================================
      SESSION 2026-12-17 23:03 | topics: pdf-fix, pdf-text | AI: Claude (chat) | PDF export: animated blocks, all pages, rows and carousels; selectable text and links
        Start state
          index.html as uploaded. Blocks with an entrance animation exported blank (drawn at the first frame); only the open page was exported; sideways rows, carousels,
@@ -22228,6 +22253,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        pdf-text  the invisible words and links over the PDF picture (this app only)
+        pdf-scope  PDF export of all pages or only the open page (this app only)
+        pdf-progress  the bar and stage lines on the PDF sheet (this app only)
         pdf-outline  Preview on the PDF sheet: dashed page boxes on the note and the X that closes them (this app only)
         pdf-name  the PDF export file name taken from the note's first heading or first line (this app only)
         alt-text-sheet     the Describe this image sheet and the ALT handle on image and carousel blocks (this app only)
@@ -32097,11 +32125,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // allows (never wider than the page's own 640px column, then scaled up to fill the paper), cut between blocks where it can, and drawn page by page
   // into a PDF of pictures. It needs no library: a copy of the page and the styles it uses (only the fonts it uses) is drawn through an SVG picture
   // into a canvas, and the canvases are written out as JPEG pages by a small PDF writer below. Text in the PDF is part of the picture, so it can't be
-  // selected. Embedded media (YouTube, Spotify) and video are left as grey boxes. Saving goes through the app page (nbSaveFile).
+  // selected. [2026-12-17 23:58 | pdf-text] out of date: invisible words now sit over the picture (see nbPdfLayer and nbPdfWrite) so it can be searched and selected. Embedded media (YouTube, Spotify) and video are left as grey boxes. Saving goes through the app page (nbSaveFile).
   var NB_PDF_NL = String.fromCharCode(10);
   var NB_PDF_SIZES = [['a3', 'A3', 297, 420], ['a4', 'A4', 210, 297], ['a5', 'A5', 148, 210], ['b5', 'B5', 176, 250], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['tabloid', 'Tabloid', 279.4, 431.8]];
   var NB_PDF_MARGINS = [['0', 'None'], ['10', 'Narrow'], ['20', 'Normal'], ['30', 'Wide']];
-  var nbPdfOpts = { size: 'a4', orient: 'portrait', margin: '20', bg: 'keep' };
+  // [2026-12-17 23:37 | pdf-scope] scope: 'all' saves every page of the note, 'current' only the page that is open.
+  var nbPdfOpts = { size: 'a4', orient: 'portrait', margin: '20', bg: 'keep', scope: 'all' };
   try {
     var nbPdfSaved = JSON.parse(localStorage.getItem('nbPdfOpts') || 'null');
     if (nbPdfSaved) {
@@ -32109,6 +32138,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (nbPdfSaved.orient === 'landscape') nbPdfOpts.orient = 'landscape';
       if (NB_PDF_MARGINS.some(function(m) { return m[0] === nbPdfSaved.margin; })) nbPdfOpts.margin = nbPdfSaved.margin;
       if (nbPdfSaved.bg === 'white') nbPdfOpts.bg = 'white';
+      if (nbPdfSaved.scope === 'current') nbPdfOpts.scope = 'current';
     }
   } catch (e) {}
   // [2026-12-17 | pdf-fix] The page is drawn at the width it has on screen (some notes place their blocks at fixed spots for that width, so a wider layout left them in a narrow strip) and scaled to fill the paper's width.
@@ -32220,12 +32250,16 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     return Promise.all(jobs).then(function() { return { el: c, live: live }; });
   }
   // The styles the copy needs. Fonts are the heavy part (each one is a data: address), so only the families the page really uses go in.
-  function nbPdfCss(live) {
-    var fams = {}, out = [];
+  // [2026-12-17 23:58 | pdf-fonts] changed: the font families are gathered by nbPdfFams while each page is on screen and passed in, so a font used only on another page of the note is kept in the copy.
+  function nbPdfFams(live, fams) {
     Array.prototype.forEach.call(live.querySelectorAll('*'), function(el) {
       var f = getComputedStyle(el).fontFamily || '';
       f.split(',').forEach(function(n) { fams[n.split('"').join('').split("'").join('').trim().toLowerCase()] = 1; });
     });
+    return fams;
+  }
+  function nbPdfCss(live, more) {
+    var fams = nbPdfFams(live, more || {}), out = [];
     Array.prototype.forEach.call(document.styleSheets, function(ss) {
       var rules, mt = ss.media ? ss.media.mediaText : '';
       if (ss.disabled || mt === 'print' || mt === 'not all') return;
@@ -32271,34 +32305,86 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   }
   // Lays the page out in a hidden frame as wide as the PDF will draw it, and reports its height, where each block ends and the page colour.
   // [2026-12-17 ??:?? | pdf-text] where each word and link sits on the drawn page, for the invisible layer over the picture.
+  // [2026-12-17 23:37 | pdf-text] changed: a word that runs over two or more lines (a long link, a break inside a word, a sentence in a language written without spaces) now gets one piece per line. Before, only its first line was used and the whole word was squeezed into it. Soft hyphens and zero width marks are left out so a search still finds the word. Upper and lower case follow the page. Words are kept without the space after them (nbPdfWrite adds it). A link that wraps gets one area per line. Positions are measured from the top left of the frame, which is where the picture starts.
   function nbPdfLayer(doc, br) {
     var words = [], links = [], root = doc.getElementById('cv-canvas') || doc.body, win = doc.defaultView;
-    var tw = doc.createTreeWalker(root, 4), n, m, re, rg = doc.createRange(), r;
-    function shown(el) { for (; el && el !== root; el = el.parentElement) { var s = win.getComputedStyle(el); if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return false; } return true; }
+    var tw = doc.createTreeWalker(root, 4), n, m, re, rg = doc.createRange(), rs, par, tt, pieces, ox = br ? br.left : 0, oy = br ? br.top : 0;
+    var shownMemo = new Map(), seeMemo = new Map(), gid = 0, full = '';
+    var SEP = String.fromCharCode(32, 9, 10, 12, 13, 160, 8194, 8195, 8201, 8239, 12288);
+    var DROP = new RegExp('[' + String.fromCharCode(173, 8203, 8204, 8288, 65279) + ']', 'g');
+    function shown(el) {
+      var s, ok;
+      if (!el || el === root) return true;
+      if (shownMemo.has(el)) return shownMemo.get(el);
+      s = win.getComputedStyle(el);
+      ok = s.display !== 'none' && s.opacity !== '0' && shown(el.parentElement);
+      shownMemo.set(el, ok);
+      return ok;
+    }
+    function seen(el) {
+      var v;
+      if (!seeMemo.has(el)) { v = win.getComputedStyle(el).visibility; seeMemo.set(el, v !== 'hidden' && v !== 'collapse'); }
+      return seeMemo.get(el);
+    }
+    function piece(raw, q) { return { s: raw, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height }; }
+    // One piece per line for a word that wraps: every character is placed and the ones on the same line are joined.
+    function perLine(nd, a, b) {
+      var out = [], cur = null, i = a, len, cp, q, ch, left, right;
+      while (i < b) {
+        cp = nd.nodeValue.charCodeAt(i);
+        len = cp >= 55296 && cp < 56320 && i + 1 < b ? 2 : 1;
+        ch = nd.nodeValue.slice(i, i + len);
+        rg.setStart(nd, i); rg.setEnd(nd, i + len);
+        q = rg.getClientRects()[0];
+        i += len;
+        if (!q || q.height < 1) { if (cur) cur.s += ch; continue; }
+        if (cur && Math.abs((q.top - oy + q.height / 2) - (cur.y + cur.h / 2)) < cur.h * 0.5) {
+          left = Math.min(cur.x, q.left - ox); right = Math.max(cur.x + cur.w, q.right - ox);
+          cur.x = left; cur.w = right - left; cur.s += ch;
+        } else { cur = piece(ch, q); out.push(cur); }
+      }
+      return out;
+    }
+    function keep(p) {
+      var s = p.s.replace(DROP, '');
+      if (tt === 'uppercase') s = s.toUpperCase(); else if (tt === 'lowercase') s = s.toLowerCase();
+      if (s && p.w > 0.1) { p.s = s; words.push(p); }
+    }
     while ((n = tw.nextNode())) {
-      if (!n.parentElement || n.parentElement.closest('style,script,select') || !shown(n.parentElement)) continue;
-      re = new RegExp('[^ ' + String.fromCharCode(9, 10, 13, 160) + ']+', 'g');
+      par = n.parentElement;
+      if (!par || par.closest('style,script,noscript,select') || !shown(par) || !seen(par)) continue;
+      tt = win.getComputedStyle(par).textTransform;
+      re = new RegExp('[^' + SEP + ']+', 'g');
       while ((m = re.exec(n.nodeValue))) {
         rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
-        r = rg.getClientRects()[0];
-        if (r && r.width > 1 && r.height > 1) words.push({ s: m[0] + ' ', x: r.left - br.left, y: r.top - br.top, w: r.width, h: r.height });
+        rs = Array.prototype.filter.call(rg.getClientRects(), function(q) { return q.height > 1 && q.width > 0.1; });
+        if (rs.length === 1) pieces = [piece(m[0], rs[0])];
+        else if (rs.length > 1) pieces = perLine(n, m.index, m.index + m[0].length);
+        else continue;
+        if (pieces.length > 1) { gid++; full = m[0].replace(DROP, ''); if (tt === 'uppercase') full = full.toUpperCase(); else if (tt === 'lowercase') full = full.toLowerCase(); pieces.forEach(function(q) { q.grp = gid; q.full = full; }); }
+        pieces.forEach(keep);
       }
     }
     Array.prototype.forEach.call(root.querySelectorAll('a[href],[data-href],[data-act="page"][data-pg]'), function(a) {
-      var pg = a.getAttribute('data-act') === 'page' ? a.getAttribute('data-pg') : '', u = a.getAttribute('href') || a.getAttribute('data-href') || '', q = a.getBoundingClientRect();
+      var pg = a.getAttribute('data-act') === 'page' ? a.getAttribute('data-pg') : '', u = a.getAttribute('href') || a.getAttribute('data-href') || '';
       if (!pg && !/^(https?:|mailto:|tel:)/i.test(u)) return;
-      if (q.width > 1 && q.height > 1 && shown(a)) links.push({ pg: pg, u: u, x: q.left - br.left, y: q.top - br.top, w: q.width, h: q.height });
+      if (!shown(a) || !seen(a)) return;
+      Array.prototype.forEach.call(a.getClientRects(), function(q) {
+        if (q.width > 1 && q.height > 1) links.push({ pg: pg, u: u, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height });
+      });
     });
     return { words: words, links: links };
   }
-  function nbPdfMeasure(d, colW) {
+  // [2026-12-17 23:37 | pdf-text] changed: the frame is as tall as one sheet of paper (vh), the same height the picture is drawn at. Before it was 800px here and the height of each cut when drawn, so a block sized in vh (a tall banner, a full screen block) came out a different height and every word below it landed on the wrong sheet.
+  function nbPdfMeasure(d, colW, vh) {
     return new Promise(function(resolve, reject) {
       var fr = document.createElement('iframe'), gone = false;
       function finish(fn, v) { if (gone) return; gone = true; try { fr.remove(); } catch (e) {} fn(v); }
       fr.setAttribute('sandbox', 'allow-same-origin');
+      fr.setAttribute('scrolling', 'no');
       fr.setAttribute('aria-hidden', 'true');
       fr.setAttribute('tabindex', '-1');
-      fr.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + colW + 'px;height:800px;border:0;visibility:hidden;pointer-events:none';
+      fr.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + colW + 'px;height:' + (vh || 800) + 'px;border:0;visibility:hidden;pointer-events:none';
       fr.onload = function() {
         var doc = fr.contentDocument;
         if (!doc || !doc.body) { finish(reject, new Error('measure')); return; }
@@ -32313,16 +32399,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
               var win = doc.defaultView;
               if (!win) { finish(reject, new Error('measure')); return; }
               var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = win.getComputedStyle(doc.body).backgroundColor, nums;
-              if (cv) Array.prototype.forEach.call(cv.children, function(b) { var r = b.getBoundingClientRect(); if (r.height > 0) ends.push(r.bottom - br.top); });
+              if (cv) Array.prototype.forEach.call(cv.children, function(b) { var r = b.getBoundingClientRect(); if (r.height > 0) ends.push(r.bottom); });
               nums = String(bg).match(/[0-9.]+/g) || [];
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = win.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) nums = [255, 255, 255];
-              finish(resolve, { layer: nbPdfLayer(doc, br), total: Math.max(1, Math.ceil(br.height)), ends: ends, rgb: [+nums[0], +nums[1], +nums[2]], top: cv ? cv.getBoundingClientRect().top - br.top : 0 });
+              finish(resolve, { layer: nbPdfLayer(doc, null), total: Math.max(1, Math.ceil(br.bottom)), ends: ends, rgb: [+nums[0], +nums[1], +nums[2]], top: cv ? cv.getBoundingClientRect().top : 0 });
             } catch (e) { finish(reject, e); }
           }, 150);
         });
       };
-      fr.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML;
+      // [2026-12-17 23:37 | pdf-text] the frame has no scroll bar of its own: a bar takes room from the page, so the page laid out narrower here than it is drawn and every word sat a little off.
+      fr.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML.replace('<head>', '<head><style>html{overflow:hidden!important}</style>');
       document.body.appendChild(fr);
       setTimeout(function() { finish(reject, new Error('measure timeout')); }, 20000);
     });
@@ -32339,11 +32426,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     cuts.push(total);
     return cuts;
   }
-  function nbPdfPage(xml, d, colW, total, y0, h, pxW, pxH, rgb) {
+  // [2026-12-17 23:37 | pdf-text] changed: vh is the height of one sheet (what the frame was measured at). The picture is drawn that tall from y0 and the canvas keeps the top h of it, so viewport units mean the same thing here as when the words were measured.
+  function nbPdfPage(xml, d, colW, total, y0, h, pxW, pxH, rgb, vh) {
     return new Promise(function(resolve, reject) {
       var attrs = '';
       Array.prototype.forEach.call(document.documentElement.attributes, function(a) { if (a.name !== 'class' && a.name !== 'style' && a.name !== 'xmlns') attrs += ' ' + a.name + '="' + nbPdfEsc(a.value) + '"'; });
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg"' + attrs + ' width="' + colW + '" height="' + h + '" viewBox="0 ' + y0 + ' ' + colW + ' ' + h + '"><foreignObject x="0" y="0" width="' + colW + '" height="' + total + '">' + xml + '</foreignObject></svg>';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg"' + attrs + ' width="' + colW + '" height="' + vh + '" viewBox="0 ' + y0 + ' ' + colW + ' ' + vh + '"><foreignObject x="0" y="0" width="' + colW + '" height="' + total + '">' + xml + '</foreignObject></svg>';
       var fr = new FileReader();
       fr.onerror = function() { reject(new Error('read')); };
       fr.onload = function() {
@@ -32357,7 +32445,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
               cx = cv.getContext('2d');
               cx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
               cx.fillRect(0, 0, pxW, pxH);
-              cx.drawImage(img, 0, 0, pxW, pxH);
+              cx.drawImage(img, 0, 0, pxW, Math.round(vh * pxW / colW));
               cv.toBlob(function(b) {
                 if (!b) { reject(new Error('jpeg')); return; }
                 var r2 = new FileReader();
@@ -32381,6 +32469,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var codes = new Map(), chars = [], font = n + 1, extra = n + 5;
     var annots = [];
     function hex(v) { return ('000' + v.toString(16)).slice(-4); }
+    function u16(t) { var r = 'FEFF', q; for (q = 0; q < t.length; q++) r += hex(t.charCodeAt(q)); return r; }
     function enc(s) { return Array.from(s).map(function(c) { var v = codes.get(c); if (!v) { if (chars.length >= 65535) return ''; chars.push(c); v = chars.length; codes.set(c, v); } return hex(v); }).join(''); }
     function obj(id, body) { offs[id] = len; put(id + ' 0 obj' + NB_PDF_NL + body + NB_PDF_NL + 'endobj' + NB_PDF_NL); }
     function put(x) {
@@ -32399,11 +32488,22 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var pid = 3 + k * 3, cid = pid + 1, iid = pid + 2;
       var content = 'q' + NL + f2(rgb[0] / 255) + ' ' + f2(rgb[1] / 255) + ' ' + f2(rgb[2] / 255) + ' rg 0 0 ' + f2(wPt) + ' ' + f2(hPt) + ' re f' + NL + 'q ' + f2(p.iw) + ' 0 0 ' + f2(p.ih) + ' ' + f2(p.x) + ' ' + f2(p.y) + ' cm /Im0 Do Q' + NL + 'Q' + NL;
       content += 'BT 3 Tr' + NL;
-      (p.words || []).forEach(function(w) {
-        var size = w.h * p.k * 0.8, hx = enc(w.s), cnt = hx.length / 4;
-        if (!cnt) return;
-        content += '/F0 ' + f2(size) + ' Tf ' + f2(w.w * p.k / (cnt * size) * 100) + ' Tz 1 0 0 1 ' + f2(p.x + w.x * p.k) + ' ' + f2(p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k) + ' Tm <' + hx + '> Tj' + NL;
-      });
+      // [2026-12-17 23:37 | pdf-text] changed: the text is as tall as the word's own box (it was 80% of it) and as wide as the word without its space (the space used to be counted in the width, so every word came out a little short). Each word is one run. The space after it is its own run, as wide as the gap to the next word on the line, and none is written where the next word touches this one (two parts of one word), so a search for the whole word still works.
+      // [2026-12-17 23:58 | pdf-text] changed: the pieces of a word that wraps are wrapped in one marked span that carries the whole word as its ActualText, so a search or a copy gets the word in one piece where the viewer reads it.
+      var ws = p.words || [], wi, inGrp = 0;
+      for (wi = 0; wi < ws.length; wi++) {
+        var w = ws[wi], nx = ws[wi + 1], hx = enc(w.s), cnt = hx.length / 4, size = w.h * p.k, wx, wy, same, gap, sw;
+        if (!cnt || !(size > 0) || !(w.w > 0)) continue;
+        if (inGrp && w.grp !== inGrp) { content += 'EMC' + NL; inGrp = 0; }
+        if (w.grp && !inGrp) { content += '/Span <</ActualText <' + u16(w.full) + '>>> BDC' + NL; inGrp = w.grp; }
+        wx = p.x + w.x * p.k; wy = p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k;
+        content += '/F0 ' + f2(size) + ' Tf ' + f2(w.w * p.k / (cnt * size) * 100) + ' Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hx + '> Tj' + NL;
+        same = nx && Math.abs((nx.y + nx.h / 2) - (w.y + w.h / 2)) < Math.min(w.h, nx.h) * 0.5;
+        gap = same ? nx.x - (w.x + w.w) : -1;
+        sw = same && gap > -w.h * 0.3 ? (gap >= w.h * 0.1 ? gap : 0) : w.h * 0.25;
+        if (sw > 0) content += '/F0 ' + f2(size) + ' Tf ' + f2(sw * p.k / size * 100) + ' Tz 1 0 0 1 ' + f2(wx + w.w * p.k) + ' ' + f2(wy) + ' Tm <' + enc(' ') + '> Tj' + NL;
+      }
+      if (inGrp) content += 'EMC' + NL;
       content += 'ET' + NL;
       var ann = [];
       (p.links || []).forEach(function(l) {
@@ -32436,46 +32536,34 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     put('trailer' + NL + '<< /Size ' + (n + 1) + ' /Root 1 0 R >>' + NL + 'startxref' + NL + xr + NL + '%%EOF' + NL);
     return new Blob(parts, { type: 'application/pdf' });
   }
-  function nbPdfPages(o, progress, cancelled, c) {
+  // [2026-12-17 23:37 | pdf-scope] the pages of the note in the order they are exported (Home first) and the one that is open now. The sheet and the export both ask here, so the count on the sheet is the count that is saved.
+  function nbPdfPageList() {
+    var canvas = document.getElementById('cv-canvas'), cur = canvas.getAttribute('data-nb-page') || 'home', ids = ['home'];
+    Array.prototype.forEach.call(canvas.querySelectorAll(':scope > .nb-pg'), function(b) { var id = b.getAttribute('data-pid'); if (id && ids.indexOf(id) < 0) ids.push(id); });
+    if (ids.indexOf(cur) < 0) ids.push(cur);
+    return { cur: cur, ids: ids };
+  }
+  // [2026-12-17 23:37 | pdf-progress] lays out one page of the note in the hidden frame and works out where each sheet of paper ends. Nothing is drawn here, so every page can be checked before the first sheet is drawn and the sheet can say how many sheets there will be.
+  function nbPdfPlanPage(o, c, css) {
     var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
     if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
-    var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k, cl, d, xml, css;
-    progress(0, 0);
-    return Promise.resolve(c).then(function(c) {
-      cl = c;
-      css = nbPdfCss(c.live);
-      d = nbPdfDoc(c, o, colW, css);
-      return nbPdfMeasure(d, colW);
-    }).then(function(m) {
-      if (cancelled()) throw new Error('cancelled');
-      var cuts = nbPdfCuts(m.total, m.ends, H), n = cuts.length - 1, pxW = Math.min(2400, Math.round(cwPt / 72 * 150)), out = [], chain = Promise.resolve();
-      if (n > 150) throw new Error('too long');
-      xml = nbPdfXml(d);
-      for (var i = 0; i < n; i++) (function(i) {
-        chain = chain.then(function() {
-          if (cancelled()) throw new Error('cancelled');
-          var y0 = cuts[i], h = cuts[i + 1] - y0, pxH = Math.max(1, Math.round(h * pxW / colW));
-          progress(i + 1, n);
-          return nbPdfPage(xml, d, colW, m.total, y0, h, pxW, pxH, m.rgb).then(function(jpeg) {
-            var on = function(a) { var c = a.y + a.h / 2; return c >= y0 && c < y0 + h; };
-            out.push({ words: m.layer.words.filter(on), links: m.layer.links.filter(on), y0: y0, k: k, jpeg: jpeg, w: pxW, h: pxH, x: g.mPt, y: g.hPt - g.mPt - h * k, iw: cwPt, ih: h * k });
-          });
-        });
-      })(i);
-      return chain.then(function() { return { pages: out, rgb: o.bg === 'white' ? [255, 255, 255] : m.rgb }; });
+    var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k;
+    return nbPdfMeasure(nbPdfDoc(c, o, colW, css), colW, H).then(function(m) {
+      var cuts = nbPdfCuts(m.total, m.ends, H);
+      if (cuts.length - 1 > 150) throw new Error('too long');
+      return { c: c, m: m, cuts: cuts, n: cuts.length - 1, k: k, colW: colW, cwPt: cwPt, H: H };
     });
   }
   // [2026-12-17 23:03 | pdf-fix] every page of the note is exported, Home first, each starting on a new sheet. Each is shown and copied in one go (no await in between), then the page that was open comes back.
+  // [2026-12-17 23:37 | pdf-scope] changed: o.scope 'current' exports only the open page. The work is now in two steps so the sheet can show real progress: every page is checked first (stage measure), then the sheets are drawn (stage draw), then the file is written (stage build). progress gets { stage, pg, pgN, i, n } where i of n counts sheets over the whole note. This replaces nbPdfPages, which restarted its count on every page.
   function nbPdfBuild(o, progress, cancelled) {
-    var canvas = document.getElementById('cv-canvas'), scr = document.getElementById('cv-canvas-scroll');
-    var cur = canvas.getAttribute('data-nb-page') || 'home', top = scr ? scr.scrollTop : 0, winY = window.pageYOffset, ids = ['home'], clones;
-    Array.prototype.forEach.call(canvas.querySelectorAll(':scope > .nb-pg'), function(b) { var id = b.getAttribute('data-pid'); if (id && ids.indexOf(id) < 0) ids.push(id); });
-    if (ids.indexOf(cur) < 0) ids.push(cur);
-    var un = document.createElement('style');
+    var scr = document.getElementById('cv-canvas-scroll'), pl = nbPdfPageList(), cur = pl.cur, ids = o.scope === 'current' ? [cur] : pl.ids;
+    var top = scr ? scr.scrollTop : 0, winY = window.pageYOffset, clones, fams = {}, un = document.createElement('style');
+    progress({ stage: 'prepare', pgN: ids.length });
     un.textContent = NB_PDF_UNROLL;
     document.head.appendChild(un);
     try {
-      clones = ids.map(function(id) { if (ids.length > 1) pgSwitch(id); layoutClassicCanvas(); return nbPdfClone(); });
+      clones = ids.map(function(id) { if (ids.length > 1) pgSwitch(id); layoutClassicCanvas(); nbPdfFams(document.getElementById('cv-canvas'), fams); return nbPdfClone(); });
     } finally {
       un.remove();
       if (ids.length > 1) pgSwitch(cur);
@@ -32483,14 +32571,43 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (scr) scr.scrollTop = top;
       window.scrollTo(0, winY);
     }
-    var all = [], starts = {}, rgb, g = nbPdfGeom(o), chain = Promise.all(clones);
-    return chain.then(function(list) {
-      return list.reduce(function(p, c, i) {
+    var g = nbPdfGeom(o), plans = [], css = '', all = [], starts = {}, total = 0;
+    return Promise.all(clones).then(function(list) {
+      css = nbPdfCss(list[0].live, fams);
+      return list.reduce(function(p, c, j) {
         return p.then(function() {
-          return nbPdfPages(o, function(n, m) { progress(n, m); }, cancelled, c).then(function(r) { starts[ids[i]] = all.length; all = all.concat(r.pages); rgb = rgb || r.rgb; });
+          if (cancelled()) throw new Error('cancelled');
+          progress({ stage: 'measure', pg: j + 1, pgN: list.length });
+          return nbPdfPlanPage(o, c, css).then(function(pp) { plans.push(pp); total += pp.n; });
         });
       }, Promise.resolve());
-    }).then(function() { return nbPdfWrite(all, g.wPt, g.hPt, rgb, starts); });
+    }).then(function() {
+      return plans.reduce(function(p, pp, j) {
+        return p.then(function() {
+          var d = nbPdfDoc(pp.c, o, pp.colW, css), xml = nbPdfXml(d), pxW = Math.min(2400, Math.round(pp.cwPt / 72 * 150)), chain = Promise.resolve();
+          starts[ids[j]] = all.length;
+          for (var i = 0; i < pp.n; i++) (function(i) {
+            chain = chain.then(function() {
+              if (cancelled()) throw new Error('cancelled');
+              var y0 = pp.cuts[i], h = pp.cuts[i + 1] - y0, pxH = Math.max(1, Math.round(h * pxW / pp.colW));
+              progress({ stage: 'draw', pg: j + 1, pgN: plans.length, i: all.length + 1, n: total });
+              return nbPdfPage(xml, d, pp.colW, pp.m.total, y0, h, pxW, pxH, pp.m.rgb, pp.H).then(function(jpeg) {
+                // The first sheet of a page takes any word that sits above it and the last takes any word below it, so nothing that spilled past the page is lost.
+                var on = function(a) { var mid = a.y + a.h / 2; return (i === 0 || mid >= y0) && (i === pp.n - 1 || mid < y0 + h); };
+                all.push({ words: pp.m.layer.words.filter(on), links: pp.m.layer.links.filter(on), y0: y0, k: pp.k, jpeg: jpeg, w: pxW, h: pxH, x: g.mPt, y: g.hPt - g.mPt - h * pp.k, iw: pp.cwPt, ih: h * pp.k });
+              });
+            });
+          })(i);
+          return chain;
+        });
+      }, Promise.resolve());
+    }).then(function() {
+      if (cancelled()) throw new Error('cancelled');
+      progress({ stage: 'build' });
+      return new Promise(function(res, rej) {
+        setTimeout(function() { try { res(nbPdfWrite(all, g.wPt, g.hPt, o.bg === 'white' ? [255, 255, 255] : plans[0].m.rgb, starts)); } catch (e) { rej(e); } }, 40);
+      });
+    });
   }
   // [2026-12-17 06:59 | pdf-outline] Preview on the PDF sheet: works out where each page would stop (the same cuts the export uses) and draws every page as a dashed box over the note. Cuts that land on the end of a block follow that block on screen; the others are scaled. The X button (cv-pdf-x) closes it.
   var nbPdfOut = null;
@@ -32498,8 +32615,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
     if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
     var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k;
-    return nbPdfClone().then(function(c) {
-      return nbPdfMeasure(nbPdfDoc(c, o, colW, nbPdfCss(c.live)), colW);
+    // [2026-12-17 23:58 | pdf-outline] changed: the copy is made with the same row, carousel and table wrapping as the export (NB_PDF_UNROLL on screen while it is copied), so the page breaks shown here are the ones the export uses.
+    var un = document.createElement('style'), cp;
+    un.textContent = NB_PDF_UNROLL;
+    document.head.appendChild(un);
+    try { layoutClassicCanvas(); cp = nbPdfClone(); } finally { un.remove(); layoutClassicCanvas(); }
+    return cp.then(function(c) {
+      return nbPdfMeasure(nbPdfDoc(c, o, colW, nbPdfCss(c.live)), colW, H);
     }).then(function(m) {
       var cuts = nbPdfCuts(m.total, m.ends, H);
       if (cuts.length - 1 > 150) throw new Error('too long');
@@ -32605,7 +32727,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     variantSheet.setAttribute('aria-label', 'Export as PDF');
     variantEnterReset();
     variantSheet.querySelectorAll(VARIANT_SHEET_CLEANUP_SELECTOR).forEach(function(el) { el.remove(); });
-    var o = nbPdfOpts, cancelled = false, busy = false;
+    var o = nbPdfOpts, cancelled = false, busy = false, pgl = nbPdfPageList(), many = pgl.ids.length > 1;
     function chips(key, opts, cols) {
       return '<div class="dz-chips" style="--dz-cols:' + cols + '">' + opts.map(function(x) {
         return '<button type="button" class="dz-chip' + (o[key] === x[0] ? ' dz-on' : '') + '" data-pdf-k="' + key + '" data-v="' + x[0] + '">' + x[1] + '</button>';
@@ -32613,22 +32735,27 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     function sec(label, inner) { return '<div class="dz-sec"><div class="dz-lab">' + label + '</div>' + inner + '</div>'; }
     var html = '<div class="blk-variant-head"><h3 class="img-pick-title">Export as PDF</h3></div><div class="blk-variant-body">' +
+      (many ? sec('Pages', chips('scope', [['all', 'All ' + pgl.ids.length + ' pages'], ['current', 'This page only']], 2) + '<div class="img-pick-hint" data-pdf-count role="status" aria-live="polite" style="text-align:center"></div>') : '') +
       sec('Page size', chips('size', NB_PDF_SIZES.map(function(s) { return [s[0], s[1]]; }), 4) + '<div class="img-pick-hint" data-pdf-dim role="status" aria-live="polite" style="text-align:center"></div>') +
       sec('Orientation', chips('orient', [['portrait', 'Portrait'], ['landscape', 'Landscape']], 2)) +
       sec('Margins', chips('margin', NB_PDF_MARGINS, 4)) +
       sec('Background', chips('bg', [['keep', 'Keep page colour'], ['white', 'White']], 2)) +
-      '</div><div class="blk-variant-foot"><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
+      '</div><div class="blk-variant-foot"><div class="nb-pdf-prog" data-pdf-prog role="status" aria-live="polite" aria-atomic="true" hidden><div class="nb-pdf-bar" aria-hidden="true"><i></i></div><div class="nb-pdf-stage" data-pdf-stage></div><div class="img-pick-hint nb-pdf-sub" data-pdf-sub hidden></div></div><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
     variantSheet.insertAdjacentHTML('beforeend', html);
     var dim = variantSheet.querySelector('[data-pdf-dim]'), go = variantSheet.querySelector('[data-pdf-go]');
     function showDim() { var g = nbPdfGeom(o); dim.textContent = g.name + ' ' + o.orient + ': ' + (Math.round(g.wMm * 10) / 10) + ' x ' + (Math.round(g.hMm * 10) / 10) + ' mm'; }
     showDim();
+    // [2026-12-17 23:37 | pdf-scope] says how many pages will be saved, in words that follow the choice.
+    var cnt = variantSheet.querySelector('[data-pdf-count]');
+    function showCount() { if (cnt) cnt.textContent = o.scope === 'current' ? 'Only the page you are on will be saved in the PDF.' : 'All ' + pgl.ids.length + ' pages will be saved in one PDF.'; }
+    showCount();
     variantSheet.querySelector('.blk-variant-body').addEventListener('click', function(e) {
       var b = e.target.closest ? e.target.closest('[data-pdf-k]') : null;
       if (!b || busy) return;
       var key = b.getAttribute('data-pdf-k');
       o[key] = b.getAttribute('data-v');
       Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="' + key + '"]'), function(x) { x.classList.toggle('dz-on', x === b); });
-      showDim();
+      showDim(); showCount();
       try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
     });
     // Label changes resize the row with the app's shared loading-button animation (_pubMorphRow).
@@ -32637,16 +32764,33 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       try { m = window._pubMorphRow || (window.parent && window.parent._pubMorphRow); } catch (e) {}
       if (m) m(btn, fn); else fn();
     }
+    // [2026-12-17 23:37 | pdf-progress] the bar and the two lines under it. The bar is 2% for getting ready, up to 20% for checking the pages, up to 96% for drawing the sheets, then putting the file together and saving it. The text says the stage, the sheet (counted over the whole note) and, when the note has more than one page, which page it is on.
+    var prog = variantSheet.querySelector('[data-pdf-prog]'), bar = prog.querySelector('.nb-pdf-bar > i'), stg = prog.querySelector('[data-pdf-stage]'), sub = prog.querySelector('[data-pdf-sub]'), bod = variantSheet.querySelector('.blk-variant-body');
+    function showProg(p) {
+      var pct = 2, main = '', side = '', several = p.pgN > 1;
+      if (p.stage === 'prepare') main = several ? 'Getting your ' + p.pgN + ' pages ready...' : 'Getting your page ready...';
+      else if (p.stage === 'measure') { pct = 2 + 18 * (p.pg - 1) / p.pgN; main = several ? 'Checking page ' + p.pg + ' of ' + p.pgN + '...' : 'Checking your page...'; }
+      else if (p.stage === 'draw') { pct = 20 + 76 * (p.i - 1) / p.n; main = 'Drawing sheet ' + p.i + ' of ' + p.n + '...'; if (several) side = 'Page ' + p.pg + ' of ' + p.pgN + ' in your note'; }
+      else if (p.stage === 'build') { pct = 97; main = 'Putting your PDF together...'; }
+      else { pct = 99; main = 'Saving your PDF...'; }
+      prog.hidden = false;
+      bar.style.width = Math.round(pct) + '%';
+      stg.textContent = main; sub.textContent = side; sub.hidden = !side;
+    }
+    function endProg() { prog.hidden = true; bar.style.width = '0'; bod.style.opacity = ''; bod.style.pointerEvents = ''; }
     go.addEventListener('click', function() {
       if (busy) return;
-      busy = true; go.disabled = true; prev.disabled = true; morph(go, function() { go.setAttribute('aria-busy', 'true'); go.textContent = 'Preparing...'; });
-      nbPdfBuild(o, function(i, n) { if (n) morph(go, function() { go.textContent = 'Drawing page ' + i + ' of ' + n + '...'; }); }, function() { return cancelled; }).then(function(blob) {
+      busy = true; go.disabled = true; prev.disabled = true; bod.style.opacity = '.5'; bod.style.pointerEvents = 'none';
+      morph(go, function() { go.setAttribute('aria-busy', 'true'); go.textContent = 'Exporting...'; });
+      nbPdfBuild(o, showProg, function() { return cancelled; }).then(function(blob) {
         if (cancelled) return;
-        closeVariantSheet('done');
-        return nbPdfSave(blob);
+        showProg({ stage: 'save' });
+        // The sheet stays up until the file is saved, so the last stage shows too.
+        return nbPdfSave(blob).then(function() { if (!cancelled) closeVariantSheet('done'); });
       }).catch(function(err) {
         if (cancelled) return;
-        busy = false; go.disabled = false; prev.disabled = false; morph(go, function() { go.removeAttribute('aria-busy'); go.textContent = 'Export PDF'; });
+        busy = false; go.disabled = false; prev.disabled = false; endProg();
+        morph(go, function() { go.removeAttribute('aria-busy'); go.textContent = 'Export PDF'; });
         try { console.error('PDF export', err); } catch (er) {}
         nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here' + nbPdfWhy(err));
       });
