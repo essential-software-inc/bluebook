@@ -12468,6 +12468,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 .img-pick-url-go{border:none;background:#5b5bd6;color:#fff;font-weight:600;font-size:.85rem;border-radius:8px;padding:0 .9rem;cursor:pointer}
 .img-pick-use{display:block;width:100%;text-align:center;border:none;border-radius:10px;background:#5b5bd6;color:#fff;font-size:.85rem;font-weight:600;padding:.6rem 0;margin:0 0 .5rem;cursor:pointer;font-family:inherit}
 .img-pick-use:disabled{opacity:.6}
+[data-pdf-go][aria-busy="true"],[data-pdf-prev][aria-busy="true"]{flex:1 0 auto !important;white-space:nowrap;padding:.6rem 1rem;font-variant-numeric:tabular-nums}
+[data-pdf-go]:disabled,[data-pdf-prev]:disabled{cursor:default}
+[data-pdf-prev]:disabled{opacity:.45;pointer-events:none}
+[data-pdf-prev][aria-busy="true"]:disabled{opacity:.6}
 .img-pick-cancel{width:100%;text-align:center;border:1px solid #e5e5e0;border-radius:10px;background:#fff;color:#8f8f89;font-size:.85rem;font-weight:600;padding:.6rem 0;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s}
 /* [2026-12-16 19:48 | alt-text-sheet] the one-line help under Describe this image. No shared class fits: .dz-hint is smaller, lighter and has no bottom space. */
 .cv-alt-hint{margin:0 0 .6rem;font-size:.85rem;line-height:1.4;color:#6b6b66}
@@ -32498,14 +32502,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
     go.addEventListener('click', function() {
       if (busy) return;
-      busy = true; go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Preparing...';
+      busy = true; go.disabled = true; prev.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Preparing...';
       nbPdfBuild(o, function(i, n) { if (n) go.textContent = 'Drawing page ' + i + ' of ' + n + '...'; }, function() { return cancelled; }).then(function(blob) {
         if (cancelled) return;
         closeVariantSheet('done');
         return nbPdfSave(blob);
       }).catch(function(err) {
         if (cancelled) return;
-        busy = false; go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'Export PDF';
+        busy = false; go.disabled = false; prev.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'Export PDF';
         try { console.error('PDF export', err); } catch (er) {}
         nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here' + nbPdfWhy(err));
       });
