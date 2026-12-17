@@ -20713,6 +20713,22 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-17 | topics: pdf-fix | AI: Claude (chat) | Export as PDF and Preview the pages work again; the page fits the paper
+       Start state
+         Both Export PDF and Preview the pages answered Could not make the PDF here (or preview the pages here) on the phone.
+       Work done
+         Found by running the real note in a desktop Chromium: nbPdfMeasure put the page in a hidden frame and measured on the frame's first load, which is its empty
+         starting document; the page's own load then replaced it and the measuring read a window that was gone (getComputedStyle of null). It now sets srcdoc before the
+         frame joins the page and ignores any load that is not the srcdoc one. Both buttons share that step, so both were failing.
+         The page is now drawn at the width it has on screen (nbPdfColW) and scaled to the paper's width. Before, a note whose blocks sit at fixed spots for the phone's width
+         came out in a strip on the left of the paper. Sticky parts (a sticky header) now stay where they start and fixed parts are left out, so a header no longer floats over
+         the page. The error toasts end with the reason in brackets (nbPdfWhy), for example (measure) or (draw).
+       Found
+         Run in desktop Chromium on the Demo note: A4 gave 4 pages, Letter landscape with no margins gave 6, the page outline showed 4 pages, and qpdf and pdfinfo accepted the files.
+         Not run in the Android WebView. If it still fails there the toast now says why. Saving (nbSaveFile, Downloads/Bluebook) is also untested on a phone.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-17 07:12 | topics: storage-nudge, undo-sandbox | AI: Claude (chat) | Storage reminder uses the real figure; Undo and Redo refresh by message
        Start state
          The Storage is getting full card appeared when saved text (localStorage characters, every key) passed 3.5 million, then said Your notes take up a lot of space. That was a guess and was wrong for a person whose space was fine.
@@ -32052,6 +32068,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (nbPdfSaved.bg === 'white') nbPdfOpts.bg = 'white';
     }
   } catch (e) {}
+  // [2026-12-17 | pdf-fix] The page is drawn at the width it has on screen (some notes place their blocks at fixed spots for that width, so a wider layout left them in a narrow strip) and scaled to fill the paper's width.
+  // [2026-12-17 | pdf-fix] The error toasts now end with the reason in brackets (for example measure, draw, jpeg), so a failure on a phone can be told apart.
+  function nbPdfWhy(err) {
+    var m = err && err.message ? String(err.message) : '';
+    if (m.length > 40) m = m.slice(0, 40);
+    return m ? ' (' + m + ')' : '';
+  }
+  function nbPdfColW() {
+    var pg = document.querySelector('.cv-page'), w = pg ? pg.offsetWidth : 0;
+    return Math.max(280, Math.round(w > 0 ? w : 412));
+  }
   function nbPdfGeom(o) {
     var sz = NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[1];
     var w = sz[2], h = sz[3], t, m = +o.margin || 0;
@@ -32080,6 +32107,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfClone() {
     var live = document.getElementById('cv-canvas'), c = live.cloneNode(true), jobs = [], sel = 'input,textarea,select,canvas,video,iframe,img';
     var L = live.querySelectorAll(sel), C = c.querySelectorAll(sel), i;
+    // Parts that follow the screen (a sticky header, a fixed bar) would sit wherever the picture's window is: sticky ones stay in the flow where they start, fixed ones are left out.
+    var LA = live.querySelectorAll('*'), CA = c.querySelectorAll('*'), ps;
+    for (i = 0; i < LA.length && i < CA.length; i++) {
+      ps = getComputedStyle(LA[i]).position;
+      if (ps === 'sticky') { CA[i].style.setProperty('position', 'relative', 'important'); CA[i].style.setProperty('top', 'auto', 'important'); CA[i].style.setProperty('bottom', 'auto', 'important'); }
+      else if (ps === 'fixed') CA[i].style.setProperty('display', 'none', 'important');
+    }
     function box(el, label) {
       var d = document.createElement('div'), r = el.getBoundingClientRect();
       d.className = el.className && typeof el.className === 'string' ? el.className : '';
@@ -32179,24 +32213,28 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       fr.onload = function() {
         var doc = fr.contentDocument;
         if (!doc || !doc.body) { finish(reject, new Error('measure')); return; }
+        // A frame fires load for its empty starting document too; only the page's own document (about:srcdoc) is measured. Measuring the empty one read a window that the page's load then replaced (getComputedStyle of null).
+        if (doc.location && doc.location.href !== 'about:srcdoc') return;
         var ready = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
         ready.then(function() {
           return Promise.all(Array.prototype.map.call(doc.images, function(im) { return im.decode ? im.decode().catch(function() {}) : null; }));
         }).then(function() {
           setTimeout(function() {
             try {
-              var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = doc.defaultView.getComputedStyle(doc.body).backgroundColor, nums;
+              var win = doc.defaultView;
+              if (!win) { finish(reject, new Error('measure')); return; }
+              var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = win.getComputedStyle(doc.body).backgroundColor, nums;
               if (cv) Array.prototype.forEach.call(cv.children, function(b) { var r = b.getBoundingClientRect(); if (r.height > 0) ends.push(r.bottom - br.top); });
               nums = String(bg).match(/[0-9.]+/g) || [];
-              if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = doc.defaultView.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
+              if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = win.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) nums = [255, 255, 255];
               finish(resolve, { total: Math.max(1, Math.ceil(br.height)), ends: ends, rgb: [+nums[0], +nums[1], +nums[2]], top: cv ? cv.getBoundingClientRect().top - br.top : 0 });
             } catch (e) { finish(reject, e); }
           }, 150);
         });
       };
-      document.body.appendChild(fr);
       fr.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML;
+      document.body.appendChild(fr);
       setTimeout(function() { finish(reject, new Error('measure timeout')); }, 20000);
     });
   }
@@ -32279,9 +32317,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfBuild(o, progress, cancelled) {
     var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
     if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
-    var pg = document.querySelector('.cv-page'), maxW = pg ? parseFloat(getComputedStyle(pg).maxWidth) : 0;
-    if (!(maxW > 0)) maxW = 100000;
-    var colW = Math.max(280, Math.round(Math.min(cwPt * 96 / 72, maxW))), k = cwPt / colW, H = chPt / k, cl, d, xml, css;
+    var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k, cl, d, xml, css;
     progress(0, 0);
     return nbPdfClone().then(function(c) {
       cl = c;
@@ -32311,9 +32347,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfPlan(o) {
     var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
     if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
-    var pg = document.querySelector('.cv-page'), maxW = pg ? parseFloat(getComputedStyle(pg).maxWidth) : 0;
-    if (!(maxW > 0)) maxW = 100000;
-    var colW = Math.max(280, Math.round(Math.min(cwPt * 96 / 72, maxW))), k = cwPt / colW, H = chPt / k;
+    var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k;
     return nbPdfClone().then(function(c) {
       return nbPdfMeasure(nbPdfDoc(c, o, colW, nbPdfCss(c.live)), colW);
     }).then(function(m) {
@@ -32458,7 +32492,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (cancelled) return;
         busy = false; go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'Export PDF';
         try { console.error('PDF export', err); } catch (er) {}
-        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here');
+        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here' + nbPdfWhy(err));
       });
     });
     var prev = variantSheet.querySelector('[data-pdf-prev]');
@@ -32473,7 +32507,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (cancelled) return;
         busy = false; prev.disabled = false; go.disabled = false; prev.removeAttribute('aria-busy'); prev.textContent = 'Preview';
         try { console.error('PDF preview', err); } catch (er) {}
-        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not preview the pages here');
+        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not preview the pages here' + nbPdfWhy(err));
       });
     });
     variantSheet.querySelector('[data-pdf-cancel]').addEventListener('click', function() { closeVariantSheet(null); });
