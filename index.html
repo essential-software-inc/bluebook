@@ -4272,6 +4272,7 @@ body.night #st-ads-card .ad-prog-row.met .ad-prog-bar > i { background: #4aa36a 
 #account-invite-toggle:active { color: rgba(255, 255, 255, 0.7) }
 #account-invite-fields { display: none; margin-top: .55rem }
 #account-invite-input { width: 100%; box-sizing: border-box; padding: .6rem .7rem; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: .12em; text-align: center; text-transform: uppercase; outline: none }
+#account-invite-input:focus, .acct-field:focus { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.6) } /* [2026-12-17 | a11y-scan] these two had outline:none and no other focus mark */
 #account-invite-input::placeholder { color: rgba(255,255,255,.6); letter-spacing: normal; font-weight: 500; text-transform: none }
 #account-invite-follow-row { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: .45rem; color: #fff; font-size: .72rem; opacity: .9 }
 #account-invite-msg { margin-top: .35rem; color: #fff; opacity: .85; font-size: .7rem; line-height: 1.35 }
@@ -5370,7 +5371,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
     var opts = QS.concat([CUSTOM]).map(function (q, i) { return '<div class="nbl-opt" role="option" tabindex="-1" aria-selected="' + (i ? 'false' : 'true') + '" data-v="' + q + '">' + (q === CUSTOM ? 'Write my own question' : q) + '</div>'; }).join('');
     el.innerHTML = '<div class="nbl-card">' + (o.full ? ICON : '') + '<h2 class="nbl-t"></h2><p class="nbl-s"></p>' +
       '<div class="nbl-qt" hidden></div>' +
-      '<div class="nbl-f"><input class="nbl-in nbl-pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
+      '<div class="nbl-f"><input class="nbl-in nbl-pw" type="password" aria-label="Password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
       '<div class="nbl-dd" hidden><button type="button" class="nbl-sel" aria-haspopup="listbox" aria-expanded="false" aria-label="Recovery question"><span></span><svg class="nbl-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="nbl-list" role="listbox" aria-label="Recovery question">' + opts + '</div></div>' +
       '<input class="nbl-in nbl-qc" type="text" hidden placeholder="Your question" maxlength="120" autocomplete="off" autocapitalize="sentences" spellcheck="false">' +
       '<input class="nbl-in nbl-qa" type="text" hidden placeholder="Your answer" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>' +
@@ -5412,7 +5413,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
       full: !!o.full, question: '',
       set: function (t, s, ok, k) {
         kind = k || 'pw';
-        $('.nbl-t').textContent = t; $('.nbl-s').textContent = s; okb.textContent = ok; errEl.textContent = '';
+        $('.nbl-t').textContent = t; el.setAttribute('aria-label', t); $('.nbl-s').textContent = s; okb.textContent = ok; errEl.textContent = '';
         ddOpen(false); pw.hidden = kind !== 'pw'; sel.hidden = kind !== 'qset'; qc.hidden = !(kind === 'qset' && sel.value === CUSTOM); qa.hidden = !(kind === 'qset' || kind === 'qans');
         qt.hidden = kind !== 'qans'; if (kind === 'qans') qt.textContent = h.question;
         pw.value = ''; qa.value = ''; focus();
@@ -6600,6 +6601,7 @@ body.pink #chat-overlay { --ch-bg: #fff8fb; --ch-me: #ffd9e6; --ch-them: #fff0f5
 #ch-head { border-bottom-color: transparent }
 #ch-sbar-in { position: relative; flex: 1; min-width: 0 }
 #ch-sbar-logo { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); pointer-events: none; display: block; color: var(--ch-mut) }
+#ch-search-input:focus-visible { box-shadow: 0 0 0 2px var(--al-acc) } /* [2026-12-17 | a11y-scan] had outline:none and no other focus mark */
 #ch-search-input { width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; border-radius: 12px; padding: .42rem .4rem .42rem 1.85rem; font-size: 1rem; font-family: inherit; outline: none; text-overflow: ellipsis }
 #ch-sfilter { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 12px; border: 1px solid var(--ch-bd); background: var(--ch-in); color: var(--ch-mut); display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent }
 #ch-sfilter svg { width: 18px; height: 18px; pointer-events: none }
@@ -8778,6 +8780,8 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
       <h2>Share and grow</h2>
       <ul>
         <li>Publish any note as a web page with your own address</li>
+        <!-- [2026-12-17 07:20 | pdf-name] About names the PDF export -->
+        <li>Save any note as a <strong>PDF</strong>. Open the preview with the eye button, then tap the PDF button beside it. Choose the page size, portrait or landscape, and how wide the margins are. Tap Preview to see where each page starts and ends. Pages are saved as pictures, so you can&rsquo;t select the text, and videos show as grey boxes.</li>
         <li>Show it in the <strong>Stories</strong> strip, where it stays for 24 hours</li>
         <li>Let people <strong>like</strong>, <strong>comment on</strong> and <strong>subscribe</strong> to you. Subscribers get your notes in their Subscribed feed.</li>
         <li>Turn comments on, hide them, or disable new ones, for a single page or all of your pages at once</li>
@@ -9492,7 +9496,7 @@ const _NB_NOTE_UI_STATE_SCRIPT = `<script data-noteinfra="1">(function(){
       var t = muts[i].target;
       var te = t && t.nodeType === 3 ? t.parentNode : t; // text inside a ticking countdown or counting number is not an edit
       if (te && te.closest && te.closest('.blk-cd-n,.blk-cu-n')) continue;
-      if (t && t.closest && t.closest('#cv-fab,#cv-bg-fab,#cv-pbar,#cv-pfind,#nb-tt-ghosts,.blk-aud-live,.blk-nv-sres,.nb-dlg.nb-live')) continue;
+      if (t && t.closest && t.closest('#cv-fab,#cv-bg-fab,#cv-pdf-fab,#cv-pdf-x,#cv-pdf-outline,#cv-pbar,#cv-pfind,#nb-tt-ghosts,.blk-aud-live,.blk-nv-sres,.nb-dlg.nb-live')) continue;
       if (muts[i].type === 'childList') { var _ns = [].slice.call(muts[i].addedNodes).concat([].slice.call(muts[i].removedNodes)); if (_ns.length && _ns.every(function(n){ return n.nodeType === 1 && n.classList.contains('nb-dlg') && n.classList.contains('nb-live'); })) continue; }
       // .blk-chrome is the block's temporary 'icons showing' look (never saved): toggling it is not an edit.
       if (muts[i].type === 'attributes' && muts[i].attributeName === 'class' && t && t.classList) {
@@ -11778,8 +11782,8 @@ body{margin:0}
 /* Editor chrome (add and format toolbars, page strip, block controls, table tools, pickers, find bar) is UI, not content, so its labels
    must not be selectable. Typed-into fields (and anything inside contenteditable) stay selectable. :where() keeps specificity at zero,
    so a specific class can still opt back in. These classes never appear in exported or published pages. */
-:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind):where(:not(input,textarea,select,[contenteditable],[contenteditable] *)),:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(*:not(input,textarea,select,[contenteditable],[contenteditable] *)){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(input,textarea,select,[contenteditable],[contenteditable] *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-pdf-fab,.cv-pdf-x,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind):where(:not(input,textarea,select,[contenteditable],[contenteditable] *)),:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-pdf-fab,.cv-pdf-x,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(*:not(input,textarea,select,[contenteditable],[contenteditable] *)){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-pdf-fab,.cv-pdf-x,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(input,textarea,select,[contenteditable],[contenteditable] *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .cv-page{max-width:640px;margin:0 auto;background:#f7f7f5;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1c1c1a}
 
 .cv-toolbar{position:sticky;top:0;z-index:20;display:flex;background:rgba(247,247,245,.92);backdrop-filter:blur(6px);border-bottom:1px solid #e4e4e0}
@@ -12920,10 +12924,21 @@ html.nb-repost .blk-h-grip{display:none !important}
 .blk[data-cg][data-type="divider"][data-style="dashed"] .blk-divider span{height:1px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 10px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 10px)}
 .blk[data-cg][data-type="divider"][data-style="dotted"] .blk-divider span{height:2px;-webkit-mask:radial-gradient(circle at 1px 1px,#000 0 1px,transparent 1.4px) 0 0/4px 2px repeat-x;mask:radial-gradient(circle at 1px 1px,#000 0 1px,transparent 1.4px) 0 0/4px 2px repeat-x}
 
-.cv-fab{position:fixed;right:.9rem;bottom:1.1rem;width:38px;height:38px;border-radius:50%;border:1px solid #e0e0db;background:#fff;color:#4a4a46;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(20,20,20,.12),0 8px 20px rgba(20,20,20,.08);cursor:pointer;z-index:30;opacity:1;transition:opacity .6s ease,transform .6s ease,color .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
-.cv-fab:hover,.cv-fab:active{color:#5b5bd6;border-color:#c9c9f5}
-.cv-fab svg{width:16px;height:16px}
-.cv-fab.cv-fab-hidden{opacity:0;transform:scale(.85);pointer-events:none}
+.cv-fab,.cv-pdf-fab,.cv-pdf-x{position:fixed;bottom:1.1rem;width:38px;height:38px;border-radius:50%;border:1px solid #e0e0db;background:#fff;color:#4a4a46;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(20,20,20,.12),0 8px 20px rgba(20,20,20,.08);cursor:pointer;z-index:30;opacity:1;transition:opacity .6s ease,transform .6s ease,color .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
+.cv-fab{right:.9rem}
+.cv-pdf-fab{right:calc(.9rem + 38px + .55rem)}
+.cv-pdf-fab[hidden]{display:none}
+.cv-fab:hover,.cv-fab:active,.cv-pdf-fab:hover,.cv-pdf-fab:active,.cv-pdf-x:hover,.cv-pdf-x:active{color:#5b5bd6;border-color:#c9c9f5}
+.cv-fab svg,.cv-pdf-fab svg,.cv-pdf-x svg{width:16px;height:16px}
+/* [2026-12-17 06:59 | pdf-outline] Preview on the PDF sheet draws each page on the note. While it shows, the X (centred) replaces the preview and PDF buttons. */
+.cv-pdf-x{left:50%;margin-left:-19px}
+.cv-pdf-x[hidden]{display:none}
+body.cv-pdf-outlining .cv-fab,body.cv-pdf-outlining .cv-pdf-fab{display:none !important}
+#cv-pdf-outline{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:25}
+.cv-pdf-pg{position:absolute;box-sizing:border-box;border:2px dashed #5b5bd6;border-radius:4px;background:rgba(91,91,214,.06)}
+.cv-pdf-pg:nth-child(even){background:rgba(91,91,214,.12)}
+.cv-pdf-pg span{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:999px;background:#5b5bd6;color:#fff;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+.cv-fab.cv-fab-hidden,.cv-pdf-fab.cv-fab-hidden{opacity:0;transform:scale(.85);pointer-events:none}
 /* Left-side counterpart to .cv-fab (preview toggle) — same size,
    shadow, and idle-fade behavior (see revealFabs() in the script
    below, which now drives both together), just mirrored to the
@@ -15286,6 +15301,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   </div>
 
   <button class="cv-fab" id="cv-fab" type="button" aria-label="Toggle preview mode"></button>
+  <button class="cv-pdf-fab" id="cv-pdf-fab" type="button" aria-label="Export as PDF" title="Export as PDF" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="M9.5 14.5 12 17l2.5-2.5"/></svg></button>
+  <button class="cv-pdf-x" id="cv-pdf-x" type="button" aria-label="Close page preview" title="Close page preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="cv-bg-fab" id="cv-bg-fab" type="button" aria-label="Canvas background colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11c0 3.87-3.13 8-7 8s-7-2.13-7-8a7 7 0 0 1 14 0Z"/><circle cx="12" cy="11" r="3"/></svg></button>
   <div class="cv-pbar" id="cv-pbar" role="toolbar" aria-label="Page tools">
     <button class="cv-pbar-b" type="button" data-pb="stats" aria-label="Statistics" title="Statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8"/><path d="M12 20V5"/><path d="M19 20v-5"/></svg></button>
@@ -15952,7 +15969,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         { label: 'Bold', desc: 'Thicker line.', style: 'bold' }
       ],
       color: [
-        { label: 'Default', desc: 'Neutral gray line.', color: '' },
+        { label: 'Default', desc: 'Neutral grey line.', color: '' },
         { label: 'Red', desc: 'Bold red line.', color: 'red' },
         { label: 'Orange', desc: 'Warm orange line.', color: 'orange' },
         { label: 'Yellow', desc: 'Warm yellow line.', color: 'amber' },
@@ -19388,9 +19405,11 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var list = block.querySelector('.blk-checklist');
     if (!list) return;
     list.querySelectorAll('.blk-check').forEach(function(btn) {
+      btn.setAttribute('aria-pressed', btn.classList.contains('checked') ? 'true' : 'false');
       btn.addEventListener('click', function() {
         var before = hcBeginBlock(block);
         btn.classList.toggle('checked');
+        btn.setAttribute('aria-pressed', btn.classList.contains('checked') ? 'true' : 'false');
         var item = btn.closest('.blk-check-item');
         if (item) item.classList.toggle('done');
         hcCommitBlock(block, before);
@@ -20691,6 +20710,94 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      4. WHEN IT DOES NOT WORK
         DEVELOPER_ERROR: the Android client's package or SHA-1. Sign-in works on the phone but the Worker refuses it: the Web client id is missing from
         GOOGLE_CLIENT_IDS, or the app and capacitor.config.pro.json hold different ids.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-17 07:12 | topics: storage-nudge, undo-sandbox | AI: Claude (chat) | Storage reminder uses the real figure; Undo and Redo refresh by message
+       Start state
+         The Storage is getting full card appeared when saved text (localStorage characters, every key) passed 3.5 million, then said Your notes take up a lot of space. That was a guess and was wrong for a person whose space was fine.
+       Work done
+         storage-nudge: _nbNudgeStoragePct asks the browser (navigator.storage.estimate) how much of its allowed space Bluebook has used. NB_NUDGE_STORAGE_PCT is 80. The card now says the real percent. The answer is late, so the last value is used and nbNudgeRender runs again when it crosses the line; where the browser cannot say, nothing shows. _nbNudgeStorageChars and NB_NUDGE_STORAGE_CHARS are gone.
+         undo-sandbox: histNotifyParent also posts nb-hist; the app page listens and calls nbSyncUndoRedoButtons (reaching into the app page is refused in a sandbox).
+       Untested
+         Neither run. Check: the card does not show with plenty of space; with a phone that is nearly full it shows the right percent; Undo and Redo light up after an edit in a sandboxed frame.
+     SESSION 2026-12-17 06:59 | topics: pdf-outline | AI: Claude (chat) | Preview button on the PDF sheet that outlines each page on the note
+       Work done
+         PDF sheet: a Preview button between Export PDF and Cancel. It measures the note the way the export does (nbPdfPlan: same clone, same nbPdfCuts) and closes the sheet. nbPdfOutlineOn draws each page as a dashed box (#cv-pdf-outline, .cv-pdf-pg, labelled Page n of N) over .cv-page. A cut that lands on the end of a block follows that block on screen, the rest are scaled by the ratio of the two canvas heights (nbPdfMapY, needs nbPdfMeasure's new top). New round X button #cv-pdf-x, centred at the bottom; while it shows, body.cv-pdf-outlining hides #cv-fab and #cv-pdf-fab. X, Escape or leaving close it. About mentions Preview.
+       Found
+         Not run. Boxes are redrawn on resize only, not after a pinch zoom. Check on a phone: boxes line up with the blocks, X centred and the two buttons gone, then back after X.
+       Untested
+         All of it.
+     SESSION 2026-12-17 07:20 | topics: pdf-name | About (Share and grow) now has a bullet for saving a note as a PDF, worded to WORK LOG GUIDE 4B; the Write guide does not mention it yet.
+     SESSION 2026-12-17 07:02 | topics: pdf-name | follow-up: the note's own title (Edit details) comes first, found through window.nbCurrentNoteTitle; heading and text are only the fallback; empty gives Untitled note.pdf as the card says Untitled note. Added after the entry below was first written.
+     SESSION 2026-12-17 06:39 | topics: pdf-name | AI: Claude (chat) | Better file name for the PDF export
+       Start state
+         nbPdfName kept only A to Z, digits, space, underscore and hyphen from the first heading, cut at 40 characters wherever that fell, and used page.pdf when nothing was left, so any title in another script, with accents or with emoji lost its letters or became page.pdf.
+       Work done
+         nbPdfName now names the file after the note: first heading, else the first line of the first text block. Any language is kept. Characters a file name cannot hold (< > : quote / backslash | ? * and control characters) become spaces, runs of spaces become one, a title over 50 characters is cut at the last space after character 24 (never inside an emoji), leading and trailing dots and spaces go, a Windows reserved name gets note added, and an empty note gives Bluebook note.pdf. The code has no backslashes, backticks or dollar-brace (editor template).
+       Found
+         Not run. Check: a heading in English, in Arabic or Chinese, with emoji, with a slash, over 50 characters, and a note with no heading but some text; then save and look at the name in Downloads/Bluebook.
+       Depends on
+         Nothing else. No data collected or shown differently.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-17 | topics: a11y-scan | AI: Claude (chat) | accessibility scan of the whole file (base64 skipped)
+       Start state
+         index-caption-controls-fixed.html after the a11y-pdf entry.
+       Work done
+         Lock dialog (nbl): the password field now has aria-label Password and the dialog takes its name from the heading text each time set() runs.
+         Focus marks: #account-invite-input, .acct-field and #ch-search-input had outline:none and no :focus style; each now shows a ring.
+         Selected state was shown by colour only on: page strip chips (cv-pg-chip), Media tabs (md-chip), picker layout cards (dz-st, now in dzA11y), checklist ticks (blk-check, editor, published script and
+         the sample builder) and the category pills in feed and messages. All now carry aria-pressed; the pills follow the active class through one observer because the bar redraw compares
+         the pill markup to skip redraws, so the markup itself must not change. Rename playlist field (md-new-name) now has a name.
+       Checked, no change needed
+         Buttons whose text is added by script (md-selb, al-fab-sel, nbl-ok), the *-overlay wrappers (the dialogs inside carry role and aria-modal), tabs (all have aria-selected), switches and checkboxes (all in labels), static images without alt, duplicate ids (only template strings), tabindex above 0, reduced motion (52 rules),
+         the other outline:none fields (all have a focus style), backdrop onclick on overlays (the dialogs have their own Close and Escape).
+       Found, not changed
+         #header-title opens Media with a click only (a span, no keyboard route). The meta viewport blocks zoom in the app head (maximum-scale=1, user-scalable=no) on purpose
+         for the Capacitor build, see native-no-zoom; it is a low vision trade-off already noted.
+       Untested
+         Not run on a phone. Syntax checked only.
+
+     SESSION 2026-12-17 09:31 | topics: a11y-pdf | AI: Claude (chat) | PDF export accessibility check against the a11y-sheets and a11y-dialogs pattern
+       Start state
+         index-caption-controls-fixed.html as uploaded (after the pdf-export and pdf-outline entries). Already fine: #cv-pdf-fab and #cv-pdf-x are real buttons with aria-label and title,
+         hidden with the hidden attribute (not just faded), the sheet is the shared role=dialog sheet with aria-label Export as PDF, its chips are .dz-chip so dzA11y gives them aria-pressed,
+         failures and saving use toasts (live regions), the outline is aria-hidden, Escape closes the sheet and the preview, and the blanket :focus-visible rule covers the new buttons.
+       Work done
+         Size hint (data-pdf-dim) is a polite status, so a change of page size or orientation is read out. Export PDF and Preview buttons are aria-live polite and carry aria-busy while working,
+         so Preparing, Drawing page i of n and Measuring are read out. Page preview (nbPdfOutlineOn) moves focus to the X and announces the page count; closing it with the X or Escape
+         (nbPdfOutlineOff(true)) puts focus back on the PDF button instead of losing it when the preview buttons were hidden.
+       Found, not changed
+         Editor sheets (the shared picker sheet) do not take focus when they open, for any sheet, so askPdfExport matches the others. A wider fix would belong to all sheets.
+         The sheet still has inline style= on the hint and button row (copied from older sheet code); left as is for visual parity.
+       Untested
+         Not run on a phone. Syntax checked only. Check with TalkBack: change page size (read out), Export PDF (progress read out), Preview (focus on X, count read out), X (focus on PDF button).
+       Depends on
+         This file only. Worker not touched. Nothing collected or kept, so WORK LOG GUIDE 4A is not needed.
+
+     SESSION 2026-12-17 | topics: pdf-export, caption-controls, handle-icons, sheet-search, spelling | AI: Claude (chat) | PDF export button, caption button dodge, icon weights, settings search, Colour spelling
+       Start state
+         index-caption-controls-fixed.html as uploaded. Caption buttons could sit under the block's wrapped buttons, handle icons had different line weights, the
+         Quote sheet read Quote color on every tab, there was no search in the Design sheets or the font sheet, and there was no PDF export.
+       Work done
+         PDF export (pdf-export): round button #cv-pdf-fab beside Preview, shown only in Preview mode, and hidden by Settings > Writing > PDF button (edPdfBtn, on by default, this phone;
+         the switch calls nbEdPdfSync, and nb-tb now carries pdf). It opens a sheet (askPdfExport): page size A3, A4, A5, B5, Letter, Legal, Tabloid, portrait or
+         landscape, margins None, Narrow (10 mm), Normal (20 mm), Wide (30 mm), and Keep page colour or White. The last choice is kept (nbPdfOpts). The page on
+         screen is copied (typed values, canvases and blob images put back; embedded frames and video become grey boxes), laid out in a hidden frame as wide as
+         the paper allows (never wider than the page's own column, then scaled to fill), cut between blocks, drawn through an SVG picture into a canvas per page
+         and written by nbPdfWrite as a PDF of JPEG pages. Saving goes through the new window.nbSaveFile (Downloads/Bluebook in the Android app, Share, or a download).
+         Caption buttons (caption-controls): .blk-caption has z-index 1 (above the picture, below the block's buttons); nudgeCapCtrl finds a free spot on the image
+         (up, down or to either side) and runs again after a caption move and on resize. Per-slide caption strips clip sideways only.
+         Handle icons: stroke widths matched to about 0.87px as drawn (swap, duplicate, rotate, lock, caption move, both close crosses, ALT).
+         Design sheets: the sheet title no longer takes a hidden tab's sub-tab title; variantSettingsSearch adds a search to the Typography, Design, Colour sheets,
+         the image and media sheets (edit) and the Text font sheet. Spelling: Quote colour, the colours above, centred, grey.
+       Found
+         Not run on a phone or in a browser. Syntax checked only. The PDF writer was checked with qpdf and pdfinfo. The SVG drawing step is the part to test first:
+         Chrome and the Android WebView should allow it; a browser that taints the canvas will show Could not make the PDF here. Text in the PDF is a picture.
+       Depends on
+         NbFiles.saveToDownloads taking the mime type it is given (it already does for html and json). Nothing in the Worker. No new data collected; Privacy and Terms unchanged.
      ===================================================================== */
 
   /* =====================================================================
@@ -22062,6 +22169,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        pdf-outline  Preview on the PDF sheet: dashed page boxes on the note and the X that closes them (this app only)
+        pdf-name  the PDF export file name taken from the note's first heading or first line (this app only)
         alt-text-sheet     the Describe this image sheet and the ALT handle on image and carousel blocks (this app only)
         editor-toasts      toasts shown from inside the editor frame, which has no showToast of its own (this app only)
         native-no-zoom     no page pinch or double-tap zoom in the Android app build; browsers keep zoom (this app only)
@@ -26155,7 +26264,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     { k: 'receipt', grp: 'Playful', t: 'Receipt', d: 'Typewriter text and tick boxes beside each amount', a: { btA: 'c', btFull: '1' } },
     { k: 'chalk', grp: 'Playful', t: 'Chalkboard', d: 'Green board in a wooden frame with chalk writing', a: { btA: 'c', btFull: '1' } },
     { k: 'inline', grp: 'Compact', t: 'Inline', d: 'Title and description left, button right', a: { btA: 'c', btFull: '0' } },
-    { k: 'badge', grp: 'Compact', t: 'Badge', d: 'Narrow centered card with a small capitals title', a: { btA: 'c', btFull: '1' } }
+    { k: 'badge', grp: 'Compact', t: 'Badge', d: 'Narrow centred card with a small capitals title', a: { btA: 'c', btFull: '1' } }
   ];
   var PY_OV = ['pyCr', 'pyBd', 'pySh', 'pySp', 'pySf', 'pyAs', 'pyAz', 'pyTz', 'pyCaps', 'pyDesc', 'pyFf', 'pyIs', 'pyIz', 'pyIw', 'pyIr', 'pyIb', 'pyIh', 'pyIa', 'pyIg', 'pyPs', 'pyLp', 'pyLs', 'pySy'];
   var PY_FCOL = ['pyFi', 'pyFb', 'pyFt', 'pyFp', 'pyFc', 'pyFl', 'pyFs'];
@@ -28608,7 +28717,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       pn(0, null, 0, { pnFill: 'gradient', pnC1: '#0f766e', pnC2: '#134e4a', pnAng: '150', pnH: 'md', pnHa: 'c', pnPad: 'l', pnRad: 'lg' }, stBody('Will you come?', 'Let us know by Friday.', 1.8)),
       bt(1, 0, 50, { btS: 'solid', btC: '#3a9a5c', btZ: 'm', btFull: '1' }, 'Yes'),
       bt(1, 6, 50, { btS: 'outline', btC: '#1c1c1a', btZ: 'm', btFull: '1' }, 'No') ] },
-    { g: 'Events and invitations', k: 'savedate', t: 'Save the date', d: 'A tall centered card with a huge date', items: [
+    { g: 'Events and invitations', k: 'savedate', t: 'Save the date', d: 'A tall centred card with a huge date', items: [
       pn(0, null, 0, { pnFill: 'gradient', pnC1: '#fbc2eb', pnC2: '#a6c1ee', pnAng: '160', pnH: 'xl', pnHa: 'c', pnPad: 'l', pnRad: 'lg', pnInk: 'dark' }, eyebrow('SAVE THE DATE', .8) + '<div style="font-size:4em;font-weight:900;line-height:1;margin-top:.15em">14.06</div><div style="margin-top:.5em;opacity:.85">Add the place and the time here.</div>') ] },
     { g: 'Profiles and links', k: 'team', t: 'Meet the team', d: 'Three round icons with a name card under each', items: [
       tx('heading', 0, 'Meet the team'),
@@ -29678,7 +29787,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var tb = document.getElementById('cv-toolbar');
     if (!strip.classList.contains('cv-pagestrip-b')) strip.style.top = (tb ? tb.offsetHeight : 0) + 'px';
     var cur = pgCur(), h = '<span class="cv-pg-lab">Pages</span>';
-    list.forEach(function(p) { h += '<button type="button" class="cv-pg-chip' + (p.id === cur ? ' on' : '') + '" data-pid="' + dzEsc(p.id) + '">' + dzEsc(p.title) + '</button>'; });
+    list.forEach(function(p) { h += '<button type="button" class="cv-pg-chip' + (p.id === cur ? ' on' : '') + '" aria-pressed="' + (p.id === cur ? 'true' : 'false') + '" data-pid="' + dzEsc(p.id) + '">' + dzEsc(p.title) + '</button>'; });
     h += '<button type="button" class="cv-pg-chip cv-pg-add" data-pgadd="1">+ Page</button><button type="button" class="cv-pg-chip cv-pg-add" data-pgman="1">Manage</button>';
     strip.innerHTML = h;
     if (window._nbPlaceStrip) window._nbPlaceStrip();
@@ -30647,7 +30756,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         h += dzSec('Corners', dzChips('dgR', [['s', 'Sharp'], ['m', 'Rounded'], ['l', 'Very round']], d.getAttribute('data-dg-r') || 'm'));
       }
       h += dzSec('Surface', dzChips('dgSurf', [['clean', 'Clean'], ['glass', 'Glass'], ['solid', 'Solid'], ['outline', 'Outline']], d.getAttribute('data-dg-s') || 'clean'));
-      h += nvSfSheet(function(n) { return d.getAttribute('data-dg-bg-' + n) || ''; }, nvHasImg(sfDlgImg(d, false)), 'What the dialog card sits on. Design keeps the look from the colors above.');
+      h += nvSfSheet(function(n) { return d.getAttribute('data-dg-bg-' + n) || ''; }, nvHasImg(sfDlgImg(d, false)), 'What the dialog card sits on. Design keeps the look from the colours above.');
       h += dzSec('Icon or image', nvSlots('dg'));
       h += nvImgOpts('dg');
       if (['banner', 'corner', 'toast', 'bar'].indexOf(dd) < 0) h += dzSec('Backdrop', dzChips('dgBd', [['none', 'None'], ['soft', 'Soft'], ['dark', 'Dark']], d.getAttribute('data-dg-bd') || 'soft'));
@@ -31138,7 +31247,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   var variantResolve = null, variantDrag = null, variantFitT = 0;
   // [2026-12-16 18:57 | a11y-sheets] design sheets and pickers: screen readers hear which chip, icon or swatch is chosen, and every field and slider has a name
   function dzA11y(ov) {
-    var i, el, els = ov.querySelectorAll('.dz-chip, .dz-ico, .blk-variant-swatch');
+    var i, el, els = ov.querySelectorAll('.dz-chip, .dz-ico, .dz-st, .blk-variant-swatch');
     for (i = 0; i < els.length; i++) {
       el = els[i];
       var on = el.classList.contains('dz-on') || el.classList.contains('blk-variant-swatch-selected') ? 'true' : 'false';
@@ -31285,7 +31394,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // Header text is never derived: every tab / sub-tab button carries its own data-title, written where the tab is defined.
   function variantSyncTitle() {
     var h = variantSheet.querySelector('.blk-variant-head .img-pick-title');
-    var el = variantSheet.querySelector('.blk-variant-tabpanel-active .blk-variant-subtab-active[data-title]') || variantSheet.querySelector('.blk-variant-subtab-active[data-title]') || variantSheet.querySelector('.blk-variant-tab-active[data-title]');
+    // A sub-tab names the sheet only while it is on screen: one pinned in the head (outside every panel) or inside the panel that is showing.
+    // Ones inside a hidden panel (the Colour tab's Solid | Gradient bar while Typography or Design is open) must not win, or every tab reads "Quote color".
+    var el = null, subs = variantSheet.querySelectorAll('.blk-variant-subtab-active[data-title]'), si;
+    for (si = 0; si < subs.length && !el; si++) {
+      var sp = subs[si].closest('.blk-variant-tabpanel');
+      if (!sp || sp.classList.contains('blk-variant-tabpanel-active')) el = subs[si];
+    }
+    if (!el) el = variantSheet.querySelector('.blk-variant-tab-active[data-title]');
     if (!h || !el) return;
     h.textContent = el.getAttribute('data-title');
     variantSheet.setAttribute('aria-label', h.textContent);
@@ -31383,7 +31499,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (vTabs.length > 1) {
       html += '<div class="blk-variant-tabs" role="tablist">';
       vTabs.forEach(function(t, i) {
-        html += '<button type="button" class="blk-variant-tab' + (i === 0 ? ' blk-variant-tab-active' : '') + '"' + (edit ? ' data-title="' + typeLabel + ' ' + t[0] + '"' : '') + ' data-tab="' + t[0] + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + t[1] + '</button>';
+        html += '<button type="button" class="blk-variant-tab' + (i === 0 ? ' blk-variant-tab-active' : '') + '"' + (edit ? ' data-title="' + typeLabel + ' ' + t[1].toLowerCase() + '"' : '') + ' data-tab="' + t[0] + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + t[1] + '</button>';
       });
       html += '</div>';
     }
@@ -31394,6 +31510,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     variantSheet.insertAdjacentHTML('beforeend', html);
     variantWireTabs();
     variantSyncTitle();
+    if (edit) variantSettingsSearch();
     variantOpacityWire(edit);
     variantAnimWire(edit);
     variantBorderWire(edit);
@@ -31903,6 +32020,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
     html += '</div><div class="blk-variant-foot"><button type="button" class="img-pick-cancel">' + 'Cancel' + '</button></div>';
     variantSheet.insertAdjacentHTML('beforeend', html);
+    variantSettingsSearch();   // 50 fonts: type a name or a group (Script, Serif...) and jump to it
     variantSheet.querySelectorAll('[data-font-idx]').forEach(function(optBtn) {
       optBtn.addEventListener('click', function() {
         closeVariantSheet(TYPOGRAPHY_OPTIONS[+optBtn.dataset.fontIdx].style);
@@ -31912,6 +32030,456 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     window.lockScroll();
     requestAnimationFrame(function() { variantOverlay.classList.add('img-pick-open'); });
     return new Promise(function(resolve) { variantResolve = resolve; });
+  }
+
+  // ===================== Export the page as a PDF =====================
+  // [2026-12-17 | pdf-export] The round PDF button beside Preview (Settings > Writing > PDF button, edPdfBtn) opens this sheet: page size (A3, A4, A5, B5,
+  // Letter, Legal, Tabloid), orientation, margins and background. The page on screen is shown the way Preview shows it, laid out as wide as the paper
+  // allows (never wider than the page's own 640px column, then scaled up to fill the paper), cut between blocks where it can, and drawn page by page
+  // into a PDF of pictures. It needs no library: a copy of the page and the styles it uses (only the fonts it uses) is drawn through an SVG picture
+  // into a canvas, and the canvases are written out as JPEG pages by a small PDF writer below. Text in the PDF is part of the picture, so it can't be
+  // selected. Embedded media (YouTube, Spotify) and video are left as grey boxes. Saving goes through the app page (nbSaveFile).
+  var NB_PDF_NL = String.fromCharCode(10);
+  var NB_PDF_SIZES = [['a3', 'A3', 297, 420], ['a4', 'A4', 210, 297], ['a5', 'A5', 148, 210], ['b5', 'B5', 176, 250], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['tabloid', 'Tabloid', 279.4, 431.8]];
+  var NB_PDF_MARGINS = [['0', 'None'], ['10', 'Narrow'], ['20', 'Normal'], ['30', 'Wide']];
+  var nbPdfOpts = { size: 'a4', orient: 'portrait', margin: '20', bg: 'keep' };
+  try {
+    var nbPdfSaved = JSON.parse(localStorage.getItem('nbPdfOpts') || 'null');
+    if (nbPdfSaved) {
+      if (NB_PDF_SIZES.some(function(s) { return s[0] === nbPdfSaved.size; })) nbPdfOpts.size = nbPdfSaved.size;
+      if (nbPdfSaved.orient === 'landscape') nbPdfOpts.orient = 'landscape';
+      if (NB_PDF_MARGINS.some(function(m) { return m[0] === nbPdfSaved.margin; })) nbPdfOpts.margin = nbPdfSaved.margin;
+      if (nbPdfSaved.bg === 'white') nbPdfOpts.bg = 'white';
+    }
+  } catch (e) {}
+  function nbPdfGeom(o) {
+    var sz = NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[1];
+    var w = sz[2], h = sz[3], t, m = +o.margin || 0;
+    if (o.orient === 'landscape') { t = w; w = h; h = t; }
+    return { name: sz[1], wMm: w, hMm: h, wPt: w * 72 / 25.4, hPt: h * 72 / 25.4, mPt: m * 72 / 25.4 };
+  }
+  function nbPdfData(url) {
+    return fetch(url).then(function(r) { return r.blob(); }).then(function(b) {
+      return new Promise(function(res, rej) { var fr = new FileReader(); fr.onload = function() { res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(b); });
+    });
+  }
+  function nbPdfUrlsIn(s) {
+    var out = [], i = 0, j, u;
+    while ((i = s.indexOf('url(', i)) >= 0) {
+      j = s.indexOf(')', i);
+      if (j < 0) break;
+      u = s.slice(i + 4, j).trim();
+      if (u.charAt(0) === '"' || u.charAt(0) === "'") u = u.slice(1, -1);
+      out.push(u);
+      i = j + 1;
+    }
+    return out;
+  }
+  // A copy of the page on screen, with what a copy loses put back (typed values, canvases, images that live at blob: addresses) and what can't be drawn
+  // (embedded frames, video, scripts) replaced or removed. Resolves with the copy.
+  function nbPdfClone() {
+    var live = document.getElementById('cv-canvas'), c = live.cloneNode(true), jobs = [], sel = 'input,textarea,select,canvas,video,iframe,img';
+    var L = live.querySelectorAll(sel), C = c.querySelectorAll(sel), i;
+    function box(el, label) {
+      var d = document.createElement('div'), r = el.getBoundingClientRect();
+      d.className = el.className && typeof el.className === 'string' ? el.className : '';
+      d.setAttribute('style', (el.getAttribute('style') || '') + ';background:#eceae6;display:flex;align-items:center;justify-content:center;color:#8f8f89;font:600 13px sans-serif;text-align:center;overflow:hidden');
+      if (r.width > 0 && r.height > 0) d.style.aspectRatio = Math.round(r.width) + ' / ' + Math.round(r.height);
+      if (el.getAttribute('width') && !d.style.width) d.style.width = el.getAttribute('width') + 'px';
+      d.textContent = label;
+      return d;
+    }
+    for (i = 0; i < C.length; i++) (function(a, b) {
+      var tag = a.tagName;
+      if (tag === 'INPUT') {
+        if (a.type === 'checkbox' || a.type === 'radio') { if (a.checked) b.setAttribute('checked', 'checked'); else b.removeAttribute('checked'); }
+        else b.setAttribute('value', a.value);
+      } else if (tag === 'TEXTAREA') {
+        b.textContent = a.value;
+      } else if (tag === 'SELECT') {
+        Array.prototype.forEach.call(b.options, function(o, j) { if (a.options[j] && a.options[j].selected) o.setAttribute('selected', 'selected'); else o.removeAttribute('selected'); });
+      } else if (tag === 'CANVAS') {
+        var im = document.createElement('img');
+        try { im.setAttribute('src', a.toDataURL()); } catch (e) {}
+        im.className = typeof a.className === 'string' ? a.className : '';
+        im.setAttribute('style', a.getAttribute('style') || '');
+        if (a.width) im.setAttribute('width', a.width);
+        if (a.height) im.setAttribute('height', a.height);
+        b.parentNode.replaceChild(im, b);
+      } else if (tag === 'VIDEO') {
+        b.parentNode.replaceChild(box(a, 'Video'), b);
+      } else if (tag === 'IFRAME') {
+        b.parentNode.replaceChild(box(a, 'Embedded content'), b);
+      } else if (tag === 'IMG') {
+        b.removeAttribute('srcset'); b.removeAttribute('loading');
+        var s = b.getAttribute('src') || '';
+        if (s && s.indexOf('data:') !== 0) jobs.push(nbPdfData(a.currentSrc || s).then(function(d) { b.setAttribute('src', d); }).catch(function() { b.removeAttribute('src'); }));
+      }
+    })(L[i], C[i]);
+    Array.prototype.forEach.call(c.querySelectorAll('script,noscript,link'), function(n) { n.remove(); });
+    Array.prototype.forEach.call(c.querySelectorAll('[contenteditable]'), function(n) { n.removeAttribute('contenteditable'); });
+    Array.prototype.forEach.call(c.querySelectorAll('[style]'), function(n) {
+      var st = n.getAttribute('style') || '', us = nbPdfUrlsIn(st);
+      us.forEach(function(u) {
+        if (!u || u.indexOf('data:') === 0 || u.charAt(0) === '#') return;
+        jobs.push(nbPdfData(u).then(function(d) { n.setAttribute('style', (n.getAttribute('style') || '').split(u).join(d)); }).catch(function() {}));
+      });
+    });
+    return Promise.all(jobs).then(function() { return { el: c, live: live }; });
+  }
+  // The styles the copy needs. Fonts are the heavy part (each one is a data: address), so only the families the page really uses go in.
+  function nbPdfCss(live) {
+    var fams = {}, out = [];
+    Array.prototype.forEach.call(live.querySelectorAll('*'), function(el) {
+      var f = getComputedStyle(el).fontFamily || '';
+      f.split(',').forEach(function(n) { fams[n.split('"').join('').split("'").join('').trim().toLowerCase()] = 1; });
+    });
+    Array.prototype.forEach.call(document.styleSheets, function(ss) {
+      var rules, mt = ss.media ? ss.media.mediaText : '';
+      if (ss.disabled || mt === 'print' || mt === 'not all') return;
+      try { rules = ss.cssRules; } catch (e) { return; }
+      Array.prototype.forEach.call(rules, function(r) {
+        if (r.type === 5) {
+          var fam = String(r.style.getPropertyValue('font-family') || '').split('"').join('').split("'").join('').trim().toLowerCase();
+          if (fams[fam]) out.push(r.cssText);
+        } else out.push(r.cssText);
+      });
+    });
+    return out.join(NB_PDF_NL);
+  }
+  // The page as its own little document (same html and body attributes, same wrappers around the canvas, so every selector of the app still matches).
+  function nbPdfDoc(cl, o, colW, css) {
+    var d = document.implementation.createHTMLDocument(''), node = cl.el, p = cl.live.parentNode, st = d.createElement('style'), body = document.body, w;
+    Array.prototype.forEach.call(document.documentElement.attributes, function(a) { d.documentElement.setAttribute(a.name, a.value); });
+    Array.prototype.forEach.call(body.attributes, function(a) { d.body.setAttribute(a.name, a.value); });
+    d.body.className = (body.className + ' cv-preview').split(' ').filter(function(n, i, arr) { return n && arr.indexOf(n) === i && n.indexOf('cv-fab') !== 0; }).join(' ');
+    st.textContent = css + NB_PDF_NL + 'html,body{margin:0;height:auto}';
+    d.head.appendChild(st);
+    while (p && p !== body) { w = p.cloneNode(false); w.appendChild(node); node = w; p = p.parentNode; }
+    d.body.appendChild(d.importNode(node, true));
+    d.body.style.minHeight = '0'; d.body.style.width = colW + 'px'; d.body.style.maxWidth = 'none'; d.body.style.margin = '0';
+    if (o.bg === 'white') { d.body.removeAttribute('data-page-bg'); d.body.style.background = '#fff'; d.body.style.backgroundImage = 'none'; }
+    return d;
+  }
+  function nbPdfEsc(s) { return String(s).split('&').join('&amp;').split('<').join('&lt;').split('"').join('&quot;'); }
+  function nbPdfXml(d) {
+    var ser = new XMLSerializer().serializeToString(d.documentElement);
+    var bad = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharCode(8) + String.fromCharCode(11) + String.fromCharCode(12) + String.fromCharCode(14) + '-' + String.fromCharCode(31) + ']', 'g');
+    return ser.replace(bad, '');
+  }
+  // Lays the page out in a hidden frame as wide as the PDF will draw it, and reports its height, where each block ends and the page colour.
+  function nbPdfMeasure(d, colW) {
+    return new Promise(function(resolve, reject) {
+      var fr = document.createElement('iframe'), gone = false;
+      function finish(fn, v) { if (gone) return; gone = true; try { fr.remove(); } catch (e) {} fn(v); }
+      fr.setAttribute('sandbox', 'allow-same-origin');
+      fr.setAttribute('aria-hidden', 'true');
+      fr.setAttribute('tabindex', '-1');
+      fr.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + colW + 'px;height:800px;border:0;visibility:hidden;pointer-events:none';
+      fr.onload = function() {
+        var doc = fr.contentDocument;
+        if (!doc || !doc.body) { finish(reject, new Error('measure')); return; }
+        var ready = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+        ready.then(function() {
+          return Promise.all(Array.prototype.map.call(doc.images, function(im) { return im.decode ? im.decode().catch(function() {}) : null; }));
+        }).then(function() {
+          setTimeout(function() {
+            try {
+              var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = doc.defaultView.getComputedStyle(doc.body).backgroundColor, nums;
+              if (cv) Array.prototype.forEach.call(cv.children, function(b) { var r = b.getBoundingClientRect(); if (r.height > 0) ends.push(r.bottom - br.top); });
+              nums = String(bg).match(/[0-9.]+/g) || [];
+              if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = doc.defaultView.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
+              if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) nums = [255, 255, 255];
+              finish(resolve, { total: Math.max(1, Math.ceil(br.height)), ends: ends, rgb: [+nums[0], +nums[1], +nums[2]], top: cv ? cv.getBoundingClientRect().top - br.top : 0 });
+            } catch (e) { finish(reject, e); }
+          }, 150);
+        });
+      };
+      document.body.appendChild(fr);
+      fr.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML;
+      setTimeout(function() { finish(reject, new Error('measure timeout')); }, 20000);
+    });
+  }
+  // Where each PDF page starts: as far down as fits, pulled back to the end of the last block that fits (unless that would leave the page under half full).
+  function nbPdfCuts(total, ends, H) {
+    var cuts = [0], y = 0, best, limit;
+    while (y + H < total - 1) {
+      limit = y + H; best = 0;
+      ends.forEach(function(e) { if (e <= limit + 0.5 && e > y + H * 0.45 && e > best) best = e; });
+      y = best > 0 ? best : limit;
+      cuts.push(y);
+    }
+    cuts.push(total);
+    return cuts;
+  }
+  function nbPdfPage(xml, d, colW, total, y0, h, pxW, pxH, rgb) {
+    return new Promise(function(resolve, reject) {
+      var attrs = '';
+      Array.prototype.forEach.call(document.documentElement.attributes, function(a) { if (a.name !== 'class' && a.name !== 'style' && a.name !== 'xmlns') attrs += ' ' + a.name + '="' + nbPdfEsc(a.value) + '"'; });
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg"' + attrs + ' width="' + colW + '" height="' + h + '" viewBox="0 ' + y0 + ' ' + colW + ' ' + h + '"><foreignObject x="0" y="0" width="' + colW + '" height="' + total + '">' + xml + '</foreignObject></svg>';
+      var fr = new FileReader();
+      fr.onerror = function() { reject(new Error('read')); };
+      fr.onload = function() {
+        var img = new Image();
+        img.onerror = function() { reject(new Error('draw')); };
+        img.onload = function() {
+          var go = function() {
+            try {
+              var cv = document.createElement('canvas'), cx;
+              cv.width = pxW; cv.height = pxH;
+              cx = cv.getContext('2d');
+              cx.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+              cx.fillRect(0, 0, pxW, pxH);
+              cx.drawImage(img, 0, 0, pxW, pxH);
+              cv.toBlob(function(b) {
+                if (!b) { reject(new Error('jpeg')); return; }
+                var r2 = new FileReader();
+                r2.onload = function() { resolve(new Uint8Array(r2.result)); };
+                r2.onerror = function() { reject(new Error('read')); };
+                r2.readAsArrayBuffer(b);
+              }, 'image/jpeg', 0.9);
+            } catch (e) { reject(e); }
+          };
+          setTimeout(go, 60);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(new Blob([svg], { type: 'image/svg+xml' }));
+    });
+  }
+  // A small PDF writer: one JPEG picture per page. pages = [{ jpeg, w, h, x, y, iw, ih }] in points, over a page of wPt x hPt filled with rgb.
+  function nbPdfWrite(pages, wPt, hPt, rgb) {
+    var parts = [], len = 0, offs = [], i, n = 2 + pages.length * 3;
+    function put(x) {
+      var b = x;
+      if (typeof x === 'string') { b = new Uint8Array(x.length); for (var q = 0; q < x.length; q++) b[q] = x.charCodeAt(q) & 255; }
+      parts.push(b); len += b.length;
+    }
+    function f2(v) { return (Math.round(v * 100) / 100).toString(); }
+    function pad(v) { var s = String(v); while (s.length < 10) s = '0' + s; return s; }
+    var NL = NB_PDF_NL, kids = [];
+    put('%PDF-1.4' + NL + '%' + String.fromCharCode(226, 227, 207, 211) + NL);
+    offs[1] = len; put('1 0 obj' + NL + '<< /Type /Catalog /Pages 2 0 R >>' + NL + 'endobj' + NL);
+    for (i = 0; i < pages.length; i++) kids.push((3 + i * 3) + ' 0 R');
+    offs[2] = len; put('2 0 obj' + NL + '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>' + NL + 'endobj' + NL);
+    pages.forEach(function(p, k) {
+      var pid = 3 + k * 3, cid = pid + 1, iid = pid + 2;
+      var content = 'q' + NL + f2(rgb[0] / 255) + ' ' + f2(rgb[1] / 255) + ' ' + f2(rgb[2] / 255) + ' rg 0 0 ' + f2(wPt) + ' ' + f2(hPt) + ' re f' + NL + 'q ' + f2(p.iw) + ' 0 0 ' + f2(p.ih) + ' ' + f2(p.x) + ' ' + f2(p.y) + ' cm /Im0 Do Q' + NL + 'Q' + NL;
+      offs[pid] = len; put(pid + ' 0 obj' + NL + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f2(wPt) + ' ' + f2(hPt) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>' + NL + 'endobj' + NL);
+      offs[cid] = len; put(cid + ' 0 obj' + NL + '<< /Length ' + content.length + ' >>' + NL + 'stream' + NL + content + 'endstream' + NL + 'endobj' + NL);
+      offs[iid] = len; put(iid + ' 0 obj' + NL + '<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpeg.length + ' >>' + NL + 'stream' + NL);
+      put(p.jpeg); put(NL + 'endstream' + NL + 'endobj' + NL);
+    });
+    var xr = len;
+    put('xref' + NL + '0 ' + (n + 1) + NL + '0000000000 65535 f ' + NL);
+    for (i = 1; i <= n; i++) put(pad(offs[i]) + ' 00000 n ' + NL);
+    put('trailer' + NL + '<< /Size ' + (n + 1) + ' /Root 1 0 R >>' + NL + 'startxref' + NL + xr + NL + '%%EOF' + NL);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function nbPdfBuild(o, progress, cancelled) {
+    var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
+    if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
+    var pg = document.querySelector('.cv-page'), maxW = pg ? parseFloat(getComputedStyle(pg).maxWidth) : 0;
+    if (!(maxW > 0)) maxW = 100000;
+    var colW = Math.max(280, Math.round(Math.min(cwPt * 96 / 72, maxW))), k = cwPt / colW, H = chPt / k, cl, d, xml, css;
+    progress(0, 0);
+    return nbPdfClone().then(function(c) {
+      cl = c;
+      css = nbPdfCss(c.live);
+      d = nbPdfDoc(c, o, colW, css);
+      return nbPdfMeasure(d, colW);
+    }).then(function(m) {
+      if (cancelled()) throw new Error('cancelled');
+      var cuts = nbPdfCuts(m.total, m.ends, H), n = cuts.length - 1, pxW = Math.min(2400, Math.round(cwPt / 72 * 150)), out = [], chain = Promise.resolve();
+      if (n > 150) throw new Error('too long');
+      xml = nbPdfXml(d);
+      for (var i = 0; i < n; i++) (function(i) {
+        chain = chain.then(function() {
+          if (cancelled()) throw new Error('cancelled');
+          var y0 = cuts[i], h = cuts[i + 1] - y0, pxH = Math.max(1, Math.round(h * pxW / colW));
+          progress(i + 1, n);
+          return nbPdfPage(xml, d, colW, m.total, y0, h, pxW, pxH, m.rgb).then(function(jpeg) {
+            out.push({ jpeg: jpeg, w: pxW, h: pxH, x: g.mPt, y: g.hPt - g.mPt - h * k, iw: cwPt, ih: h * k });
+          });
+        });
+      })(i);
+      return chain.then(function() { return nbPdfWrite(out, g.wPt, g.hPt, o.bg === 'white' ? [255, 255, 255] : m.rgb); });
+    });
+  }
+  // [2026-12-17 06:59 | pdf-outline] Preview on the PDF sheet: works out where each page would stop (the same cuts the export uses) and draws every page as a dashed box over the note. Cuts that land on the end of a block follow that block on screen; the others are scaled. The X button (cv-pdf-x) closes it.
+  var nbPdfOut = null;
+  function nbPdfPlan(o) {
+    var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
+    if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
+    var pg = document.querySelector('.cv-page'), maxW = pg ? parseFloat(getComputedStyle(pg).maxWidth) : 0;
+    if (!(maxW > 0)) maxW = 100000;
+    var colW = Math.max(280, Math.round(Math.min(cwPt * 96 / 72, maxW))), k = cwPt / colW, H = chPt / k;
+    return nbPdfClone().then(function(c) {
+      return nbPdfMeasure(nbPdfDoc(c, o, colW, nbPdfCss(c.live)), colW);
+    }).then(function(m) {
+      var cuts = nbPdfCuts(m.total, m.ends, H);
+      if (cuts.length - 1 > 150) throw new Error('too long');
+      return { cuts: cuts, ends: m.ends, top: m.top || 0 };
+    });
+  }
+  function nbPdfMapY(pl, y, live) {
+    var j;
+    if (live.ends.length === pl.ends.length) { for (j = 0; j < pl.ends.length; j++) { if (Math.abs(pl.ends[j] - y) < 1) return live.ends[j]; } }
+    return live.top + (y - pl.top) * live.s;
+  }
+  function nbPdfOutlineDraw() {
+    if (!nbPdfOut) return;
+    var pl = nbPdfOut.plan, el = nbPdfOut.el, pg = document.querySelector('.cv-page'), cv = document.getElementById('cv-canvas');
+    if (!pl || !el || !pg || !cv) return;
+    var sy = window.pageYOffset || 0, sx = window.pageXOffset || 0, pr = pg.getBoundingClientRect(), top = cv.getBoundingClientRect().top + sy;
+    var ends = [], mx = 0, fh = 0, n = pl.cuts.length - 1, i, a, b, d, lab, s = 1, live;
+    Array.prototype.forEach.call(cv.children, function(c) { var r = c.getBoundingClientRect(); if (r.height > 0) { ends.push(r.bottom + sy); if (r.bottom + sy > mx) mx = r.bottom + sy; } });
+    pl.ends.forEach(function(e) { if (e > fh) fh = e; });
+    if (mx > top && fh > pl.top) s = (mx - top) / (fh - pl.top);
+    live = { top: top, ends: ends, s: s };
+    el.style.height = Math.max(document.documentElement.scrollHeight, mx) + 'px';
+    el.innerHTML = '';
+    for (i = 0; i < n; i++) {
+      a = Math.max(0, nbPdfMapY(pl, pl.cuts[i], live)); b = nbPdfMapY(pl, pl.cuts[i + 1], live);
+      if (b - a < 4) continue;
+      d = document.createElement('div'); d.className = 'cv-pdf-pg';
+      d.style.cssText = 'left:' + (pr.left + sx) + 'px;top:' + a + 'px;width:' + pr.width + 'px;height:' + (b - a) + 'px';
+      lab = document.createElement('span'); lab.textContent = 'Page ' + (i + 1) + ' of ' + n;
+      d.appendChild(lab); el.appendChild(d);
+    }
+  }
+  function nbPdfOutlineOn(plan) {
+    nbPdfOutlineOff();
+    var el = document.createElement('div'), x = document.getElementById('cv-pdf-x');
+    el.id = 'cv-pdf-outline'; el.setAttribute('data-noteinfra', '1'); el.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el);
+    nbPdfOut = { plan: plan, el: el };
+    document.body.classList.add('cv-pdf-outlining');
+    if (x) { x.hidden = false; try { x.focus(); } catch (e) {} }
+    nbPdfOutlineDraw();
+    nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + '. Escape closes it.');
+  }
+  function nbPdfOutlineOff(refocus) {
+    var x = document.getElementById('cv-pdf-x');
+    if (nbPdfOut && nbPdfOut.el && nbPdfOut.el.parentNode) nbPdfOut.el.parentNode.removeChild(nbPdfOut.el);
+    nbPdfOut = null;
+    document.body.classList.remove('cv-pdf-outlining');
+    if (x) x.hidden = true;
+    if (refocus) { var pf2 = document.getElementById('cv-pdf-fab'); if (pf2 && !pf2.hidden) { try { pf2.focus(); } catch (e) {} } }
+  }
+  window.addEventListener('resize', function() { if (nbPdfOut) nbPdfOutlineDraw(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && nbPdfOut) { nbPdfOutlineOff(true); if (window.nbPdfRevealFabs) window.nbPdfRevealFabs(); } });
+  // [2026-12-17 07:02 | pdf-name] changed again: the note's own saved title comes first (the one its card and Edit details show, via window.parent.nbCurrentNoteTitle); only a note with no title yet falls back to the first heading, then the first line of text, then Untitled note like the card.
+  // [2026-12-17 06:39 | pdf-name] changed: the file is named after the note. The first heading is used, else the first line of text. Any language is kept (the old rule stripped everything but A to Z and digits, so a title in Arabic, Yoruba accents, Chinese or emoji came out as page.pdf). Characters a file name cannot hold become spaces, runs of spaces become one, long titles are cut at a word and never in the middle of an emoji, and trailing dots are dropped. No title and no text gives Untitled note.pdf.
+  function nbPdfName() {
+    var BAD = '<>:"/|?*' + String.fromCharCode(92), NL = String.fromCharCode(10), RESERVED = ['con', 'prn', 'aux', 'nul', 'com1', 'lpt1'];
+    function clean(t) {
+      var out = '', sp = false, i, c, n;
+      t = String(t || '');
+      for (i = 0; i < t.length; i++) {
+        c = t.charAt(i); n = c.charCodeAt(0);
+        if (n < 32 || n === 127 || n === 160 || c === ' ' || BAD.indexOf(c) > -1) { sp = out.length > 0; continue; }
+        out += (sp ? ' ' : '') + c; sp = false;
+      }
+      return out;
+    }
+    function firstLine(el) {
+      var lines = String(el.innerText || el.textContent || '').split(NL), i, t;
+      for (i = 0; i < lines.length; i++) { t = clean(lines[i]); if (t) return t; }
+      return '';
+    }
+    var qs = ['#cv-canvas [data-type="heading"]', '#cv-canvas [data-type="text"]'], t = '', i, j, els;
+    try { if (window.parent && window.parent.nbCurrentNoteTitle) t = clean(window.parent.nbCurrentNoteTitle()); } catch (e) {}
+    for (i = 0; i < qs.length && !t; i++) {
+      els = document.querySelectorAll(qs[i]);
+      for (j = 0; j < els.length && !t; j++) t = firstLine(els[j]);
+    }
+    if (t.length > 50) {
+      t = t.slice(0, 50);
+      var cut = t.lastIndexOf(' ');
+      if (cut > 24) t = t.slice(0, cut);
+      var last = t.charCodeAt(t.length - 1);
+      if (last >= 55296 && last <= 56319) t = t.slice(0, -1);
+    }
+    while (t && (t.charAt(t.length - 1) === '.' || t.charAt(t.length - 1) === ' ')) t = t.slice(0, -1);
+    while (t.charAt(0) === '.') t = t.slice(1);
+    if (!t || RESERVED.indexOf(t.toLowerCase()) > -1) if (!t || RESERVED.indexOf(t.toLowerCase()) > -1) t = t ? t + ' note' : 'Untitled note';
+    return t + '.pdf';
+  }
+  function nbPdfSave(blob) {
+    var name = nbPdfName();
+    try { if (window.parent && window.parent.nbSaveFile) return Promise.resolve(window.parent.nbSaveFile(blob, name, 'application/pdf')); } catch (e) {}
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+    return Promise.resolve(true);
+  }
+  function askPdfExport() {
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    if (!variantOverlay) buildVariantOverlay();
+    variantSheet.setAttribute('aria-label', 'Export as PDF');
+    variantEnterReset();
+    variantSheet.querySelectorAll(VARIANT_SHEET_CLEANUP_SELECTOR).forEach(function(el) { el.remove(); });
+    var o = nbPdfOpts, cancelled = false, busy = false;
+    function chips(key, opts, cols) {
+      return '<div class="dz-chips" style="--dz-cols:' + cols + '">' + opts.map(function(x) {
+        return '<button type="button" class="dz-chip' + (o[key] === x[0] ? ' dz-on' : '') + '" data-pdf-k="' + key + '" data-v="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div>';
+    }
+    function sec(label, inner) { return '<div class="dz-sec"><div class="dz-lab">' + label + '</div>' + inner + '</div>'; }
+    var html = '<div class="blk-variant-head"><h3 class="img-pick-title">Export as PDF</h3></div><div class="blk-variant-body">' +
+      sec('Page size', chips('size', NB_PDF_SIZES.map(function(s) { return [s[0], s[1]]; }), 4) + '<div class="img-pick-hint" data-pdf-dim role="status" aria-live="polite" style="text-align:center"></div>') +
+      sec('Orientation', chips('orient', [['portrait', 'Portrait'], ['landscape', 'Landscape']], 2)) +
+      sec('Margins', chips('margin', NB_PDF_MARGINS, 4)) +
+      sec('Background', chips('bg', [['keep', 'Keep page colour'], ['white', 'White']], 2)) +
+      '</div><div class="blk-variant-foot"><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="flex:1 1 0;width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="flex:1 1 0;width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
+    variantSheet.insertAdjacentHTML('beforeend', html);
+    var dim = variantSheet.querySelector('[data-pdf-dim]'), go = variantSheet.querySelector('[data-pdf-go]');
+    function showDim() { var g = nbPdfGeom(o); dim.textContent = g.name + ' ' + o.orient + ': ' + (Math.round(g.wMm * 10) / 10) + ' x ' + (Math.round(g.hMm * 10) / 10) + ' mm'; }
+    showDim();
+    variantSheet.querySelector('.blk-variant-body').addEventListener('click', function(e) {
+      var b = e.target.closest ? e.target.closest('[data-pdf-k]') : null;
+      if (!b || busy) return;
+      var key = b.getAttribute('data-pdf-k');
+      o[key] = b.getAttribute('data-v');
+      Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="' + key + '"]'), function(x) { x.classList.toggle('dz-on', x === b); });
+      showDim();
+      try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
+    });
+    go.addEventListener('click', function() {
+      if (busy) return;
+      busy = true; go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Preparing...';
+      nbPdfBuild(o, function(i, n) { if (n) go.textContent = 'Drawing page ' + i + ' of ' + n + '...'; }, function() { return cancelled; }).then(function(blob) {
+        if (cancelled) return;
+        closeVariantSheet('done');
+        return nbPdfSave(blob);
+      }).catch(function(err) {
+        if (cancelled) return;
+        busy = false; go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'Export PDF';
+        try { console.error('PDF export', err); } catch (er) {}
+        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here');
+      });
+    });
+    var prev = variantSheet.querySelector('[data-pdf-prev]');
+    prev.addEventListener('click', function() {
+      if (busy) return;
+      busy = true; prev.disabled = true; go.disabled = true; prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Measuring...';
+      nbPdfPlan(o).then(function(pl) {
+        if (cancelled) return;
+        closeVariantSheet('outline');
+        nbPdfOutlineOn(pl);
+      }).catch(function(err) {
+        if (cancelled) return;
+        busy = false; prev.disabled = false; go.disabled = false; prev.removeAttribute('aria-busy'); prev.textContent = 'Preview';
+        try { console.error('PDF preview', err); } catch (er) {}
+        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not preview the pages here');
+      });
+    });
+    variantSheet.querySelector('[data-pdf-cancel]').addEventListener('click', function() { closeVariantSheet(null); });
+    window.lockScroll();
+    requestAnimationFrame(function() { variantOverlay.classList.add('img-pick-open'); });
+    return new Promise(function(resolve) { variantResolve = function(r) { cancelled = true; resolve(r); }; });
   }
 
   // Left-side counterpart to wireResize(): injects a single .blk-bg-btn
@@ -32096,6 +32664,87 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       e.preventDefault();
       e.stopPropagation();
     });
+  }
+
+  // Settings search for the Design sheets built on the shared variant sheet (Typography / Design / Colour / Box / Effects, and the image and media sheets' Style / Focus / Captions / Border / Effects). A magnifier in the header opens a box that lists every matching
+  // option (fonts and designs by name, description and group), section and colour across all tabs. Tapping a result switches to its tab and scrolls it into
+  // view. The list is read from what the sheet really shows when it opens, so it can't drift from the sheet.
+  function variantSettingsSearch() {
+    var head = variantSheet.querySelector('.blk-variant-head'), body = variantSheet.querySelector('.blk-variant-body');
+    if (!head || !body) return;
+    head.insertAdjacentHTML('beforeend', '<button type="button" class="dz-gs-btn" aria-label="Search settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>');
+    body.insertAdjacentHTML('beforebegin', '<div class="dz-gs" hidden><div class="dz-search-wrap"><input type="text" inputmode="search" enterkeyhint="go" class="dz-input" placeholder="Search settings" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search settings"><button type="button" class="dz-search-x" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dz-gs-list" role="listbox"></div></div>');
+    var btn = head.querySelector('.dz-gs-btn'), row = variantSheet.querySelector('.dz-gs'), inp = row.querySelector('input'), clr = row.querySelector('.dz-search-x'), list = row.querySelector('.dz-gs-list');
+    var idx = [], tabBtns = {}, nTabs = 0, res = [];
+    variantSheet.querySelectorAll('.blk-variant-tab[data-tab]').forEach(function(b) { tabBtns[b.getAttribute('data-tab')] = b; nTabs++; });
+    var titleEl = head.querySelector('.img-pick-title');
+    function tabName(k) { return tabBtns[k] ? tabBtns[k].textContent : (titleEl ? titleEl.textContent : ''); }
+    var curPanel = null, grp = '';
+    Array.prototype.forEach.call(body.querySelectorAll('.blk-variant-grp, .blk-variant-opt, .blk-variant-swatch, .dz-lab'), function(el) {
+      var p = el.closest('.blk-variant-tabpanel'), k = p ? p.getAttribute('data-tabpanel') : '', tn = tabName(k), cl = el.classList;
+      if (p !== curPanel) { curPanel = p; grp = ''; }
+      if (cl.contains('blk-variant-grp')) { grp = el.textContent; return; }
+      if (cl.contains('blk-variant-opt')) {
+        var t = el.querySelector('.blk-variant-opt-title'), d = el.querySelector('.blk-variant-opt-desc');
+        idx.push({ el: el, tab: k, tabName: tn, label: t ? t.textContent : '', sub: grp, kw: d ? d.textContent : '' });
+      } else if (cl.contains('blk-variant-swatch')) {
+        var lab = el.getAttribute('aria-label');
+        if (lab) idx.push({ el: el, tab: k, tabName: tn, label: lab, sub: 'Colour', kw: 'color colour swatch' });
+      } else if (el.textContent) {
+        idx.push({ el: el.parentNode, lab: el.textContent, tab: k, tabName: tn, label: el.textContent, sub: '', kw: '' });
+      }
+    });
+    if (nTabs > 1) Object.keys(tabBtns).forEach(function(k) { idx.push({ el: null, tab: k, tabName: tabName(k), label: '', sub: '', kw: '', tabOnly: true }); });
+    function find(q) {
+      var terms = q.toLowerCase().split(' ').filter(Boolean), out = [];
+      if (!terms.length) return out;
+      idx.forEach(function(r, n) {
+        var lab = (r.tabOnly ? r.tabName + ' tab' : r.label).toLowerCase(), hay = lab + ' ' + r.tabName.toLowerCase() + ' ' + r.sub.toLowerCase() + ' ' + r.kw.toLowerCase();
+        if (!terms.every(function(w) { return hay.indexOf(w) >= 0; })) return;
+        out.push({ r: r, sc: (terms.every(function(w) { return lab.indexOf(w) >= 0; }) ? 0 : 1) + (r.tabOnly ? 0.5 : 0), n: n });
+      });
+      out.sort(function(a, b) { return a.sc - b.sc || a.n - b.n; });
+      return out.slice(0, 40).map(function(x) { return x.r; });
+    }
+    function show() {
+      var q = inp.value;
+      clr.hidden = !q.length;
+      if (!q.trim()) { res = []; list.innerHTML = ''; return; }
+      res = find(q);
+      list.innerHTML = res.length ? res.map(function(r, i) {
+        return '<button type="button" class="dz-gs-r" data-i="' + i + '"><b>' + dzEsc(r.tabOnly ? r.tabName + ' tab' : r.label) + '</b><span>' + dzEsc(r.tabName + (r.sub ? ' \u203a ' + r.sub : '')) + '</span></button>';
+      }).join('') : '<div class="dz-gs-none">No settings match</div>';
+    }
+    function openBox() { row.hidden = false; btn.classList.add('dz-gs-on'); btn.setAttribute('aria-expanded', 'true'); inp.focus(); }
+    function closeBox() { row.hidden = true; inp.value = ''; clr.hidden = true; list.innerHTML = ''; res = []; btn.classList.remove('dz-gs-on'); btn.setAttribute('aria-expanded', 'false'); }
+    function go(r) {
+      if (!r) return;
+      closeBox();
+      var tb = tabBtns[r.tab];
+      if (tb && !tb.classList.contains('blk-variant-tab-active')) tb.click();
+      if (r.tabOnly || !r.el) { body.scrollTop = 0; return; }
+      if (!r.el.isConnected && r.lab) {
+        var labs = body.querySelectorAll('.dz-lab'), li;
+        for (li = 0; li < labs.length; li++) if (labs[li].textContent === r.lab) { r.el = labs[li].parentNode; break; }
+        if (!r.el.isConnected) return;
+      }
+      var sp = r.el.closest('.blk-variant-subpanel');   // a colour under Solid: make sure Solid is the sub-tab showing
+      if (sp && !sp.classList.contains('blk-variant-subpanel-active')) {
+        var sb = variantSheet.querySelector('.blk-variant-subtab[data-subtab="' + sp.getAttribute('data-subpanel') + '"]');
+        if (sb) sb.click();
+      }
+      var hit = r.el.classList.contains('blk-variant-swatch') ? (r.el.closest('.blk-variant-color-row') || r.el) : r.el;
+      body.scrollTop = Math.max(0, hit.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 46);   // 46: clears the sticky Solid | Gradient bar
+      hit.classList.remove('dz-gs-hit'); void hit.offsetWidth; hit.classList.add('dz-gs-hit');
+    }
+    btn.addEventListener('click', function() { if (row.hidden) openBox(); else closeBox(); });
+    inp.addEventListener('input', show);
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(res[0]); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeBox(); }
+    });
+    list.addEventListener('click', function(e) { var b = e.target.closest ? e.target.closest('.dz-gs-r') : null; if (b) go(res[+b.getAttribute('data-i')]); });
+    clr.addEventListener('click', function() { inp.value = ''; show(); inp.focus(); });
   }
 
   // Tabbed counterpart to askVariant() above: same .img-pick-* sheet
@@ -32493,7 +33142,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (tabDefs.length > 1) {
       html += '<div class="blk-variant-tabs" role="tablist">';
       tabDefs.forEach(function(t, i) {
-        html += '<button type="button" class="blk-variant-tab' + (i === 0 ? ' blk-variant-tab-active' : '') + '"' + (edit ? ' data-title="' + typeLabel + ' ' + t[0] + '"' : '') + ' data-tab="' + t[0] + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + t[1] + '</button>';
+        html += '<button type="button" class="blk-variant-tab' + (i === 0 ? ' blk-variant-tab-active' : '') + '"' + (edit ? ' data-title="' + typeLabel + ' ' + t[1].toLowerCase() + '"' : '') + ' data-tab="' + t[0] + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + t[1] + '</button>';
       });
       html += '</div>';
     }
@@ -32522,7 +33171,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       });
       colorHtml += '</div>' + (colorOptions.some(function(o) { return o.color === 'custom'; }) ? dzBright('color', '', true) : '') + '</div>';
       if (colorOptions.some(function(o) { return o.color === 'custom'; })) {
-        colorHtml = variantSubtabsHtml(customGrad ? 'gradient' : 'color', '', (edit ? { color: typeLabel + ' color', gradient: typeLabel + ' gradient' } : null)) +
+        colorHtml = variantSubtabsHtml(customGrad ? 'gradient' : 'color', '', (edit ? { color: typeLabel + ' colour', gradient: typeLabel + ' gradient' } : null)) +
           '<div class="blk-variant-subpanel' + (customGrad ? '' : ' blk-variant-subpanel-active') + '" data-subpanel="color">' + colorHtml + '</div>' +
           '<div class="blk-variant-subpanel' + (customGrad ? ' blk-variant-subpanel-active' : '') + '" data-subpanel="gradient"><div class="ccg-body"></div></div>';
       }
@@ -32542,6 +33191,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     variantWireTabs();
     variantSyncTitle();
     variantWireSubtabs(variantSheet);
+    variantSettingsSearch();
     variantSheet.querySelectorAll('.blk-variant-opt').forEach(function(optBtn) {
       optBtn.addEventListener('click', function() {
         var k = optBtn.dataset.tab, idx = +optBtn.dataset.optIdx;
@@ -32833,6 +33483,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   var page = document.querySelector('.cv-page');
   var fab = document.getElementById('cv-fab');
   var bgFab = document.getElementById('cv-bg-fab');
+  var pdfFab = document.getElementById('cv-pdf-fab');   // [2026-12-17 | pdf-export]
   var pbar = document.getElementById('cv-pbar'), pf = document.getElementById('cv-pfind'); // [2026-12-06 06:23 | editor-page-bar]
   var EYE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   var PENCIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -32880,6 +33531,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       }
       fab.innerHTML = previewing ? PENCIL_ICON : EYE_ICON;
       fab.setAttribute('aria-label', previewing ? 'Exit preview mode' : 'Toggle preview mode');
+      pdfSync();   // [2026-12-17 | pdf-export] the PDF button shows in Preview only
       if (previewing) { try { if (window.nbEdBarClose) window.nbEdBarClose(); } catch (e) {} } // [2026-12-06 06:23 | editor-page-bar]
       revealFabs();
       // Re-measure as the toolbar/page manager/animations settle after the mode switch, so a bottom bar is never left off screen until the next scroll.
@@ -32898,6 +33550,21 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       });
     }
 
+    // [2026-12-17 | pdf-export] Export as PDF button beside Preview. Settings > Writing > PDF button (edPdfBtn, on by default) shows or hides it: the app page sends the choice by message (nb-tb, window.nbEdPdfOn), reading the parent is the fallback.
+    function pdfSync() {
+      var on = true;
+      if (typeof window.nbEdPdfOn === 'boolean') on = window.nbEdPdfOn;
+      else { try { on = !(window.parent && window.parent._nbSt && window.parent._nbSt('edPdfBtn') === false); } catch (e) {} }
+      if (pdfFab) pdfFab.hidden = !on || !previewing;   // only while the page is in Preview
+    }
+    window.nbEdPdfSync = pdfSync;
+    pdfSync();
+    if (pdfFab) pdfFab.addEventListener('click', function() { askPdfExport(); revealFabs(); });
+    // [2026-12-17 06:59 | pdf-outline] the X closes the page preview and brings the preview and PDF buttons back
+    var pdfX = document.getElementById('cv-pdf-x');
+    if (pdfX) pdfX.addEventListener('click', function() { nbPdfOutlineOff(true); revealFabs(); });
+    window.nbPdfRevealFabs = revealFabs;
+
     // Idle fade: both FABs show on load, then slowly fade away together
     // after a moment of inactivity so they don't clutter the note. A
     // swipe brings them back just as a scroll would — the canvas can be
@@ -32908,11 +33575,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     function revealFabs() {
       fab.classList.remove('cv-fab-hidden');
       if (bgFab) bgFab.classList.remove('cv-fab-hidden');
+      if (pdfFab) pdfFab.classList.remove('cv-fab-hidden');
       if (pbar) pbar.classList.remove('cv-fab-hidden');
       clearTimeout(fabFadeTimer);
       fabFadeTimer = setTimeout(function() {
         fab.classList.add('cv-fab-hidden');
         if (bgFab) bgFab.classList.add('cv-fab-hidden');
+        if (pdfFab) pdfFab.classList.add('cv-fab-hidden');
         if (pbar && !(pf && !pf.hidden)) pbar.classList.add('cv-fab-hidden'); // [2026-12-06 06:23 | editor-page-bar] stays while the search box is open
       }, 1800);
     }
@@ -33735,6 +34404,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (e.source !== window.parent || !e.data || e.data.type !== 'nb-tb') return;
       pushed = { add: e.data.add === 'menu' ? 'menu' : 'scroll', fmt: e.data.fmt === 'menu' ? 'menu' : 'scroll' };
       if (typeof e.data.bar === 'boolean') { window.nbEdBarOn = e.data.bar; if (window.nbEdBarSync) window.nbEdBarSync(); }
+      if (typeof e.data.pdf === 'boolean') { window.nbEdPdfOn = e.data.pdf; if (window.nbEdPdfSync) window.nbEdPdfSync(); }   // [2026-12-17 | pdf-export]
       sync();
     });
     try { window.parent.postMessage({ type: 'nb-tb-ready' }, '*'); } catch (e) {}
@@ -34948,6 +35618,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
 
   function histNotifyParent() {
     try { if (window.parent && window.parent.nbSyncUndoRedoButtons) window.parent.nbSyncUndoRedoButtons(); } catch (e) {}
+    // [2026-12-17 07:12 | undo-sandbox] also by message, because reaching into the app page is refused where the editor is sandboxed and the Undo and Redo buttons then went stale
+    try { window.parent.postMessage({ type: 'nb-hist' }, '*'); } catch (e) {}
   }
 
   function histPush(cmd) {
@@ -35330,6 +36002,21 @@ function _nbReleaseToastHold(flush) {
 document.addEventListener('click', (e) => {
   if (window._nbLaunchHold && e.target.closest && e.target.closest('#account-signin-btn')) _nbReleaseToastHold(false);
 }, true);
+// [2026-12-17 | a11y-scan] category pills show the open one only by the active class, so aria-pressed follows that class (set here, not in the pill markup: the bar redraw compares that markup to skip needless redraws)
+(function() {
+  function sync(bar) {
+    bar.querySelectorAll('.cat-pill').forEach(function(p) { var on = p.classList.contains('active') ? 'true' : 'false'; if (p.getAttribute('aria-pressed') !== on) p.setAttribute('aria-pressed', on); });
+  }
+  function wire() {
+    ['feed-cats', 'msg-cats'].forEach(function(id) {
+      var bar = document.getElementById(id);
+      if (!bar || bar._nbPillA11y) return;
+      bar._nbPillA11y = true; sync(bar);
+      new MutationObserver(function() { sync(bar); }).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+})();
 // [2026-12-16 18:57 | a11y-dialogs] a dialog takes focus when it opens and gives it back when it closes
 document.addEventListener('DOMContentLoaded', function() {
   [].forEach.call(document.querySelectorAll('div[id$="-overlay"]'), function(ov) {
@@ -35552,7 +36239,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   // [2026-11-03 08:38 | floating-nav] [2026-11-04 17:52 | floating-nav] changed: Floating page arrows is on by default (floatPageNav: true). A phone that already saved the setting keeps its own choice.
   // [2026-11-24 13:45 | eye-care] Eye care is off by default (eyeCare: false).
   // [2026-12-06 06:23 | editor-page-bar] Editor page bar is on by default (edPageBar: true). A phone that already saved its settings gets the default for this one, because it was never saved.
-  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true };
+  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, edPdfBtn: true /* [2026-12-17 | pdf-export] */, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true };
   let S = null, lastPoll = 0;
   function load() {
     try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
@@ -35574,12 +36261,14 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   window._nbTbPush = function () {
     try {
       const fr = document.getElementById('markup-iframe');
-      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'nb-tb', add: window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', fmt: window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', bar: window._nbSt('edPageBar') !== false }, '*');
+      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'nb-tb', add: window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', fmt: window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', bar: window._nbSt('edPageBar') !== false, pdf: window._nbSt('edPdfBtn') !== false }, '*');
     } catch (e) {}
   };
   window.addEventListener('message', function (e) {
     const fr = document.getElementById('markup-iframe');
     if (e.data && e.data.type === 'nb-tb-ready' && fr && e.source === fr.contentWindow) window._nbTbPush();
+    // [2026-12-17 07:12 | undo-sandbox] the editor says its history changed: refresh the Undo and Redo buttons
+    if (e.data && e.data.type === 'nb-hist' && fr && e.source === fr.contentWindow) { try { if (window.nbSyncUndoRedoButtons) window.nbSyncUndoRedoButtons(); } catch (er) {} }
   });
   window._nbSt = function (k) {
     if (!S) load();
@@ -35674,6 +36363,8 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'sw', k: 'confirmDelete', l: 'Confirm before deleting', s: 'Off removes a note the moment you tap the bin. Published notes still ask to unpublish first.' },
       // [2026-12-06 06:23 | editor-page-bar] Kept on this phone. The editor reads it when it opens; changing it here updates an editor that is already open (nbEdBarSync).
       { t: 'sw', k: 'edPageBar', l: 'Editor page bar', s: 'Show a see-through bar at the bottom of the editor with Statistics, Search, and Find and replace. Off hides it. The bar fades away when you stop scrolling.', after: () => { window._nbTbPush(); } },
+      // [2026-12-17 | pdf-export] Kept on this phone. The editor reads it when it opens; changing it here updates an editor that is already open (nbEdPdfSync).
+      { t: 'sw', k: 'edPdfBtn', l: 'PDF button', s: 'Show a round button beside Preview that saves your note as a PDF. It only appears while you are previewing. Off hides it.' /* [2026-12-17 07:41 | pdf-name] reworded: the paper choices are on the PDF sheet itself and in About, so they are not repeated here */, after: () => { window._nbTbPush(); } },
       // [2026-12-13 07:41 | toolbar-menu] Two separate choices, kept on this phone, so the bars can match or differ. The editor reads them when it opens; changing one here updates an editor that is already open (nbTbSync).
       { t: 'chips', k: 'tbAdd', l: 'Block toolbar', s: 'Scrolling is a row you swipe sideways. Menu shows one button on the right, with its name, and opens a list of every block so you can pick one without scrolling.', o: [['scroll', 'Scrolling'], ['menu', 'Menu']], get: () => window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', set: v => { put('tbAdd', v); window._nbTbPush(); } },
       { t: 'chips', k: 'tbFmt', l: 'Format toolbar', s: 'The bar that appears when you select text. Menu shows the format that is on, or the one you used last, and opens a list of every format with its name.', o: [['scroll', 'Scrolling'], ['menu', 'Menu']], get: () => window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', set: v => { put('tbFmt', v); window._nbTbPush(); } }]],
@@ -42487,6 +43178,41 @@ async function _nbExportViaCapacitor(backupJson, fileName, cap) {
     showToast('Backup failed' + _nbFailureReason(e));
   }
 }
+// [2026-12-17 | pdf-export] Saves any file the editor makes (the PDF export): the Android app puts it in Downloads/Bluebook, or opens Share; a browser uses Share or a download. Resolves true when the file went somewhere, false when it did not.
+// [2026-12-17 07:02 | pdf-name] The saved title of the note open in the editor, the same title its card shows (Edit details). Empty for a new note that has not been saved yet.
+window.nbCurrentNoteTitle = function () {
+  try { const n = _pubFindNote(_nbGetEditingId()); return n && n.title ? String(n.title) : ''; } catch (e) { return ''; }
+};
+window.nbSaveFile = async function (blob, fileName, mime) {
+  const cap = window.Capacitor && window.Capacitor.Plugins;
+  try {
+    if (cap && cap.Filesystem) {
+      const base64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+      const result = await cap.Filesystem.writeFile({ path: fileName, data: base64, directory: 'CACHE' });
+      if (window.NbFiles && window.NbFiles.saveToDownloads) {
+        const r = String(window.NbFiles.saveToDownloads(result.uri, fileName, mime));
+        if (r === 'OK') { showToast('Saved to Downloads/Bluebook'); return true; }
+        _nbLog('native save to downloads', r);
+      }
+      if (cap.Share) { await cap.Share.share({ title: fileName, url: result.uri }); return true; }
+      showToast('Saved'); return true;
+    }
+    const file = new File([blob], fileName, { type: mime });
+    if (navigator.share && window.isSecureContext && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: fileName }); return true; } catch (err) { if (err && err.name === 'AbortError') return false; }
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('PDF saved');
+    return true;
+  } catch (e) {
+    _nbLog('save file', e);
+    showToast('Could not save the file' + _nbFailureReason(e));
+    return false;
+  }
+};
 function _nbUtf8ToBase64(str) {
   // btoa() only handles Latin1 — note content can contain arbitrary
   // Unicode, so encode to UTF-8 bytes first. Chunked to stay under the
@@ -43177,8 +43903,10 @@ function nbBuildStaticNoteHtml(note, publishSlug) {
       var open = ul.querySelector('.blk-check-item:not(.done) > span');
       var base = open ? open.style.color : '';
       ul.querySelectorAll('.blk-check').forEach(function(b) {
+        b.setAttribute('aria-pressed', b.classList.contains('checked') ? 'true' : 'false');
         b.addEventListener('click', function() {
           var on = b.classList.toggle('checked');
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
           var li = b.closest('.blk-check-item');
           if (!li) return;
           li.classList.toggle('done', on);
@@ -53197,7 +53925,7 @@ const NB_NUDGE_GAP_DAYS = 3;     // after any dismissal or tap, only urgent remi
 const NB_NUDGE_NEWBIE_DAYS = 2;  // and for this long after first run
 const NB_NUDGE_URGENT_BACKUP_DAYS = 60; // a backup this overdue counts as urgent
 const NB_NUDGE_ON_DAYS = 1;      // a setting counts as left on (or off) once it has been that way this long
-const NB_NUDGE_STORAGE_CHARS = 3500000; // saved text on this device (characters) above which a space reminder shows. An estimate, the real limit differs by phone.
+const NB_NUDGE_STORAGE_PCT = 80; // [2026-12-17 07:12 | storage-nudge] changed: the space reminder shows once the browser says Bluebook has used this much (percent) of the space it is allowed. It used to count saved text against a guessed size.
 let _nbNudgeCur = null, _nbNudgeKey = '';
 const _nbNudgeMemo = {};
 // Settings that are worth a reminder when they have been left in an unusual state. bad(): the unusual raw value. fix: the value put back.
@@ -53260,13 +53988,23 @@ function _nbNudgeEdited(notes) {
   return out.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
 }
 // Saved text on this device, in characters. Worked out at most every 5 minutes.
-function _nbNudgeStorageChars(now) {
+// [2026-12-17 07:12 | storage-nudge] The percent of its allowed space Bluebook has used, as the browser reports it (navigator.storage.estimate, which counts notes, photos and everything else saved). The answer comes later than the call, so the last known value is returned and the Library reminders are drawn again when it crosses the line. Where the browser cannot say (blocked storage, no support), 0 is returned, so no reminder shows on a guess.
+function _nbNudgeStoragePct(now) {
   const m = _nbNudgeMemo.__stor;
-  if (m && now - m.t < 300000) return m.v;
-  let v = 0;
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); v += k.length + (localStorage.getItem(k) || '').length; } } catch (e) {}
-  _nbNudgeMemo.__stor = { t: now, v: v };
-  return v;
+  if (!m || (now - m.t >= 300000 && !m.busy)) {
+    const prev = m ? m.v : -1;
+    _nbNudgeMemo.__stor = { t: now, v: m ? m.v : 0, busy: true };
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        navigator.storage.estimate().then(function (e) {
+          const v = e && e.quota > 0 ? Math.round(e.usage / e.quota * 100) : 0;
+          _nbNudgeMemo.__stor = { t: Date.now(), v: v };
+          if ((v >= NB_NUDGE_STORAGE_PCT) !== (prev >= NB_NUDGE_STORAGE_PCT)) { try { nbNudgeRender(); } catch (er) {} }
+        }).catch(function () { _nbNudgeMemo.__stor = { t: Date.now(), v: 0 }; });
+      } else { _nbNudgeMemo.__stor = { t: now, v: 0 }; }
+    } catch (e) { _nbNudgeMemo.__stor = { t: now, v: 0 }; }
+  }
+  return _nbNudgeMemo.__stor ? _nbNudgeMemo.__stor.v : 0;
 }
 // True when any note carries a link Media can play. Kept per set of note versions.
 function _nbNudgeHasMedia(notes) {
@@ -53497,8 +54235,9 @@ function _nbNudgeList(st, notes, now) {
       body: st.backup ? 'Your last backup was ' + d + '\u00a0days ago. Save a fresh copy of your notes.' : 'You haven\u2019t backed up your notes yet. Save a copy so they\u2019re safe.',
       label: 'Back up now', doneBy: 'backup', go: function () { nbExportNotes(); } });
   }
-  if (_nbNudgeStorageChars(now) >= NB_NUDGE_STORAGE_CHARS) {
-    L.push({ id: 'storage', urgent: true, title: 'Storage is getting full', body: 'Your notes take up a lot of space on this device. Back up, then clear out what you no longer need.',
+  const stoPct = _nbNudgeStoragePct(now);
+  if (stoPct >= NB_NUDGE_STORAGE_PCT) {
+    L.push({ id: 'storage', urgent: true, title: 'Storage is getting full', body: 'Bluebook is using ' + Math.min(stoPct, 100) + '%\u00a0of the space it can have on this device. Back up, then clear out notes and photos you no longer need.',
       label: 'Back up now', doneBy: 'backup', go: function () { nbExportNotes(); } });
   }
   const ed = _nbNudgeEdited(notes);
@@ -55833,7 +56572,7 @@ async function _chImSend(p) {
   // checklist: o.color is the tick-box colour, o.ink the item text colour (default text is dark, so dark pages must set it)
   const cl = (items, o) => { o = o || {}; return blk('checklist', { color: o.color, bxInk: o.ink }, '<ul class="blk-checklist">' + items.map(it => { const d = Array.isArray(it) ? it[1] : false, t = Array.isArray(it) ? it[0] : it;
     const sp = '';
-    return '<li class="blk-check-item' + (d ? ' done' : '') + '"><button class="blk-check' + (d ? ' checked' : '') + '" type="button" aria-label="Toggle done">' + CHK + '</button><span contenteditable="true"' + sp + '>' + E(t) + '</span><button class="blk-check-del" type="button" aria-label="Remove item">' + XI + '</button></li>'; }).join('') + '</ul>'); };
+    return '<li class="blk-check-item' + (d ? ' done' : '') + '"><button class="blk-check' + (d ? ' checked' : '') + '" type="button" aria-label="Toggle done" aria-pressed="' + (d ? 'true' : 'false') + '">' + CHK + '</button><span contenteditable="true"' + sp + '>' + E(t) + '</span><button class="blk-check-del" type="button" aria-label="Remove item">' + XI + '</button></li>'; }).join('') + '</ul>'); };
   const dv = o => blk('divider', o || {}, '<div class="blk-divider"><span></span></div>');
   const sp = h => '<div class="blk" data-type="spacer" data-sp-h="' + h + '" style="--sp-h:' + h + 'px">' + CTRL + '<div class="blk-spacer"><button class="blk-sp-grip" type="button" aria-label="Drag to set height"></button></div></div>\n\n';
   const tb = (rows, o) => {
@@ -60023,7 +60762,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
   function catsHtml() {
     var counts = {};
     TABS.forEach(function (t) { counts[t[0]] = t[0] === 'playlists' ? MD.pl.length : t[0] === 'albums' ? MD.al.length + itemsOfType('album').length : itemsOfType(t[2]).length; });
-    return TABS.map(function (t) { return '<button class="md-chip' + (MD.tab === t[0] ? ' on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '<i>' + (typeof nbAbbrevCount === 'function' ? nbAbbrevCount(counts[t[0]]) : counts[t[0]]) + '</i></button>'; }).join('');
+    return TABS.map(function (t) { return '<button class="md-chip' + (MD.tab === t[0] ? ' on' : '') + '" aria-pressed="' + (MD.tab === t[0] ? 'true' : 'false') + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + '<i>' + (typeof nbAbbrevCount === 'function' ? nbAbbrevCount(counts[t[0]]) : counts[t[0]]) + '</i></button>'; }).join('');
   }
   // keep: re-drawing the same page (not navigating), so hold the current scroll position.
   // Header title: only ever written when the text really changes (re-assigning identical text rebuilds the node and the title blinks).
@@ -60629,7 +61368,7 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
         break;
       case 'plrename':
         p = plById(id); if (!p) break;
-        openSheet('<div class="md-sh-title ns">Rename playlist</div><input class="md-sh-in" id="md-new-name" maxlength="60" value="' + esc(p.name) + '" autocomplete="off"><button class="md-btn" data-act="plrenamego" data-id="' + esc(id) + '" style="width:100%">Save</button>');
+        openSheet('<div class="md-sh-title ns">Rename playlist</div><input class="md-sh-in" id="md-new-name" aria-label="Playlist name" maxlength="60" value="' + esc(p.name) + '" autocomplete="off"><button class="md-btn" data-act="plrenamego" data-id="' + esc(id) + '" style="width:100%">Save</button>');
         break;
       case 'plrenamego':
         p = plById(id); var nm = ($('md-new-name').value || '').trim().slice(0, 60);
