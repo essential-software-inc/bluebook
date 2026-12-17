@@ -32454,7 +32454,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   }
   function nbPdfSave(blob) {
     var name = nbPdfName();
-    try { if (window.parent && window.parent.nbSaveFile) return Promise.resolve(window.parent.nbSaveFile(blob, name, 'application/pdf')); } catch (e) {}
+    try { if (window.parent && window.parent.nbSaveFile) return Promise.resolve(window.parent.nbSaveFile(blob, name, 'application/pdf', 'PDFs')); } catch (e) {}
     var a = document.createElement('a'), url = URL.createObjectURL(blob);
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
@@ -43160,7 +43160,7 @@ function _nbExportNotesRun() {
   // falls through to the existing browser behavior when tested in Chrome.
   const cap = window.Capacitor && window.Capacitor.Plugins;
   if (cap && cap.Filesystem) {
-    return _nbExportViaCapacitor(backupJson, fileName, cap);
+    return _nbExportViaCapacitor(backupJson, fileName, cap, 'Backups');
   }
   const blob = new Blob([backupJson], { type: 'application/json' });
   // Prefer the native share sheet (lets the user pick where the backup
@@ -43197,7 +43197,7 @@ function _nbExportNotesRun() {
       return _nbDownloadBackupBlob(blob, fileName, 'share() rejected: ' + (err && err.message));
     });
 }
-async function _nbExportViaCapacitor(backupJson, fileName, cap) {
+async function _nbExportViaCapacitor(backupJson, fileName, cap, sub) {
   try {
     const base64 = _nbUtf8ToBase64(backupJson);
     // Cache dir: app-private, no storage permissions needed on any
@@ -43207,8 +43207,8 @@ async function _nbExportViaCapacitor(backupJson, fileName, cap) {
     const result = await cap.Filesystem.writeFile({ path: fileName, data: base64, directory: 'CACHE' });
     // Android app: copy the cache file into Downloads/Bluebook via MediaStore (NbFiles bridge in MainActivity) - no storage permission needed. Falls through to Share if unavailable.
     if (window.NbFiles && window.NbFiles.saveToDownloads) {
-      const r = String(window.NbFiles.saveToDownloads(result.uri, fileName, /\.html$/.test(fileName) ? 'text/html' : 'application/json'));
-      if (r === 'OK') { _nbNudgeBackupDone(); showToast('Saved to Downloads/Bluebook'); return; }
+      const r = String(_nbNativeSave(result.uri, fileName, /\.html$/.test(fileName) ? 'text/html' : 'application/json', sub));
+      if (r === 'OK') { _nbNudgeBackupDone(); showToast('Saved to Downloads/Bluebook' + (sub ? '/' + sub : '')); return; }
       _nbLog('native save to downloads', r);
     }
     if (cap.Share) {
@@ -43229,15 +43229,35 @@ async function _nbExportViaCapacitor(backupJson, fileName, cap) {
 window.nbCurrentNoteTitle = function () {
   try { const n = _pubFindNote(_nbGetEditingId()); return n && n.title ? String(n.title) : ''; } catch (e) { return ''; }
 };
-window.nbSaveFile = async function (blob, fileName, mime) {
+// [2026-12-17 | file-folders] _nbNativeSave: the Android bridge call. With a subfolder (PDFs, Backups) it uses NbFiles.saveToDownloadsIn(uri, name, mime, folder) when the app has it; an older app build lacks it and falls back to the plain method (file lands in Downloads/Bluebook).
+function _nbNativeSave(uri, name, mime, sub) {
+  const nf = window.NbFiles;
+  if (sub && nf && nf.saveToDownloadsIn) return nf.saveToDownloadsIn(uri, name, mime, sub);
+  return nf.saveToDownloads(uri, name, mime);
+}
+// [2026-12-17 | file-names] _nbFileBase: a file name from a note title with the original text kept. Only characters a file name cannot hold (< > : quote / backslash | ? * and control characters) become a space; spaces, accents, other scripts and emoji stay. Runs of spaces become one, long titles are cut at a word, leading and trailing dots and spaces go.
+function _nbFileBase(title, max, fallback) {
+  let t = String(title || '').replace(/[<>:"\/\\|?*\u0000-\u001f\u007f\u00a0]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+  if (t.length > max) {
+    t = t.slice(0, max);
+    const cut = t.lastIndexOf(' ');
+    if (cut > max / 2) t = t.slice(0, cut);
+    const last = t.charCodeAt(t.length - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) t = t.slice(0, -1);
+  }
+  t = t.replace(/^[. ]+|[. ]+$/g, '');
+  if (/^(con|prn|aux|nul|com1|lpt1)$/i.test(t)) t += ' note';
+  return t || fallback;
+}
+window.nbSaveFile = async function (blob, fileName, mime, sub) {
   const cap = window.Capacitor && window.Capacitor.Plugins;
   try {
     if (cap && cap.Filesystem) {
       const base64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
       const result = await cap.Filesystem.writeFile({ path: fileName, data: base64, directory: 'CACHE' });
       if (window.NbFiles && window.NbFiles.saveToDownloads) {
-        const r = String(window.NbFiles.saveToDownloads(result.uri, fileName, mime));
-        if (r === 'OK') { showToast('Saved to Downloads/Bluebook'); return true; }
+        const r = String(_nbNativeSave(result.uri, fileName, mime, sub));
+        if (r === 'OK') { showToast('Saved to Downloads/Bluebook' + (sub ? '/' + sub : '')); return true; }
         _nbLog('native save to downloads', r);
       }
       if (cap.Share) { await cap.Share.share({ title: fileName, url: result.uri }); return true; }
@@ -44240,8 +44260,7 @@ function nbExportNoteWebsite(id) {
   let html;
   try { html = nbBuildStaticNoteHtml(note); }
   catch (e) { _nbLog('website export build', e); showToast('Export failed' + _nbFailureReason(e)); return; }
-  const slug = (note.title || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'note';
-  const fileName = slug + '.html';
+  const fileName = _nbFileBase(note.title, 60, 'Untitled note') + '.html'; // [2026-12-17 | file-names] was a lowercase a-z0-9 slug with hyphens
   // Same native-vs-browser share path as nbExportNotes: Capacitor's
   // Filesystem+Share plugins when this is a compiled app, falling back to
   // Web Share (lets the person pick where the file goes) and finally a
