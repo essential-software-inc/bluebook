@@ -12211,11 +12211,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
    that reuse the same node. */
 .img-pick-box.blk-variant-box{display:flex;flex-direction:column;max-height:80vh}
 .blk-variant-head{flex:0 0 auto;position:relative}
-.dz-sheet-back{position:absolute;left:-.5rem;top:-.55rem;width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;color:#5b5bd6;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dz-sheet-back{position:absolute;left:-.5rem;top:-.55rem;width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:.25rem;border:none;background:none;color:#5b5bd6;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dz-sheet-back[hidden]{display:none}
-.dz-gs-btn{position:absolute;right:-.5rem;top:-.55rem;width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;color:#5b5bd6;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dz-gs-btn{position:absolute;right:-.5rem;top:-.55rem;width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:.25rem;border:none;background:none;color:#5b5bd6;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dz-gs-btn[hidden]{display:none}
-.dz-gs-btn:active,.dz-gs-btn.dz-gs-on{background:#f3f3fd}
+.dz-gs-btn:active,.dz-gs-btn.dz-gs-on{background:#f3f3fd;background-clip:content-box}
+@media (hover:hover){.dz-gs-btn:hover{background:#f3f3fd;background-clip:content-box}}
 .dz-gs-btn:has(~ .dz-st-pal){right:1.7rem}
 .dz-gs{flex:0 0 auto;margin:0 0 .35rem}
 .dz-gs[hidden]{display:none}
@@ -12234,7 +12235,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 .dz-st-pal{position:absolute;right:-.5rem;top:-.55rem;width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dz-st-pal:active{background:#f3f3fd}
 .dz-st-pal i{display:block;width:1.4rem;height:1.4rem;border-radius:50%;background:radial-gradient(circle,#fff 0 20%,transparent 22%),conic-gradient(#ff5e5e,#ffb84d,#f3e84a,#5ed67a,#4dc3e8,#6b6bf0,#c561e0,#ff5e5e);transition:transform .35s ease}
-.dz-sheet-back:active{background:#f3f3fd}
+.dz-sheet-back:active{background:#f3f3fd;background-clip:content-box}
+@media (hover:hover){.dz-sheet-back:hover{background:#f3f3fd;background-clip:content-box}}
 .blk-variant-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -.6rem;padding:.25rem .6rem .7rem}
 .blk-variant-foot{flex:0 0 auto;padding-top:.7rem;margin-top:.1rem;border-top:1px solid #ebebe6}
 .blk-variant-foot:has(.link-info-copy){border-top:none}
@@ -12468,8 +12470,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 .img-pick-url-go{border:none;background:#5b5bd6;color:#fff;font-weight:600;font-size:.85rem;border-radius:8px;padding:0 .9rem;cursor:pointer}
 .img-pick-use{display:block;width:100%;text-align:center;border:none;border-radius:10px;background:#5b5bd6;color:#fff;font-size:.85rem;font-weight:600;padding:.6rem 0;margin:0 0 .5rem;cursor:pointer;font-family:inherit}
 .img-pick-use:disabled{opacity:.6}
+[data-pdf-go],[data-pdf-prev]{flex:1 1 0}
 [data-pdf-go][aria-busy="true"],[data-pdf-prev][aria-busy="true"]{flex:1 0 auto !important;white-space:nowrap;padding:.6rem 1rem;font-variant-numeric:tabular-nums}
 [data-pdf-go]:disabled,[data-pdf-prev]:disabled{cursor:default}
+[data-pdf-go].nb-morphing,[data-pdf-prev].nb-morphing{overflow:hidden;white-space:nowrap !important}
 [data-pdf-prev]:disabled{opacity:.45;pointer-events:none}
 [data-pdf-prev][aria-busy="true"]:disabled{opacity:.6}
 .img-pick-cancel{width:100%;text-align:center;border:1px solid #e5e5e0;border-radius:10px;background:#fff;color:#8f8f89;font-size:.85rem;font-weight:600;padding:.6rem 0;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s}
@@ -32486,7 +32490,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       sec('Orientation', chips('orient', [['portrait', 'Portrait'], ['landscape', 'Landscape']], 2)) +
       sec('Margins', chips('margin', NB_PDF_MARGINS, 4)) +
       sec('Background', chips('bg', [['keep', 'Keep page colour'], ['white', 'White']], 2)) +
-      '</div><div class="blk-variant-foot"><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="flex:1 1 0;width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="flex:1 1 0;width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
+      '</div><div class="blk-variant-foot"><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
     variantSheet.insertAdjacentHTML('beforeend', html);
     var dim = variantSheet.querySelector('[data-pdf-dim]'), go = variantSheet.querySelector('[data-pdf-go]');
     function showDim() { var g = nbPdfGeom(o); dim.textContent = g.name + ' ' + o.orient + ': ' + (Math.round(g.wMm * 10) / 10) + ' x ' + (Math.round(g.hMm * 10) / 10) + ' mm'; }
@@ -32500,16 +32504,22 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       showDim();
       try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
     });
+    // Label changes resize the row with the app's shared loading-button animation (_pubMorphRow).
+    function morph(btn, fn) {
+      var m = null;
+      try { m = window._pubMorphRow || (window.parent && window.parent._pubMorphRow); } catch (e) {}
+      if (m) m(btn, fn); else fn();
+    }
     go.addEventListener('click', function() {
       if (busy) return;
-      busy = true; go.disabled = true; prev.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Preparing...';
-      nbPdfBuild(o, function(i, n) { if (n) go.textContent = 'Drawing page ' + i + ' of ' + n + '...'; }, function() { return cancelled; }).then(function(blob) {
+      busy = true; go.disabled = true; prev.disabled = true; morph(go, function() { go.setAttribute('aria-busy', 'true'); go.textContent = 'Preparing...'; });
+      nbPdfBuild(o, function(i, n) { if (n) morph(go, function() { go.textContent = 'Drawing page ' + i + ' of ' + n + '...'; }); }, function() { return cancelled; }).then(function(blob) {
         if (cancelled) return;
         closeVariantSheet('done');
         return nbPdfSave(blob);
       }).catch(function(err) {
         if (cancelled) return;
-        busy = false; go.disabled = false; prev.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'Export PDF';
+        busy = false; go.disabled = false; prev.disabled = false; morph(go, function() { go.removeAttribute('aria-busy'); go.textContent = 'Export PDF'; });
         try { console.error('PDF export', err); } catch (er) {}
         nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here' + nbPdfWhy(err));
       });
@@ -32517,14 +32527,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var prev = variantSheet.querySelector('[data-pdf-prev]');
     prev.addEventListener('click', function() {
       if (busy) return;
-      busy = true; prev.disabled = true; go.disabled = true; prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Measuring...';
+      busy = true; prev.disabled = true; go.disabled = true; morph(prev, function() { prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Measuring...'; });
       nbPdfPlan(o).then(function(pl) {
         if (cancelled) return;
         closeVariantSheet('outline');
         nbPdfOutlineOn(pl);
       }).catch(function(err) {
         if (cancelled) return;
-        busy = false; prev.disabled = false; go.disabled = false; prev.removeAttribute('aria-busy'); prev.textContent = 'Preview';
+        busy = false; prev.disabled = false; go.disabled = false; morph(prev, function() { prev.removeAttribute('aria-busy'); prev.textContent = 'Preview'; });
         try { console.error('PDF preview', err); } catch (er) {}
         nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not preview the pages here' + nbPdfWhy(err));
       });
