@@ -32116,6 +32116,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   }
   // A copy of the page on screen, with what a copy loses put back (typed values, canvases, images that live at blob: addresses) and what can't be drawn
   // (embedded frames, video, scripts) replaced or removed. Resolves with the copy.
+  // [2026-12-17 19:23 | pdf-fix] changed: a frame placed by a rule on the iframe tag (media block) keeps its place as the grey box, so the box covers the block and no longer adds a second block under it.
   function nbPdfClone() {
     var live = document.getElementById('cv-canvas'), c = live.cloneNode(true), jobs = [], sel = 'input,textarea,select,canvas,video,iframe,img';
     var L = live.querySelectorAll(sel), C = c.querySelectorAll(sel), i;
@@ -32131,6 +32132,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       d.className = el.className && typeof el.className === 'string' ? el.className : '';
       d.setAttribute('style', (el.getAttribute('style') || '') + ';background:#eceae6;display:flex;align-items:center;justify-content:center;color:#8f8f89;font:600 13px sans-serif;text-align:center;overflow:hidden');
       if (r.width > 0 && r.height > 0) d.style.aspectRatio = Math.round(r.width) + ' / ' + Math.round(r.height);
+      // A frame inside a media block fills it by a rule keyed on the iframe tag, which a div does not match, so the grey box would sit under the block instead of on it.
+      if (getComputedStyle(el).position === 'absolute') { d.style.position = 'absolute'; d.style.top = '0'; d.style.left = '0'; d.style.width = '100%'; d.style.height = '100%'; d.style.aspectRatio = 'auto'; }
       if (el.getAttribute('width') && !d.style.width) d.style.width = el.getAttribute('width') + 'px';
       d.textContent = label;
       return d;
