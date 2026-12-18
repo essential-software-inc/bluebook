@@ -20730,6 +20730,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-18 15:30 | topics: pdf-text | AI: Claude (chat) | PDF selection highlight gone since the font was embedded
+       Found
+         The 14:38 embedded font had empty glyphs. Checked with PDFium (pypdfium2) on a small test PDF: every letter box had height 0, so no highlight was drawn. With a box glyph per letter the boxes were about 40 high at size 40.
+       Work done
+         nbPdfFont: each glyph is a rectangle (0,-200 to width,800), loca is long format, head/hhea/maxp bounds set. Glyph 0 stays empty.
+       Untested
+         Not opened on a phone. Only PDFium on a test PDF, not a full note export.
+
      SESSION 2026-12-18 14:47 | topics: pdf-text | AI: Claude (chat) | PDF selection starts a touch before the first letter
        Start state
          From a phone screenshot: selecting the big numbers (6,500, 12, 3 km+, 15 m) left a sliver at the start of the first digit unhighlighted.
@@ -32672,36 +32680,50 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
   }
   // A small PDF writer: one JPEG picture per page. pages = [{ jpeg, w, h, x, y, iw, ih }] in points, over a page of wPt x hPt filled with rgb.
-  // [2026-12-18 14:38 | pdf-access] builds the small TrueType font the hidden text uses: n glyphs (0 is .notdef), all empty, glyph g as wide as wids[g - 1] (1000 where that is 0), 1000 units to the em. Tables: glyf, head, hhea, hmtx, loca, maxp, post.
+  // [2026-12-18 14:38 | pdf-access] builds the small TrueType font the hidden text uses: n glyphs (0 is .notdef), each a box (invisible text) from -200 to 800 high and as wide as wids[g - 1] (1000 where that is 0), 1000 units to the em; glyph 0 is empty. [2026-12-18 | pdf-text] changed: the glyphs were empty, and viewers take the selection highlight from the glyph box, so highlights had no size. Tables: glyf, head, hhea, hmtx, loca (long), maxp, post.
   function nbPdfFont(n, wids) {
-    var i, v, mx = 1000, list, recs = [], off, out, dv, sum0, hm = new DataView(new ArrayBuffer(n * 4));
-    var head = new DataView(new ArrayBuffer(54)), hhea = new DataView(new ArrayBuffer(36)), maxp = new DataView(new ArrayBuffer(32)), post = new DataView(new ArrayBuffer(32));
-    function sum(u) { var t = 0, q; for (q = 0; q < u.length; q += 4) t = (t + (((u[q] << 24) | (u[q + 1] << 16) | (u[q + 2] << 8) | u[q + 3]) >>> 0)) >>> 0; return t; }
-    for (i = 0; i < n; i++) { v = i > 0 && wids[i - 1] ? wids[i - 1] : 1000; if (v > 65535) v = 65535; if (v > mx) mx = v; hm.setUint16(i * 4, v); }
-    head.setUint32(0, 65536); head.setUint32(4, 65536); head.setUint32(12, 1594834165); head.setUint16(16, 3); head.setUint16(18, 1000);
-    head.setInt16(38, -200); head.setInt16(40, 1000); head.setInt16(42, 800); head.setUint16(46, 8); head.setInt16(48, 2);
-    hhea.setUint32(0, 65536); hhea.setInt16(4, 800); hhea.setInt16(6, -200); hhea.setUint16(10, mx); hhea.setInt16(18, 1); hhea.setUint16(34, n);
-    maxp.setUint32(0, 65536); maxp.setUint16(4, n); maxp.setUint16(14, 1);
-    post.setUint32(0, 196608); post.setInt16(8, -100); post.setInt16(10, 50);
-    list = [['glyf', new Uint8Array(4)], ['head', new Uint8Array(head.buffer)], ['hhea', new Uint8Array(hhea.buffer)], ['hmtx', new Uint8Array(hm.buffer)], ['loca', new Uint8Array((n + 1) * 2)], ['maxp', new Uint8Array(maxp.buffer)], ['post', new Uint8Array(post.buffer)]];
-    off = 12 + 16 * list.length;
-    list.forEach(function(t) {
-      var d = new Uint8Array((t[1].length + 3) - ((t[1].length + 3) % 4));
-      d.set(t[1]);
-      recs.push({ tag: t[0], data: d, len: t[1].length, off: off, sum: sum(d) });
-      off += d.length;
-    });
-    out = new Uint8Array(off); dv = new DataView(out.buffer);
-    dv.setUint32(0, 65536); dv.setUint16(4, list.length); dv.setUint16(6, 64); dv.setUint16(8, 2); dv.setUint16(10, list.length * 16 - 64);
-    recs.forEach(function(r, q) {
-      var e = 12 + q * 16, z;
-      for (z = 0; z < 4; z++) out[e + z] = r.tag.charCodeAt(z);
-      dv.setUint32(e + 4, r.sum); dv.setUint32(e + 8, r.off); dv.setUint32(e + 12, r.len);
-      out.set(r.data, r.off);
-    });
-    sum0 = sum(out);
-    dv.setUint32(recs[1].off + 8, (2981146554 - sum0) >>> 0);
-    return out;
+      var i, v, mx = 1000, list, recs = [], off, out, dv, sum0, hm = new DataView(new ArrayBuffer(n * 4));
+      var head = new DataView(new ArrayBuffer(54)), hhea = new DataView(new ArrayBuffer(36)), maxp = new DataView(new ArrayBuffer(32)), post = new DataView(new ArrayBuffer(32));
+      var loca = new DataView(new ArrayBuffer((n + 1) * 4)), glyf = new Uint8Array(Math.max(4, (n - 1) * 36)), gv = new DataView(glyf.buffer), go = 0;
+      function sum(u) { var t = 0, q; for (q = 0; q < u.length; q += 4) t = (t + (((u[q] << 24) | (u[q + 1] << 16) | (u[q + 2] << 8) | u[q + 3]) >>> 0)) >>> 0; return t; }
+      for (i = 0; i < n; i++) {
+        v = i > 0 && wids[i - 1] ? wids[i - 1] : 1000; if (v > 65535) v = 65535; if (v > mx) mx = v; hm.setUint16(i * 4, v);
+        loca.setUint32(i * 4, go);
+        if (i > 0) {
+          // one invisible box per letter, as wide as its advance and from -200 to 800: viewers take the selection highlight from the glyph box, so an empty glyph gave a highlight of no size
+          gv.setInt16(go, 1); gv.setInt16(go + 2, 0); gv.setInt16(go + 4, -200); gv.setInt16(go + 6, Math.min(v, 32767)); gv.setInt16(go + 8, 800);
+          gv.setUint16(go + 10, 3); gv.setUint16(go + 12, 0);
+          glyf[go + 14] = 1; glyf[go + 15] = 1; glyf[go + 16] = 1; glyf[go + 17] = 1;
+          gv.setInt16(go + 18, 0); gv.setInt16(go + 20, 0); gv.setInt16(go + 22, Math.min(v, 32767)); gv.setInt16(go + 24, 0);
+          gv.setInt16(go + 26, -200); gv.setInt16(go + 28, 1000); gv.setInt16(go + 30, 0); gv.setInt16(go + 32, -1000);
+          go += 36;
+        }
+      }
+      loca.setUint32(n * 4, go);
+      head.setUint32(0, 65536); head.setUint32(4, 65536); head.setUint32(12, 1594834165); head.setUint16(16, 3); head.setUint16(18, 1000);
+      head.setInt16(38, -200); head.setInt16(40, Math.min(mx, 32767)); head.setInt16(42, 800); head.setUint16(46, 8); head.setInt16(48, 2); head.setInt16(50, 1);
+      hhea.setUint32(0, 65536); hhea.setInt16(4, 800); hhea.setInt16(6, -200); hhea.setUint16(10, mx); hhea.setInt16(16, Math.min(mx, 32767)); hhea.setInt16(18, 1); hhea.setUint16(34, n);
+      maxp.setUint32(0, 65536); maxp.setUint16(4, n); maxp.setUint16(6, 4); maxp.setUint16(8, 1); maxp.setUint16(14, 1);
+      post.setUint32(0, 196608); post.setInt16(8, -100); post.setInt16(10, 50);
+      list = [['glyf', glyf.slice(0, Math.max(4, go))], ['head', new Uint8Array(head.buffer)], ['hhea', new Uint8Array(hhea.buffer)], ['hmtx', new Uint8Array(hm.buffer)], ['loca', new Uint8Array(loca.buffer)], ['maxp', new Uint8Array(maxp.buffer)], ['post', new Uint8Array(post.buffer)]];
+      off = 12 + 16 * list.length;
+      list.forEach(function(t) {
+        var d = new Uint8Array((t[1].length + 3) - ((t[1].length + 3) % 4));
+        d.set(t[1]);
+        recs.push({ tag: t[0], data: d, len: t[1].length, off: off, sum: sum(d) });
+        off += d.length;
+      });
+      out = new Uint8Array(off); dv = new DataView(out.buffer);
+      dv.setUint32(0, 65536); dv.setUint16(4, list.length); dv.setUint16(6, 64); dv.setUint16(8, 2); dv.setUint16(10, list.length * 16 - 64);
+      recs.forEach(function(r, q) {
+        var e = 12 + q * 16, z;
+        for (z = 0; z < 4; z++) out[e + z] = r.tag.charCodeAt(z);
+        dv.setUint32(e + 4, r.sum); dv.setUint32(e + 8, r.off); dv.setUint32(e + 12, r.len);
+        out.set(r.data, r.off);
+      });
+      sum0 = sum(out);
+      dv.setUint32(recs[1].off + 8, (2981146554 - sum0) >>> 0);
+      return out;
   }
   function nbPdfWrite(pages, wPt, hPt, rgb, starts, meta) {
     var parts = [], len = 0, offs = [], i, n = 2 + pages.length * 3, pageItems = [];
