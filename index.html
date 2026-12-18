@@ -20741,6 +20741,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          nbPdfPages (replaced by nbPdfPlanPage and the two steps in nbPdfBuild).
        Fixed after the first entry (23:58)
          pdf-fonts: font families are gathered from every page while it is on screen, so a font used only on another page is kept. pdf-outline: Preview copies the page with the same wrapping as the export, so its page breaks match. pdf-text: the pieces of a word that wraps carry the whole word as ActualText, so a search or copy gets it in one piece (checked with pdftotext only, other viewers differ). The old comment saying the text cannot be selected was corrected.
+       Fixed again (00:10)
+         pdf-text: from phone screenshots, highlights ended off inside words (seen. and 3 km+) because the letters of a word were spread evenly. Each letter now gets its own width from its own box, so search and selection end at the right letter. The PDF is a little bigger because of it.
+       Fixed again (00:25)
+         pdf-text: one run per letter made the phone viewer select letter by letter. A word is one run again, and each letter has its own code with its own width in /W, so the letter boxes stay exact and the file is smaller.
        Untested
          Not run on a phone or in the real app. Preview with the new wrapping was not run at all. Run in desktop Chromium on a mock note only: wrapped words, text without spaces, upper case, soft hyphens, a vh block, three pages, current page only. The sheet itself (layout, words) was not looked at on a screen. Check on a phone: search and select in the saved PDF, the Pages choice, the bar and lines.
        Depends on
@@ -32309,7 +32313,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfLayer(doc, br) {
     var words = [], links = [], root = doc.getElementById('cv-canvas') || doc.body, win = doc.defaultView;
     var tw = doc.createTreeWalker(root, 4), n, m, re, rg = doc.createRange(), rs, par, tt, pieces, ox = br ? br.left : 0, oy = br ? br.top : 0;
-    var shownMemo = new Map(), seeMemo = new Map(), gid = 0, full = '';
+    var shownMemo = new Map(), seeMemo = new Map(), gid = 0, full = '', DROPS = [173, 8203, 8204, 8288, 65279];
     var SEP = String.fromCharCode(32, 9, 10, 12, 13, 160, 8194, 8195, 8201, 8239, 12288);
     var DROP = new RegExp('[' + String.fromCharCode(173, 8203, 8204, 8288, 65279) + ']', 'g');
     function shown(el) {
@@ -32326,29 +32330,56 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (!seeMemo.has(el)) { v = win.getComputedStyle(el).visibility; seeMemo.set(el, v !== 'hidden' && v !== 'collapse'); }
       return seeMemo.get(el);
     }
-    function piece(raw, q) { return { s: raw, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height }; }
-    // One piece per line for a word that wraps: every character is placed and the ones on the same line are joined.
-    function perLine(nd, a, b) {
-      var out = [], cur = null, i = a, len, cp, q, ch, left, right;
-      while (i < b) {
+    // [2026-12-18 00:10 | pdf-text] changed: every letter is placed where it really sits (its own box), not spread evenly over the word, so a search or a selection that ends inside a word ends at the right letter. A word on more than one line is cut into one piece per line.
+    function chars(nd, a, z) {
+      var out = [], i = a, len, cp, q;
+      while (i < z) {
         cp = nd.nodeValue.charCodeAt(i);
-        len = cp >= 55296 && cp < 56320 && i + 1 < b ? 2 : 1;
-        ch = nd.nodeValue.slice(i, i + len);
+        len = cp >= 55296 && cp < 56320 && i + 1 < z ? 2 : 1;
         rg.setStart(nd, i); rg.setEnd(nd, i + len);
         q = rg.getClientRects()[0];
+        out.push({ c: nd.nodeValue.slice(i, i + len), q: q && q.height >= 1 ? q : null });
         i += len;
-        if (!q || q.height < 1) { if (cur) cur.s += ch; continue; }
-        if (cur && Math.abs((q.top - oy + q.height / 2) - (cur.y + cur.h / 2)) < cur.h * 0.5) {
-          left = Math.min(cur.x, q.left - ox); right = Math.max(cur.x + cur.w, q.right - ox);
-          cur.x = left; cur.w = right - left; cur.s += ch;
-        } else { cur = piece(ch, q); out.push(cur); }
       }
       return out;
     }
+    function lineOf(q, cur) { return cur && Math.abs((q.top - oy + q.height / 2) - (cur.y + cur.h / 2)) < cur.h * 0.5; }
+    function byLine(list) {
+      var out = [], cur = null;
+      list.forEach(function(e) {
+        var q = e.q, left, right;
+        if (!q) { if (cur) cur.cs.push({ c: e.c, l: null, r: null }); return; }
+        if (lineOf(q, cur)) {
+          left = Math.min(cur.x, q.left - ox); right = Math.max(cur.x + cur.w, q.right - ox);
+          cur.x = left; cur.w = right - left;
+          cur.cs.push({ c: e.c, l: q.left - ox, r: q.right - ox });
+        } else {
+          cur = { x: q.left - ox, y: q.top - oy, w: q.width, h: q.height, cs: [{ c: e.c, l: q.left - ox, r: q.right - ox }] };
+          out.push(cur);
+        }
+      });
+      return out;
+    }
+    function isDrop(c) { return c.length === 1 && DROPS.indexOf(c.charCodeAt(0)) >= 0; }
+    // Builds the text of one piece and the width of each letter in it (cw), from the letters' own boxes.
     function keep(p) {
-      var s = p.s.replace(DROP, '');
-      if (tt === 'uppercase') s = s.toUpperCase(); else if (tt === 'lowercase') s = s.toLowerCase();
-      if (s && p.w > 0.1) { p.s = s; words.push(p); }
+      var s = '', cw = [], i, j, e, nx, wd, t, cps;
+      for (i = 0; i < p.cs.length; i++) {
+        e = p.cs[i];
+        if (isDrop(e.c)) continue;
+        t = tt === 'uppercase' ? e.c.toUpperCase() : tt === 'lowercase' ? e.c.toLowerCase() : e.c;
+        cps = Array.from(t);
+        wd = 0;
+        if (e.l !== null) {
+          nx = null;
+          for (j = i + 1; j < p.cs.length; j++) if (p.cs[j].l !== null) { nx = p.cs[j]; break; }
+          wd = nx && nx.l > e.l ? nx.l - e.l : e.r - e.l;
+          if (!(wd > 0)) wd = e.r - e.l;
+        }
+        for (j = 0; j < cps.length; j++) { s += cps[j]; cw.push(wd / cps.length); }
+      }
+      delete p.cs;
+      if (s && p.w > 0.1) { p.s = s; p.cw = cw; words.push(p); }
     }
     while ((n = tw.nextNode())) {
       par = n.parentElement;
@@ -32356,13 +32387,16 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       tt = win.getComputedStyle(par).textTransform;
       re = new RegExp('[^' + SEP + ']+', 'g');
       while ((m = re.exec(n.nodeValue))) {
-        rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
-        rs = Array.prototype.filter.call(rg.getClientRects(), function(q) { return q.height > 1 && q.width > 0.1; });
-        if (rs.length === 1) pieces = [piece(m[0], rs[0])];
-        else if (rs.length > 1) pieces = perLine(n, m.index, m.index + m[0].length);
-        else continue;
-        if (pieces.length > 1) { gid++; full = m[0].replace(DROP, ''); if (tt === 'uppercase') full = full.toUpperCase(); else if (tt === 'lowercase') full = full.toLowerCase(); pieces.forEach(function(q) { q.grp = gid; q.full = full; }); }
+        pieces = byLine(chars(n, m.index, m.index + m[0].length));
+        if (!pieces.length) continue;
+        gid = words.length;
         pieces.forEach(keep);
+        if (words.length - gid > 1) {
+          full = words.slice(gid).map(function(q) { return q.s; }).join('');
+          pieces = words.slice(gid);
+          pieces.forEach(function(q) { q.grp = words.length; q.full = full; });
+          gid = 0;
+        }
       }
     }
     Array.prototype.forEach.call(root.querySelectorAll('a[href],[data-href],[data-act="page"][data-pg]'), function(a) {
@@ -32466,11 +32500,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfWrite(pages, wPt, hPt, rgb, starts) {
     var parts = [], len = 0, offs = [], i, n = 2 + pages.length * 3;
     // [2026-12-17 ??:?? | pdf-text] invisible text (render mode 3) in an unembedded font whose ToUnicode map gives the real characters back when copied or searched.
-    var codes = new Map(), chars = [], font = n + 1, extra = n + 5;
+    var codes = new Map(), chars = [], wids = [], font = n + 1, extra = n + 5;
     var annots = [];
     function hex(v) { return ('000' + v.toString(16)).slice(-4); }
     function u16(t) { var r = 'FEFF', q; for (q = 0; q < t.length; q++) r += hex(t.charCodeAt(q)); return r; }
-    function enc(s) { return Array.from(s).map(function(c) { var v = codes.get(c); if (!v) { if (chars.length >= 65535) return ''; chars.push(c); v = chars.length; codes.set(c, v); } return hex(v); }).join(''); }
+    // [2026-12-18 00:25 | pdf-text] changed: a letter code can carry its own width. The same letter at a different width gets a different code, and /W below gives each code its width, so a word is one run (one thing to select) and every letter box is where the letter is. q is the width in thousandths of the text size, 0 for the plain 1000.
+    function code(c, q) { var key = q ? c + '|' + q : c, v = codes.get(key); if (!v) { if (chars.length >= 65535) return ''; chars.push(c); wids.push(q || 0); v = chars.length; codes.set(key, v); } return hex(v); }
+    function enc(s) { return Array.from(s).map(function(c) { return code(c, 0); }).join(''); }
+    function encW(s, cw, scale) { return Array.from(s).map(function(c, q) { return code(c, Math.max(1, Math.round(cw[q] * scale))); }).join(''); }
     function obj(id, body) { offs[id] = len; put(id + ' 0 obj' + NB_PDF_NL + body + NB_PDF_NL + 'endobj' + NB_PDF_NL); }
     function put(x) {
       var b = x;
@@ -32492,12 +32529,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       // [2026-12-17 23:58 | pdf-text] changed: the pieces of a word that wraps are wrapped in one marked span that carries the whole word as its ActualText, so a search or a copy gets the word in one piece where the viewer reads it.
       var ws = p.words || [], wi, inGrp = 0;
       for (wi = 0; wi < ws.length; wi++) {
-        var w = ws[wi], nx = ws[wi + 1], hx = enc(w.s), cnt = hx.length / 4, size = w.h * p.k, wx, wy, same, gap, sw;
+        var hw, w = ws[wi], nx = ws[wi + 1], hx = enc(w.s), cnt = hx.length / 4, size = w.h * p.k, wx, wy, same, gap, sw;
         if (!cnt || !(size > 0) || !(w.w > 0)) continue;
         if (inGrp && w.grp !== inGrp) { content += 'EMC' + NL; inGrp = 0; }
         if (w.grp && !inGrp) { content += '/Span <</ActualText <' + u16(w.full) + '>>> BDC' + NL; inGrp = w.grp; }
         wx = p.x + w.x * p.k; wy = p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k;
-        content += '/F0 ' + f2(size) + ' Tf ' + f2(w.w * p.k / (cnt * size) * 100) + ' Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hx + '> Tj' + NL;
+        hw = w.cw && w.cw.length === cnt ? encW(w.s, w.cw, p.k / size * 1000) : '';
+        if (hw.length === hx.length) content += '/F0 ' + f2(size) + ' Tf 100 Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hw + '> Tj' + NL;
+        else content += '/F0 ' + f2(size) + ' Tf ' + f2(w.w * p.k / (cnt * size) * 100) + ' Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hx + '> Tj' + NL;
         same = nx && Math.abs((nx.y + nx.h / 2) - (w.y + w.h / 2)) < Math.min(w.h, nx.h) * 0.5;
         gap = same ? nx.x - (w.x + w.w) : -1;
         sw = same && gap > -w.h * 0.3 ? (gap >= w.h * 0.1 ? gap : 0) : w.h * 0.25;
@@ -32525,7 +32564,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     cmap += 'endcmap CMapName currentdict /CMap defineresource pop end end';
     obj(font, '<< /Type /Font /Subtype /Type0 /BaseFont /NBText /Encoding /Identity-H /DescendantFonts [' + (font + 1) + ' 0 R] /ToUnicode ' + (font + 3) + ' 0 R >>');
-    obj(font + 1, '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /NBText /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ' + (font + 2) + ' 0 R /DW 1000 /CIDToGIDMap /Identity >>');
+    obj(font + 1, '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /NBText /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ' + (font + 2) + ' 0 R /DW 1000 /W [' + wids.map(function(q, z) { return q && q !== 1000 ? (z + 1) + ' [' + q + ']' : ''; }).join(' ') + '] /CIDToGIDMap /Identity >>');
     obj(font + 2, '<< /Type /FontDescriptor /FontName /NBText /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>');
     obj(font + 3, '<< /Length ' + cmap.length + ' >>' + NL + 'stream' + NL + cmap + NL + 'endstream');
     annots.forEach(function(a, q) { obj(extra + q, a); });
