@@ -20730,6 +20730,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-18 16:05 | topics: pdf-bg | AI: Claude (chat) | Keep page colour and White both came out white
+       Found
+         The page colour is on the .cv-page wrapper (data-page-bg). nbPdfMeasure read the body's colour, which is empty, and fell back to white. White cleared only the body, so the wrapper kept its colour.
+       Work done
+         nbPdfPageColour reads .cv-page first, then the body. White now clears every .cv-page and hides the page background picture.
+       Untested
+         Not run in the app. A gradient or picture page colour has no single colour, so the margin of the sheet is white for those.
+
      SESSION 2026-12-18 15:30 | topics: pdf-text | AI: Claude (chat) | PDF selection highlight gone since the font was embedded
        Found
          The 14:38 embedded font had empty glyphs. Checked with PDFium (pypdfium2) on a small test PDF: every letter box had height 0, so no highlight was drawn. With a box glyph per letter the boxes were about 40 high at size 40.
@@ -32323,7 +32331,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     while (p && p !== body) { w = p.cloneNode(false); w.appendChild(node); node = w; p = p.parentNode; }
     d.body.appendChild(d.importNode(node, true));
     d.body.style.minHeight = '0'; d.body.style.width = colW + 'px'; d.body.style.maxWidth = 'none'; d.body.style.margin = '0';
-    if (o.bg === 'white') { d.body.removeAttribute('data-page-bg'); d.body.style.background = '#fff'; d.body.style.backgroundImage = 'none'; }
+    // [2026-12-18 | pdf-bg] changed: White also clears the page colour on the .cv-page wrapper(s) and hides a page background picture. Before only the body was cleared, so the page kept its own colour.
+    if (o.bg === 'white') {
+      d.body.removeAttribute('data-page-bg'); d.body.style.background = '#fff'; d.body.style.backgroundImage = 'none';
+      Array.prototype.forEach.call(d.querySelectorAll('.cv-page,[data-page-bg]'), function(e) { e.removeAttribute('data-page-bg'); e.style.setProperty('background', '#fff', 'important'); e.style.setProperty('background-image', 'none', 'important'); });
+      st.textContent += '.cv-page-bg-img{display:none!important}';
+    }
     return d;
   }
   function nbPdfEsc(s) { return String(s).split('&').join('&amp;').split('<').join('&lt;').split('"').join('&quot;'); }
@@ -32592,6 +32605,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
     return { words: words, links: links, figs: figs, tree: tree };
   }
+  // [2026-12-18 | pdf-bg] the page colour is on the .cv-page wrapper (data-page-bg), not on the body, so Keep page colour read the body and got white. Looks at every .cv-page, then the body.
+  function nbPdfPageColour(doc, win) {
+    var els = Array.prototype.slice.call(doc.querySelectorAll('.cv-page')), q, c, m;
+    els.push(doc.body);
+    for (q = 0; q < els.length; q++) { c = win.getComputedStyle(els[q]).backgroundColor; m = String(c).match(/[0-9.]+/g) || []; if (m.length >= 3 && !(m.length > 3 && +m[3] === 0)) return c; }
+    return win.getComputedStyle(doc.body).backgroundColor;
+  }
   // [2026-12-17 23:37 | pdf-text] changed: the frame is as tall as one sheet of paper (vh), the same height the picture is drawn at. Before it was 800px here and the height of each cut when drawn, so a block sized in vh (a tall banner, a full screen block) came out a different height and every word below it landed on the wrong sheet.
   function nbPdfMeasure(d, colW, vh) {
     return new Promise(function(resolve, reject) {
@@ -32615,7 +32635,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
             try {
               var win = doc.defaultView;
               if (!win) { finish(reject, new Error('measure')); return; }
-              var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = win.getComputedStyle(doc.body).backgroundColor, nums;
+              var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = nbPdfPageColour(doc, win), nums;
               if (cv) Array.prototype.forEach.call(cv.children, function(b) { var r = b.getBoundingClientRect(); if (r.height > 0) ends.push(r.bottom); });
               nums = String(bg).match(/[0-9.]+/g) || [];
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = win.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
