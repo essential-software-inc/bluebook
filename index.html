@@ -20730,6 +20730,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-18 14:47 | topics: pdf-text | AI: Claude (chat) | PDF selection starts a touch before the first letter
+       Start state
+         From a phone screenshot: selecting the big numbers (6,500, 12, 3 km+, 15 m) left a sliver at the start of the first digit unhighlighted.
+       Work done
+         nbPdfBuild: each hidden text run now starts 5% of its height earlier and its first letter is that much wider, so the run ends where it did.
+       Found
+         Not traced to one cause. In headless Chrome the first digit's ink sits inside its measured box, so the gap comes from where the phone viewer draws the highlight.
+         The 5% is a cover-up, not a measured fix.
+       Untested
+         Not opened on a phone, no viewer other than the one in the screenshot.
+
      SESSION 2026-12-17 23:37 | topics: pdf-text, pdf-scope, pdf-progress | AI: Claude (chat) | PDF text layer placed more exactly; export sheet: all pages or this page, page count, stage and progress
        Start state
          index.html as uploaded (after the pdf-text entry below). Words were placed from one box each and some could not be found or selected. The sheet did not say how many pages it would save or what stage it was at.
@@ -20747,6 +20758,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          pdf-text: one run per letter made the phone viewer select letter by letter. A word is one run again, and each letter has its own code with its own width in /W, so the letter boxes stay exact and the file is smaller.
        Added (00:45) pdf-access
          The PDF is now a tagged PDF: title (the file name without .pdf), language (the page or device language), a structure tree with headings (h1 to h6, role heading, the app's heading and subheading blocks) and paragraphs in reading order, and a Figure with its description for each picture that has one (the placeholders Image, GIF and Photo count as none). The page picture is marked as a background. Links are still plain link areas and are not in the tree, tables and lists are read as paragraphs, and the picture text is not split into separate images. This is a big step towards screen reader use but not full PDF/UA.
+
+       Added (01:20) pdf-access, second part
+         Compliance work towards PDF/UA part 1: the structure is read from the page (tables with THead, TBody, TR, TH with Scope and ColSpan and RowSpan, TD; lists with L, LI, LBody; headings that never skip a level; paragraphs; described pictures as Figure; every link area is a Link element with its area inside it, a Contents description and a StructParent). Added the XMP block that says PDF/UA part 1, PDF version 1.7, and a title that shows in the viewer. Not checked with veraPDF (none here), so the claim is built to the standard, not certified. Known gaps: the words of a link are not inside its Link element, list bullets are not tagged as Lbl, empty table cells are tagged, the font is not embedded (allowed for invisible text only), and the whole page picture is still one image.
 
        Untested
          Not run on a phone or in the real app. Preview with the new wrapping was not run at all. Run in desktop Chromium on a mock note only: wrapped words, text without spaces, upper case, soft hyphens, a vh block, three pages, current page only. The sheet itself (layout, words) was not looked at on a screen. Check on a phone: search and select in the saved PDF, the Pages choice, the bar and lines.
@@ -32315,7 +32329,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // [2026-12-17 23:37 | pdf-text] changed: a word that runs over two or more lines (a long link, a break inside a word, a sentence in a language written without spaces) now gets one piece per line. Before, only its first line was used and the whole word was squeezed into it. Soft hyphens and zero width marks are left out so a search still finds the word. Upper and lower case follow the page. Words are kept without the space after them (nbPdfWrite adds it). A link that wraps gets one area per line. Positions are measured from the top left of the frame, which is where the picture starts.
   function nbPdfLayer(doc, br) {
     var words = [], links = [], root = doc.getElementById('cv-canvas') || doc.body, win = doc.defaultView;
-    var tw = doc.createTreeWalker(root, 5), figs = [], cb = 0, ct = 'P', blkMemo = new Map(), blkId = 0, firstHead = true, alt, q0, n, tree = [], nodeMap = new Map(), lastLv = 0, fnode, TAGS = { TABLE: 'Table', THEAD: 'THead', TBODY: 'TBody', TFOOT: 'TFoot', TR: 'TR', TD: 'TD', TH: 'TH', UL: 'L', OL: 'L', LI: 'LI' }, m, re, rg = doc.createRange(), rs, par, tt, pieces, ox = br ? br.left : 0, oy = br ? br.top : 0;
+    var tw = doc.createTreeWalker(root, 5), figs = [], cb = 0, ct = 'P', blkMemo = new Map(), blkId = 0, firstHead = true, alt, q0, n, tree = [], nodeMap = new Map(), lastLv = 0, fnode, bk, cl = 0, lk, ln, lkMap = new Map(), lbls = new Map(), cells = [], has = {}, LINKQ = 'a[href],[data-href],[data-act="page"][data-pg]', TAGS = { TABLE: 'Table', THEAD: 'THead', TBODY: 'TBody', TFOOT: 'TFoot', TR: 'TR', TD: 'TD', TH: 'TH', UL: 'L', OL: 'L', LI: 'LI' }, m, re, rg = doc.createRange(), rs, par, tt, pieces, ox = br ? br.left : 0, oy = br ? br.top : 0;
     var shownMemo = new Map(), seeMemo = new Map(), gid = 0, full = '', DROPS = [173, 8203, 8204, 8288, 65279];
     var SEP = String.fromCharCode(32, 9, 10, 12, 13, 160, 8194, 8195, 8201, 8239, 12288);
     var DROP = new RegExp('[' + String.fromCharCode(173, 8203, 8204, 8288, 65279) + ']', 'g');
@@ -32410,6 +32424,79 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       }
       return r;
     }
+    // [2026-12-18 14:38 | pdf-access] links: the words of a link sit inside its Link element (the link area is added to the same element). A list item with a bullet, a number or a tick box has a Lbl element that holds that label, ahead of its LBody. A table cell with nothing in it gets a space, so it has content too.
+    function linkOk(a) {
+      var pg = a.getAttribute('data-act') === 'page' ? a.getAttribute('data-pg') : '', u = a.getAttribute('href') || a.getAttribute('data-href') || '';
+      if (!pg && !/^(https?:|mailto:|tel:)/i.test(u)) return false;
+      return shown(a) && seen(a);
+    }
+    function linkOf(el) {
+      var a = el.closest(LINKQ);
+      while (a && !linkOk(a)) a = a.parentElement ? a.parentElement.closest(LINKQ) : null;
+      return a && root.contains(a) ? a : null;
+    }
+    function linkNode(a) {
+      var nd = lkMap.get(a);
+      if (!nd) { nd = mk('Link', tree[blockOf(a).id - 1]); lkMap.set(a, nd); }
+      return nd;
+    }
+    function fmtNum(v, st) {
+      var s = '', i, vals, syms;
+      if (st === 'lower-alpha' || st === 'lower-latin' || st === 'upper-alpha' || st === 'upper-latin') {
+        if (v < 1) return String(v);
+        while (v > 0) { s = String.fromCharCode(97 + (v - 1) % 26) + s; v = Math.floor((v - 1) / 26); }
+        return st.indexOf('upper') === 0 ? s.toUpperCase() : s;
+      }
+      if ((st === 'lower-roman' || st === 'upper-roman') && v > 0 && v < 4000) {
+        vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+        syms = ['m', 'cm', 'd', 'cd', 'c', 'xc', 'l', 'xl', 'x', 'ix', 'v', 'iv', 'i'];
+        for (i = 0; i < vals.length; i++) { while (v >= vals[i]) { s += syms[i]; v -= vals[i]; } }
+        return st === 'upper-roman' ? s.toUpperCase() : s;
+      }
+      return String(v);
+    }
+    function ordinal(li) {
+      var ol = li.parentElement, rev = ol.hasAttribute('reversed'), st = parseInt(ol.getAttribute('start'), 10), v, i, vv;
+      var kids = Array.prototype.filter.call(ol.children, function(c) { return c.tagName === 'LI' && shown(c); });
+      v = isNaN(st) ? (rev ? kids.length : 1) : st;
+      for (i = 0; i < kids.length; i++) {
+        vv = parseInt(kids[i].getAttribute('value'), 10);
+        if (!isNaN(vv)) v = vv;
+        if (kids[i] === li) return v;
+        v += rev ? -1 : 1;
+      }
+      return 1;
+    }
+    function markerFor(li, nd) {
+      var bx = li.querySelector(':scope > .blk-check, :scope > .alert-md-task'), cs, st, txt, p = li.parentElement, chk;
+      if (bx) {
+        chk = bx.classList.contains('checked') || bx.classList.contains('on') || bx.getAttribute('aria-pressed') === 'true' || bx.getAttribute('aria-checked') === 'true' || li.classList.contains('done');
+        lbls.set(li, { nd: mk('Lbl', nd), txt: String.fromCharCode(chk ? 9745 : 9744), el: bx, ok: false });
+        return;
+      }
+      cs = win.getComputedStyle(li); st = cs.listStyleType;
+      if (cs.display !== 'list-item' || !st || st === 'none') return;
+      if (p && p.tagName === 'OL') txt = fmtNum(ordinal(li), st) + '.';
+      else txt = String.fromCharCode(st === 'circle' ? 9702 : st === 'square' ? 9642 : 8226);
+      lbls.set(li, { nd: mk('Lbl', nd), txt: txt, el: null, ok: false });
+    }
+    // The label goes in ahead of the first words of its item (a tick box where it sits, a bullet or number just before the first word).
+    function flushLbls(par, first) {
+      var chain = [], x = par, r;
+      while (x && x !== root.parentElement) { r = lbls.get(x); if (r && !r.ok) chain.unshift(r); x = x.parentElement; }
+      chain.forEach(function(r) {
+        var q, w, h;
+        if (r.el) {
+          q = r.el.getBoundingClientRect();
+          if (!(q.width > 1 && q.height > 1)) return;
+          words.push({ x: q.left - ox, y: q.top - oy, w: q.width, h: q.height, s: r.txt, b: r.nd.id, tg: 'Lbl', lk: 0, o: words.length });
+        } else {
+          h = first.h; w = r.txt.length * h * 0.5;
+          words.push({ x: first.x - w - h * 0.35, y: first.y, w: w, h: h, s: r.txt, b: r.nd.id, tg: 'Lbl', lk: 0, o: words.length });
+        }
+        r.ok = true;
+      });
+    }
     function isDrop(c) { return c.length === 1 && DROPS.indexOf(c.charCodeAt(0)) >= 0; }
     // Builds the text of one piece and the width of each letter in it (cw), from the letters' own boxes.
     function keep(p) {
@@ -32429,7 +32516,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         for (j = 0; j < cps.length; j++) { s += cps[j]; cw.push(wd / cps.length); }
       }
       delete p.cs;
-      if (s && p.w > 0.1) { p.s = s; p.cw = cw; p.b = cb; p.tg = ct; p.o = words.length; words.push(p); }
+      if (s && p.w > 0.1) { p.s = s; p.cw = cw; p.b = cb; p.tg = ct; p.lk = cl; if (cl) tree[cl - 1].wc = (tree[cl - 1].wc || 0) + 1; p.o = words.length; words.push(p); }
     }
     while ((n = tw.nextNode())) {
       if (n.nodeType === 1) {
@@ -32438,6 +32525,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
           if (fnode.tag === 'TH') fnode.sc = n.closest('thead') || (n.parentElement && n.parentElement.rowIndex === 0) ? 'Column' : 'Row';
           if (fnode.tag === 'TH' || fnode.tag === 'TD') { fnode.cs = parseInt(n.getAttribute('colspan'), 10) || 1; fnode.rs = parseInt(n.getAttribute('rowspan'), 10) || 1; }
           nodeMap.set(n, fnode);
+          if (fnode.tag === 'LI') markerFor(n, fnode);
+          if (fnode.tag === 'TD' || fnode.tag === 'TH') cells.push({ nd: fnode, el: n, o: words.length });
         } else if (n.tagName === 'IMG') {
           alt = (n.getAttribute('alt') || '').trim();
           if (alt && !/^(Image|GIF|Photo)$/.test(alt) && shown(n) && seen(n)) {
@@ -32453,11 +32542,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       par = n.parentElement;
       if (!par || par.closest('style,script,noscript,select') || !shown(par) || !seen(par)) continue;
       tt = win.getComputedStyle(par).textTransform;
-      cb = blockOf(par); ct = cb.tag; cb = cb.id;
+      bk = null;
       re = new RegExp('[^' + SEP + ']+', 'g');
       while ((m = re.exec(n.nodeValue))) {
+        if (!bk) { bk = blockOf(par); cb = bk.id; ct = bk.tag; cl = 0; lk = linkOf(par); if (lk) { ln = linkNode(lk); if (ln.p === bk.id) cl = ln.id; } }
         pieces = byLine(chars(n, m.index, m.index + m[0].length));
         if (!pieces.length) continue;
+        flushLbls(par, pieces[0]);
         gid = words.length;
         pieces.forEach(keep);
         if (words.length - gid > 1) {
@@ -32468,12 +32559,27 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         }
       }
     }
-    Array.prototype.forEach.call(root.querySelectorAll('a[href],[data-href],[data-act="page"][data-pg]'), function(a) {
-      var pg = a.getAttribute('data-act') === 'page' ? a.getAttribute('data-pg') : '', u = a.getAttribute('href') || a.getAttribute('data-href') || '';
-      if (!pg && !/^(https?:|mailto:|tel:)/i.test(u)) return;
-      if (!shown(a) || !seen(a)) return;
+    // [2026-12-18 14:38 | pdf-access] a label that never got a word is dropped; a table cell with no words and no picture gets a space (as wide as a quarter of its text size) so it is not empty.
+    lbls.forEach(function(r) { if (!r.ok) r.nd.dead = true; });
+    function up(id) { while (id && !has[id]) { has[id] = 1; id = tree[id - 1].p; } }
+    words.forEach(function(w) { up(w.b); });
+    figs.forEach(function(f) { up(f.node); });
+    cells.forEach(function(c) {
+      var r, cs, fs;
+      if (has[c.nd.id]) return;
+      r = c.el.getBoundingClientRect();
+      if (!(r.width > 1 && r.height > 1)) return;
+      cs = win.getComputedStyle(c.el); fs = parseFloat(cs.fontSize) || 14;
+      figs.push({ node: c.nd.id, empty: true, x: r.left - ox + (parseFloat(cs.paddingLeft) || 0), y: r.top - oy + (parseFloat(cs.paddingTop) || 0), w: Math.min(fs * 0.3, r.width), h: fs * 1.2, o: c.o });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll(LINKQ), function(a) {
+      var pg = a.getAttribute('data-act') === 'page' ? a.getAttribute('data-pg') : '', u = a.getAttribute('href') || a.getAttribute('data-href') || '', nd, txt;
+      if (!linkOk(a)) return;
+      nd = linkNode(a);
+      txt = (a.getAttribute('aria-label') || a.textContent || '').split(new RegExp('[' + SEP + ']+')).filter(function(z) { return z; }).join(' ').slice(0, 200) || (pg ? 'Link to another page of this note' : u);
+      if (!nd.wc) nd.alt = txt;
       Array.prototype.forEach.call(a.getClientRects(), function(q) {
-        if (q.width > 1 && q.height > 1) links.push({ pg: pg, u: u, nb: blockOf(a).id, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height });
+        if (q.width > 1 && q.height > 1) links.push({ pg: pg, u: u, node: nd.id, txt: txt, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height });
       });
     });
     return { words: words, links: links, figs: figs, tree: tree };
@@ -32566,19 +32672,50 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
   }
   // A small PDF writer: one JPEG picture per page. pages = [{ jpeg, w, h, x, y, iw, ih }] in points, over a page of wPt x hPt filled with rgb.
+  // [2026-12-18 14:38 | pdf-access] builds the small TrueType font the hidden text uses: n glyphs (0 is .notdef), all empty, glyph g as wide as wids[g - 1] (1000 where that is 0), 1000 units to the em. Tables: glyf, head, hhea, hmtx, loca, maxp, post.
+  function nbPdfFont(n, wids) {
+    var i, v, mx = 1000, list, recs = [], off, out, dv, sum0, hm = new DataView(new ArrayBuffer(n * 4));
+    var head = new DataView(new ArrayBuffer(54)), hhea = new DataView(new ArrayBuffer(36)), maxp = new DataView(new ArrayBuffer(32)), post = new DataView(new ArrayBuffer(32));
+    function sum(u) { var t = 0, q; for (q = 0; q < u.length; q += 4) t = (t + (((u[q] << 24) | (u[q + 1] << 16) | (u[q + 2] << 8) | u[q + 3]) >>> 0)) >>> 0; return t; }
+    for (i = 0; i < n; i++) { v = i > 0 && wids[i - 1] ? wids[i - 1] : 1000; if (v > 65535) v = 65535; if (v > mx) mx = v; hm.setUint16(i * 4, v); }
+    head.setUint32(0, 65536); head.setUint32(4, 65536); head.setUint32(12, 1594834165); head.setUint16(16, 3); head.setUint16(18, 1000);
+    head.setInt16(38, -200); head.setInt16(40, 1000); head.setInt16(42, 800); head.setUint16(46, 8); head.setInt16(48, 2);
+    hhea.setUint32(0, 65536); hhea.setInt16(4, 800); hhea.setInt16(6, -200); hhea.setUint16(10, mx); hhea.setInt16(18, 1); hhea.setUint16(34, n);
+    maxp.setUint32(0, 65536); maxp.setUint16(4, n); maxp.setUint16(14, 1);
+    post.setUint32(0, 196608); post.setInt16(8, -100); post.setInt16(10, 50);
+    list = [['glyf', new Uint8Array(4)], ['head', new Uint8Array(head.buffer)], ['hhea', new Uint8Array(hhea.buffer)], ['hmtx', new Uint8Array(hm.buffer)], ['loca', new Uint8Array((n + 1) * 2)], ['maxp', new Uint8Array(maxp.buffer)], ['post', new Uint8Array(post.buffer)]];
+    off = 12 + 16 * list.length;
+    list.forEach(function(t) {
+      var d = new Uint8Array((t[1].length + 3) - ((t[1].length + 3) % 4));
+      d.set(t[1]);
+      recs.push({ tag: t[0], data: d, len: t[1].length, off: off, sum: sum(d) });
+      off += d.length;
+    });
+    out = new Uint8Array(off); dv = new DataView(out.buffer);
+    dv.setUint32(0, 65536); dv.setUint16(4, list.length); dv.setUint16(6, 64); dv.setUint16(8, 2); dv.setUint16(10, list.length * 16 - 64);
+    recs.forEach(function(r, q) {
+      var e = 12 + q * 16, z;
+      for (z = 0; z < 4; z++) out[e + z] = r.tag.charCodeAt(z);
+      dv.setUint32(e + 4, r.sum); dv.setUint32(e + 8, r.off); dv.setUint32(e + 12, r.len);
+      out.set(r.data, r.off);
+    });
+    sum0 = sum(out);
+    dv.setUint32(recs[1].off + 8, (2981146554 - sum0) >>> 0);
+    return out;
+  }
   function nbPdfWrite(pages, wPt, hPt, rgb, starts, meta) {
     var parts = [], len = 0, offs = [], i, n = 2 + pages.length * 3, pageItems = [];
     meta = meta || { title: '', lang: 'en', trees: [] };
     var sroot = n + 5, info = n + 6, sdoc = n + 7, xmp = n + 8, linkRecs = [];
     // [2026-12-17 ??:?? | pdf-text] invisible text (render mode 3) in an unembedded font whose ToUnicode map gives the real characters back when copied or searched.
-    var codes = new Map(), chars = [], wids = [], font = n + 1, extra = n + 9;
+    var codes = new Map(), chars = [], wids = [], font = n + 1, ffile = n + 9, extra = n + 10;
     var annots = [];
     function hex(v) { return ('000' + v.toString(16)).slice(-4); }
     function u16(t) { var r = 'FEFF', q; for (q = 0; q < t.length; q++) r += hex(t.charCodeAt(q)); return r; }
     // [2026-12-18 00:25 | pdf-text] changed: a letter code can carry its own width. The same letter at a different width gets a different code, and /W below gives each code its width, so a word is one run (one thing to select) and every letter box is where the letter is. q is the width in thousandths of the text size, 0 for the plain 1000.
-    function code(c, q) { var key = q ? c + '|' + q : c, v = codes.get(key); if (!v) { if (chars.length >= 65535) return ''; chars.push(c); wids.push(q || 0); v = chars.length; codes.set(key, v); } return hex(v); }
+    function code(c, q) { var key = q ? c + '|' + q : c, v = codes.get(key); if (!v) { if (chars.length >= 65534) return ''; chars.push(c); wids.push(q || 0); v = chars.length; codes.set(key, v); } return hex(v); }
     function enc(s) { return Array.from(s).map(function(c) { return code(c, 0); }).join(''); }
-    function encW(s, cw, scale) { return Array.from(s).map(function(c, q) { return code(c, Math.max(1, Math.round(cw[q] * scale))); }).join(''); }
+    function encW(s, cw, scale) { return Array.from(s).map(function(c, q) { return code(c, Math.min(60000, Math.max(1, Math.round(cw[q] * scale)))); }).join(''); }
     function obj(id, body) { offs[id] = len; put(id + ' 0 obj' + NB_PDF_NL + body + NB_PDF_NL + 'endobj' + NB_PDF_NL); }
     function put(x) {
       var b = x;
@@ -32602,23 +32739,33 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var ws = p.words || [], fg = (p.figs || []).slice().sort(function(a, b) { return a.o - b.o; }), wi, fi = 0, inGrp = 0, curB = 0, mc = 0, items = [];
       function closeB() { if (inGrp) { content += 'EMC' + NL; inGrp = 0; } if (curB) { content += 'EMC' + NL; curB = 0; } }
       function figsUpTo(o) {
-        var f, x0, top;
+        var f, x0, top, sz;
         while (fi < fg.length && fg[fi].o <= o) {
           f = fg[fi++]; x0 = p.x + f.x * p.k; top = p.y + p.ih - (f.y - p.y0) * p.k;
+          if (f.empty) {
+            sz = f.h * p.k;
+            content += '/P <</MCID ' + mc + '>> BDC' + NL + '/F0 ' + f2(sz) + ' Tf ' + f2(f.w * p.k / sz * 100) + ' Tz 1 0 0 1 ' + f2(x0) + ' ' + f2(top - f.h * 0.8 * p.k) + ' Tm <' + enc(' ') + '> Tj' + NL + 'EMC' + NL;
+            items.push({ k: (p.ns || 0) + ':' + f.node, mc: mc++ });
+            continue;
+          }
           content += '/Figure <</MCID ' + mc + '>> BDC' + NL + 'EMC' + NL;
           items.push({ k: (p.ns || 0) + ':' + f.node, mc: mc++, bb: [x0, top - f.h * p.k, x0 + f.w * p.k, top] });
         }
       }
       for (wi = 0; wi < ws.length; wi++) {
-        var hw, w = ws[wi], nx = ws[wi + 1], hx = enc(w.s), cnt = hx.length / 4, size = w.h * p.k, wx, wy, same, gap, sw;
+        var sg, hw, pad, cw2, w = ws[wi], nx = ws[wi + 1], hx = enc(w.s), cnt = hx.length / 4, size = w.h * p.k, wx, wy, same, gap, sw;
         if (!cnt || !(size > 0) || !(w.w > 0)) continue;
-        if (w.b !== curB) { closeB(); figsUpTo(w.o); content += '/' + (w.tg || 'P') + ' <</MCID ' + mc + '>> BDC' + NL; items.push({ k: (p.ns || 0) + ':' + w.b, mc: mc++ }); curB = w.b; }
+        sg = w.lk || w.b;
+        if (sg !== curB) { closeB(); figsUpTo(w.o); content += '/' + (w.lk ? 'Link' : (w.tg || 'P')) + ' <</MCID ' + mc + '>> BDC' + NL; items.push({ k: (p.ns || 0) + ':' + sg, mc: mc++ }); curB = sg; }
         if (inGrp && w.grp !== inGrp) { content += 'EMC' + NL; inGrp = 0; }
         if (w.grp && !inGrp) { content += '/Span <</ActualText <' + u16(w.full) + '>>> BDC' + NL; inGrp = w.grp; }
-        wx = p.x + w.x * p.k; wy = p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k;
-        hw = w.cw && w.cw.length === cnt ? encW(w.s, w.cw, p.k / size * 1000) : '';
+        pad = w.h * 0.05;
+        wx = p.x + (w.x - pad) * p.k; wy = p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k;
+        // [2026-12-18 14:47 | pdf-text] changed: a run starts a little (5% of its text height) before its first letter and that letter is as much wider, so the end stays put. Phone selection started a touch inside the first digit of large numbers (6,500, 12, 3 km+).
+        cw2 = w.cw && w.cw.length === cnt ? w.cw.slice() : null; if (cw2) cw2[0] += pad;
+        hw = cw2 ? encW(w.s, cw2, p.k / size * 1000) : '';
         if (hw.length === hx.length) content += '/F0 ' + f2(size) + ' Tf 100 Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hw + '> Tj' + NL;
-        else content += '/F0 ' + f2(size) + ' Tf ' + f2(w.w * p.k / (cnt * size) * 100) + ' Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hx + '> Tj' + NL;
+        else content += '/F0 ' + f2(size) + ' Tf ' + f2((w.w + pad) * p.k / (cnt * size) * 100) + ' Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hx + '> Tj' + NL;
         same = nx && Math.abs((nx.y + nx.h / 2) - (w.y + w.h / 2)) < Math.min(w.h, nx.h) * 0.5;
         gap = same ? nx.x - (w.x + w.w) : -1;
         sw = same && gap > -w.h * 0.3 ? (gap >= w.h * 0.1 ? gap : 0) : w.h * 0.25;
@@ -32633,10 +32780,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (l.pg) { if (!starts || starts[l.pg] === undefined) return; to = '/Dest [' + (3 + starts[l.pg] * 3) + ' 0 R /Fit]'; }
         else { var u; try { u = encodeURI(decodeURI(l.u)); } catch (e) { u = encodeURI(l.u); } to = '/A << /S /URI /URI (' + u.split('(').join('%28').split(')').join('%29') + ') >>'; }
         // [2026-12-18 01:20 | pdf-access] every link area has a description and a place in the structure (a Link element that holds it).
-        var ltxt = l.pg ? 'Link to another page of this note' : (l.u || 'Link'), lkey = pages.length + linkRecs.length;
+        var ltxt = l.txt || (l.pg ? 'Link to another page of this note' : (l.u || 'Link')), lkey = pages.length + linkRecs.length;
         annots.push('<< /Type /Annot /Subtype /Link /F 4 /Border [0 0 0] /Rect [' + f2(x) + ' ' + f2(top - l.h * p.k) + ' ' + f2(x + l.w * p.k) + ' ' + f2(top) + '] /Contents <' + u16(ltxt) + '> /StructParent ' + lkey + ' ' + to + ' >>');
         ann.push((extra + annots.length - 1) + ' 0 R');
-        linkRecs.push({ key: lkey, ns: p.ns || 0, nb: l.nb, txt: ltxt, annot: extra + annots.length - 1, page: pid });
+        linkRecs.push({ key: lkey, ns: p.ns || 0, node: l.node, txt: ltxt, annot: extra + annots.length - 1, page: pid });
       });
       offs[pid] = len; put(pid + ' 0 obj' + NL + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f2(wPt) + ' ' + f2(hPt) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> /Font << /F0 ' + font + ' 0 R >> >> /Annots [' + ann.join(' ') + '] /StructParents ' + k + ' /Tabs /S /Contents ' + cid + ' 0 R >>' + NL + 'endobj' + NL);
       offs[cid] = len; put(cid + ' 0 obj' + NL + '<< /Length ' + content.length + ' >>' + NL + 'stream' + NL + content + 'endstream' + NL + 'endobj' + NL);
@@ -32649,35 +32796,49 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       cmap += part.length + ' beginbfchar' + NL + part.map(function(c, q) { var u = ''; for (var z = 0; z < c.length; z++) u += hex(c.charCodeAt(z)); return '<' + hex(i + q + 1) + '> <' + u + '>'; }).join(NL) + NL + 'endbfchar' + NL;
     }
     cmap += 'endcmap CMapName currentdict /CMap defineresource pop end end';
-    obj(font, '<< /Type /Font /Subtype /Type0 /BaseFont /NBText /Encoding /Identity-H /DescendantFonts [' + (font + 1) + ' 0 R] /ToUnicode ' + (font + 3) + ' 0 R >>');
-    obj(font + 1, '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /NBText /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ' + (font + 2) + ' 0 R /DW 1000 /W [' + wids.map(function(q, z) { return q && q !== 1000 ? (z + 1) + ' [' + q + ']' : ''; }).join(' ') + '] /CIDToGIDMap /Identity >>');
-    obj(font + 2, '<< /Type /FontDescriptor /FontName /NBText /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>');
+    obj(font, '<< /Type /Font /Subtype /Type0 /BaseFont /NBTEXT+NBText /Encoding /Identity-H /DescendantFonts [' + (font + 1) + ' 0 R] /ToUnicode ' + (font + 3) + ' 0 R >>');
+    obj(font + 1, '<< /Type /Font /Subtype /CIDFontType2 /BaseFont /NBTEXT+NBText /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ' + (font + 2) + ' 0 R /DW 1000 /W [' + wids.map(function(q, z) { return q && q !== 1000 ? (z + 1) + ' [' + q + ']' : ''; }).join(' ') + '] /CIDToGIDMap /Identity >>');
+    obj(font + 2, '<< /Type /FontDescriptor /FontName /NBTEXT+NBText /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 ' + ffile + ' 0 R >>');
     obj(font + 3, '<< /Length ' + cmap.length + ' >>' + NL + 'stream' + NL + cmap + NL + 'endstream');
+    // [2026-12-18 14:38 | pdf-access] the hidden text's font is embedded: a small TrueType font with one empty glyph for each letter code, as wide as /W says, so the file holds every font it uses.
+    var fbytes = nbPdfFont(chars.length + 1, wids);
+    offs[ffile] = len; put(ffile + ' 0 obj' + NL + '<< /Length ' + fbytes.length + ' /Length1 ' + fbytes.length + ' >>' + NL + 'stream' + NL); put(fbytes); put(NL + 'endstream' + NL + 'endobj' + NL);
     annots.forEach(function(a, q) { obj(extra + q, a); });
     // [2026-12-18 01:20 | pdf-access] the structure tree, built from the page structure the layer read: tables (rows, header and data cells), lists, headings, paragraphs, figures and links, in reading order. Each piece of text on a sheet is attached to its node, and the table that maps each piece back to its node is written for every sheet and every link.
-    var sid = extra + annots.length, ref = {}, kidsOf = {}, mcrs = {}, bbox = {}, nums = [], rootKids = [];
+    var sid = extra + annots.length, ref = {}, kidsOf = {}, mcrs = {}, bbox = {}, nums = [], rootKids = [], nodeOf = {}, linked = {}, objrs = {};
     function R(id) { return id + ' 0 R'; }
-    (meta.trees || []).forEach(function(tr, ns) { tr.forEach(function(nd) { ref[ns + ':' + nd.id] = sid++; }); });
+    (meta.trees || []).forEach(function(tr, ns) { tr.forEach(function(nd) { nodeOf[ns + ':' + nd.id] = nd; if (!nd.dead) ref[ns + ':' + nd.id] = sid++; }); });
+    // [2026-12-18 14:38 | pdf-access] a Link element is put into its parent at the place where its first words are, so the words before it, the link and the words after it read in order; its link areas are added to it as objects.
     pageItems.forEach(function(its, k) {
       its.forEach(function(it) {
+        var nd = nodeOf[it.k], pk;
         if (ref[it.k] === undefined) return;
         (mcrs[it.k] = mcrs[it.k] || []).push('<< /Type /MCR /Pg ' + (3 + k * 3) + ' 0 R /MCID ' + it.mc + ' >>');
         if (it.bb && !bbox[it.k]) bbox[it.k] = it.bb;
+        if (nd.tag === 'Link' && !linked[it.k]) {
+          linked[it.k] = 1; pk = it.k.slice(0, it.k.indexOf(':')) + ':' + nd.p;
+          if (nd.p && ref[pk] !== undefined) (mcrs[pk] = mcrs[pk] || []).push(R(ref[it.k])); else rootKids.push(R(ref[it.k]));
+        }
       });
       nums.push(k + ' [' + its.map(function(it) { return ref[it.k] === undefined ? 'null' : R(ref[it.k]); }).join(' ') + ']');
     });
     (meta.trees || []).forEach(function(tr, ns) {
-      tr.forEach(function(nd) { var pk = ns + ':' + nd.p; if (nd.p && ref[pk] !== undefined) (kidsOf[pk] = kidsOf[pk] || []).push(R(ref[ns + ':' + nd.id])); else rootKids.push(R(ref[ns + ':' + nd.id])); });
+      tr.forEach(function(nd) {
+        var key = ns + ':' + nd.id, pk = ns + ':' + nd.p;
+        if (nd.dead || linked[key]) return;
+        if (nd.p && ref[pk] !== undefined) (kidsOf[pk] = kidsOf[pk] || []).push(R(ref[key])); else rootKids.push(R(ref[key]));
+      });
     });
     linkRecs.forEach(function(lr) {
-      var lid = sid++, pk = lr.ns + ':' + lr.nb, pr = ref[pk] !== undefined ? R(ref[pk]) : R(sdoc);
-      if (ref[pk] !== undefined) (kidsOf[pk] = kidsOf[pk] || []).push(R(lid)); else rootKids.push(R(lid));
-      obj(lid, '<< /Type /StructElem /S /Link /P ' + pr + ' /Alt <' + u16(lr.txt) + '> /K << /Type /OBJR /Pg ' + R(lr.page) + ' /Obj ' + R(lr.annot) + ' >> >>');
-      nums.push(lr.key + ' ' + R(lid));
+      var key = lr.ns + ':' + lr.node;
+      if (ref[key] === undefined) return;
+      (objrs[key] = objrs[key] || []).push('<< /Type /OBJR /Pg ' + R(lr.page) + ' /Obj ' + R(lr.annot) + ' >>');
+      nums.push(lr.key + ' ' + R(ref[key]));
     });
     (meta.trees || []).forEach(function(tr, ns) {
       tr.forEach(function(nd) {
-        var key = ns + ':' + nd.id, kids = (mcrs[key] || []).concat(kidsOf[key] || []), at = '', b;
+        var key = ns + ':' + nd.id, kids = (mcrs[key] || []).concat(objrs[key] || [], kidsOf[key] || []), at = '', b;
+        if (nd.dead) return;
         b = '<< /Type /StructElem /S /' + nd.tag + ' /P ' + (nd.p && ref[ns + ':' + nd.p] !== undefined ? R(ref[ns + ':' + nd.p]) : R(sdoc));
         if (nd.alt) b += ' /Alt <' + u16(nd.alt) + '>';
         if (nd.tag === 'Figure' && bbox[key]) at = ' /O /Layout /BBox [' + bbox[key].map(f2).join(' ') + ']';
