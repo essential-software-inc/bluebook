@@ -20730,6 +20730,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-18 21:40 | topics: pdf-text | AI: Claude (chat) | PDF selection start offset made smaller
+       Start state
+         From a phone screenshot: the 5% head start fixed the clipped first digit, but the highlight now began visibly before the first letter, most on the big numbers.
+       Work done
+         nbPdfBuild: pad is 2% of the text height (was 5%). Still scales with the text size.
+       Untested
+         Not opened on a phone. 2% is a guess at the smallest amount that still covers the old gap; if a sliver shows again, raise pad in small steps (0.03, 0.04).
+
      SESSION 2026-12-18 16:05 | topics: pdf-bg | AI: Claude (chat) | Keep page colour and White both came out white
        Found
          The page colour is on the .cv-page wrapper (data-page-bg). nbPdfMeasure read the body's colour, which is empty, and fell back to white. White cleared only the body, so the wrapper kept its colour.
@@ -32801,9 +32809,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (sg !== curB) { closeB(); figsUpTo(w.o); content += '/' + (w.lk ? 'Link' : (w.tg || 'P')) + ' <</MCID ' + mc + '>> BDC' + NL; items.push({ k: (p.ns || 0) + ':' + sg, mc: mc++ }); curB = sg; }
         if (inGrp && w.grp !== inGrp) { content += 'EMC' + NL; inGrp = 0; }
         if (w.grp && !inGrp) { content += '/Span <</ActualText <' + u16(w.full) + '>>> BDC' + NL; inGrp = w.grp; }
-        pad = w.h * 0.05;
+        pad = w.h * 0.02;
         wx = p.x + (w.x - pad) * p.k; wy = p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k;
-        // [2026-12-18 14:47 | pdf-text] changed: a run starts a little (5% of its text height) before its first letter and that letter is as much wider, so the end stays put. Phone selection started a touch inside the first digit of large numbers (6,500, 12, 3 km+).
+        // [2026-12-18 14:47 | pdf-text] changed: a run starts a little before its first letter and that letter is as much wider, so the end stays put. Phone selection started a touch inside the first digit of large numbers (6,500, 12, 3 km+). [2026-12-18 21:40 | pdf-text] the amount is 2% of the text height (was 5%, which showed as a visible gap before the first letter); it is the one number to change, in 'pad' below.
         cw2 = w.cw && w.cw.length === cnt ? w.cw.slice() : null; if (cw2) cw2[0] += pad;
         hw = cw2 ? encW(w.s, cw2, p.k / size * 1000) : '';
         if (hw.length === hx.length) content += '/F0 ' + f2(size) + ' Tf 100 Tz 1 0 0 1 ' + f2(wx) + ' ' + f2(wy) + ' Tm <' + hw + '> Tj' + NL;
