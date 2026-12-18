@@ -20745,6 +20745,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
          pdf-text: from phone screenshots, highlights ended off inside words (seen. and 3 km+) because the letters of a word were spread evenly. Each letter now gets its own width from its own box, so search and selection end at the right letter. The PDF is a little bigger because of it.
        Fixed again (00:25)
          pdf-text: one run per letter made the phone viewer select letter by letter. A word is one run again, and each letter has its own code with its own width in /W, so the letter boxes stay exact and the file is smaller.
+       Added (00:45) pdf-access
+         The PDF is now a tagged PDF: title (the file name without .pdf), language (the page or device language), a structure tree with headings (h1 to h6, role heading, the app's heading and subheading blocks) and paragraphs in reading order, and a Figure with its description for each picture that has one (the placeholders Image, GIF and Photo count as none). The page picture is marked as a background. Links are still plain link areas and are not in the tree, tables and lists are read as paragraphs, and the picture text is not split into separate images. This is a big step towards screen reader use but not full PDF/UA.
+
        Untested
          Not run on a phone or in the real app. Preview with the new wrapping was not run at all. Run in desktop Chromium on a mock note only: wrapped words, text without spaces, upper case, soft hyphens, a vh block, three pages, current page only. The sheet itself (layout, words) was not looked at on a screen. Check on a phone: search and select in the saved PDF, the Pages choice, the bar and lines.
        Depends on
@@ -32312,7 +32315,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // [2026-12-17 23:37 | pdf-text] changed: a word that runs over two or more lines (a long link, a break inside a word, a sentence in a language written without spaces) now gets one piece per line. Before, only its first line was used and the whole word was squeezed into it. Soft hyphens and zero width marks are left out so a search still finds the word. Upper and lower case follow the page. Words are kept without the space after them (nbPdfWrite adds it). A link that wraps gets one area per line. Positions are measured from the top left of the frame, which is where the picture starts.
   function nbPdfLayer(doc, br) {
     var words = [], links = [], root = doc.getElementById('cv-canvas') || doc.body, win = doc.defaultView;
-    var tw = doc.createTreeWalker(root, 4), n, m, re, rg = doc.createRange(), rs, par, tt, pieces, ox = br ? br.left : 0, oy = br ? br.top : 0;
+    var tw = doc.createTreeWalker(root, 5), figs = [], cb = 0, ct = 'P', blkMemo = new Map(), blkId = 0, firstHead = true, alt, q0, n, tree = [], nodeMap = new Map(), lastLv = 0, fnode, TAGS = { TABLE: 'Table', THEAD: 'THead', TBODY: 'TBody', TFOOT: 'TFoot', TR: 'TR', TD: 'TD', TH: 'TH', UL: 'L', OL: 'L', LI: 'LI' }, m, re, rg = doc.createRange(), rs, par, tt, pieces, ox = br ? br.left : 0, oy = br ? br.top : 0;
     var shownMemo = new Map(), seeMemo = new Map(), gid = 0, full = '', DROPS = [173, 8203, 8204, 8288, 65279];
     var SEP = String.fromCharCode(32, 9, 10, 12, 13, 160, 8194, 8195, 8201, 8239, 12288);
     var DROP = new RegExp('[' + String.fromCharCode(173, 8203, 8204, 8288, 65279) + ']', 'g');
@@ -32360,6 +32363,53 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       });
       return out;
     }
+    // [2026-12-18 01:20 | pdf-access] the structure of the note, made as the page is read: a node for every table, row, cell, list and list item, for every block of text (a heading level or P) and for every described picture. Each node says which node it sits in (p, 0 for the top), so the PDF can be tagged the way the page is built. Heading levels never skip a level (a heading is at most one deeper than the one before).
+    function lbOf(nd) { return nd.lb || (nd.lb = mk('LBody', nd)); }
+    function mk(tag, parent) { var nd = { id: tree.length + 1, tag: tag, p: parent ? parent.id : 0 }; tree.push(nd); return nd; }
+    function parentNode(el) {
+      var x = el, q;
+      while (x && x !== root.parentElement) { if (nodeMap.has(x)) { q = nodeMap.get(x); return q.tag === 'LI' ? lbOf(q) : q; } x = x.parentElement; }
+      return null;
+    }
+    function rawHead(e) {
+      var x = e, mt, lv, cl;
+      while (x && x !== root.parentElement) {
+        mt = /^H([1-6])$/.exec(x.tagName);
+        if (mt) return 'H' + mt[1];
+        if (x.getAttribute && x.getAttribute('role') === 'heading') { lv = parseInt(x.getAttribute('aria-level'), 10); return 'H' + (lv >= 1 && lv <= 6 ? lv : 2); }
+        cl = x.classList;
+        if (cl && cl.contains('blk-subheading')) return 'H3';
+        if (cl && cl.contains('blk-heading')) { if (firstHead) { firstHead = false; return 'H1'; } return 'H2'; }
+        x = x.parentElement;
+      }
+      return 'P';
+    }
+    function headTag(e) {
+      var t = rawHead(e), lv;
+      if (t === 'P') return t;
+      lv = Math.min(parseInt(t.slice(1), 10), lastLv + 1);
+      lastLv = lv;
+      return 'H' + lv;
+    }
+    function blockOf(el) {
+      var e = el, d, r, nd, leaf, tag;
+      while (e && e !== root && e.parentElement) {
+        d = win.getComputedStyle(e).display;
+        if (d.indexOf('inline') !== 0 && d !== 'contents') break;
+        e = e.parentElement;
+      }
+      r = blkMemo.get(e);
+      if (!r) {
+        nd = nodeMap.get(e);
+        tag = headTag(e);
+        if (nd && (nd.tag === 'TD' || nd.tag === 'TH')) leaf = nd;
+        else if (nd && nd.tag === 'LI') leaf = lbOf(nd);
+        else { leaf = mk(tag, nd || parentNode(e.parentElement)); }
+        r = { id: leaf.id, tag: tag };
+        blkMemo.set(e, r);
+      }
+      return r;
+    }
     function isDrop(c) { return c.length === 1 && DROPS.indexOf(c.charCodeAt(0)) >= 0; }
     // Builds the text of one piece and the width of each letter in it (cw), from the letters' own boxes.
     function keep(p) {
@@ -32379,12 +32429,31 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         for (j = 0; j < cps.length; j++) { s += cps[j]; cw.push(wd / cps.length); }
       }
       delete p.cs;
-      if (s && p.w > 0.1) { p.s = s; p.cw = cw; words.push(p); }
+      if (s && p.w > 0.1) { p.s = s; p.cw = cw; p.b = cb; p.tg = ct; p.o = words.length; words.push(p); }
     }
     while ((n = tw.nextNode())) {
+      if (n.nodeType === 1) {
+        if (TAGS[n.tagName] && shown(n)) {
+          fnode = mk(TAGS[n.tagName], parentNode(n.parentElement));
+          if (fnode.tag === 'TH') fnode.sc = n.closest('thead') || (n.parentElement && n.parentElement.rowIndex === 0) ? 'Column' : 'Row';
+          if (fnode.tag === 'TH' || fnode.tag === 'TD') { fnode.cs = parseInt(n.getAttribute('colspan'), 10) || 1; fnode.rs = parseInt(n.getAttribute('rowspan'), 10) || 1; }
+          nodeMap.set(n, fnode);
+        } else if (n.tagName === 'IMG') {
+          alt = (n.getAttribute('alt') || '').trim();
+          if (alt && !/^(Image|GIF|Photo)$/.test(alt) && shown(n) && seen(n)) {
+            q0 = n.getBoundingClientRect();
+            if (q0.width > 1 && q0.height > 1) {
+              fnode = mk('Figure', parentNode(n.parentElement)); fnode.alt = alt;
+              figs.push({ node: fnode.id, x: q0.left - ox, y: q0.top - oy, w: q0.width, h: q0.height, o: words.length });
+            }
+          }
+        }
+        continue;
+      }
       par = n.parentElement;
       if (!par || par.closest('style,script,noscript,select') || !shown(par) || !seen(par)) continue;
       tt = win.getComputedStyle(par).textTransform;
+      cb = blockOf(par); ct = cb.tag; cb = cb.id;
       re = new RegExp('[^' + SEP + ']+', 'g');
       while ((m = re.exec(n.nodeValue))) {
         pieces = byLine(chars(n, m.index, m.index + m[0].length));
@@ -32404,10 +32473,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (!pg && !/^(https?:|mailto:|tel:)/i.test(u)) return;
       if (!shown(a) || !seen(a)) return;
       Array.prototype.forEach.call(a.getClientRects(), function(q) {
-        if (q.width > 1 && q.height > 1) links.push({ pg: pg, u: u, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height });
+        if (q.width > 1 && q.height > 1) links.push({ pg: pg, u: u, nb: blockOf(a).id, x: q.left - ox, y: q.top - oy, w: q.width, h: q.height });
       });
     });
-    return { words: words, links: links };
+    return { words: words, links: links, figs: figs, tree: tree };
   }
   // [2026-12-17 23:37 | pdf-text] changed: the frame is as tall as one sheet of paper (vh), the same height the picture is drawn at. Before it was 800px here and the height of each cut when drawn, so a block sized in vh (a tall banner, a full screen block) came out a different height and every word below it landed on the wrong sheet.
   function nbPdfMeasure(d, colW, vh) {
@@ -32497,10 +32566,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
   }
   // A small PDF writer: one JPEG picture per page. pages = [{ jpeg, w, h, x, y, iw, ih }] in points, over a page of wPt x hPt filled with rgb.
-  function nbPdfWrite(pages, wPt, hPt, rgb, starts) {
-    var parts = [], len = 0, offs = [], i, n = 2 + pages.length * 3;
+  function nbPdfWrite(pages, wPt, hPt, rgb, starts, meta) {
+    var parts = [], len = 0, offs = [], i, n = 2 + pages.length * 3, pageItems = [];
+    meta = meta || { title: '', lang: 'en', trees: [] };
+    var sroot = n + 5, info = n + 6, sdoc = n + 7, xmp = n + 8, linkRecs = [];
     // [2026-12-17 ??:?? | pdf-text] invisible text (render mode 3) in an unembedded font whose ToUnicode map gives the real characters back when copied or searched.
-    var codes = new Map(), chars = [], wids = [], font = n + 1, extra = n + 5;
+    var codes = new Map(), chars = [], wids = [], font = n + 1, extra = n + 9;
     var annots = [];
     function hex(v) { return ('000' + v.toString(16)).slice(-4); }
     function u16(t) { var r = 'FEFF', q; for (q = 0; q < t.length; q++) r += hex(t.charCodeAt(q)); return r; }
@@ -32517,20 +32588,31 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     function f2(v) { return (Math.round(v * 100) / 100).toString(); }
     function pad(v) { var s = String(v); while (s.length < 10) s = '0' + s; return s; }
     var NL = NB_PDF_NL, kids = [];
-    put('%PDF-1.4' + NL + '%' + String.fromCharCode(226, 227, 207, 211) + NL);
-    offs[1] = len; put('1 0 obj' + NL + '<< /Type /Catalog /Pages 2 0 R >>' + NL + 'endobj' + NL);
+    put('%PDF-1.7' + NL + '%' + String.fromCharCode(226, 227, 207, 211) + NL);
+    offs[1] = len; put('1 0 obj' + NL + '<< /Type /Catalog /Pages 2 0 R /Lang (' + meta.lang + ') /Metadata ' + xmp + ' 0 R /MarkInfo << /Marked true >> /StructTreeRoot ' + sroot + ' 0 R /ViewerPreferences << /DisplayDocTitle true >> >>' + NL + 'endobj' + NL);
     for (i = 0; i < pages.length; i++) kids.push((3 + i * 3) + ' 0 R');
     offs[2] = len; put('2 0 obj' + NL + '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>' + NL + 'endobj' + NL);
     pages.forEach(function(p, k) {
       var pid = 3 + k * 3, cid = pid + 1, iid = pid + 2;
-      var content = 'q' + NL + f2(rgb[0] / 255) + ' ' + f2(rgb[1] / 255) + ' ' + f2(rgb[2] / 255) + ' rg 0 0 ' + f2(wPt) + ' ' + f2(hPt) + ' re f' + NL + 'q ' + f2(p.iw) + ' 0 0 ' + f2(p.ih) + ' ' + f2(p.x) + ' ' + f2(p.y) + ' cm /Im0 Do Q' + NL + 'Q' + NL;
-      content += 'BT 3 Tr' + NL;
+      var content = '/Artifact BMC' + NL + 'q' + NL + f2(rgb[0] / 255) + ' ' + f2(rgb[1] / 255) + ' ' + f2(rgb[2] / 255) + ' rg 0 0 ' + f2(wPt) + ' ' + f2(hPt) + ' re f' + NL + 'q ' + f2(p.iw) + ' 0 0 ' + f2(p.ih) + ' ' + f2(p.x) + ' ' + f2(p.y) + ' cm /Im0 Do Q' + NL + 'Q' + NL;
+      content += 'EMC' + NL + 'BT 3 Tr' + NL;
       // [2026-12-17 23:37 | pdf-text] changed: the text is as tall as the word's own box (it was 80% of it) and as wide as the word without its space (the space used to be counted in the width, so every word came out a little short). Each word is one run. The space after it is its own run, as wide as the gap to the next word on the line, and none is written where the next word touches this one (two parts of one word), so a search for the whole word still works.
       // [2026-12-17 23:58 | pdf-text] changed: the pieces of a word that wraps are wrapped in one marked span that carries the whole word as its ActualText, so a search or a copy gets the word in one piece where the viewer reads it.
-      var ws = p.words || [], wi, inGrp = 0;
+      // [2026-12-18 00:45 | pdf-access] each block of text is its own tagged piece (a heading level or P) and each picture that has a description is a Figure with that description. The page picture itself is marked as a background (Artifact), as the words over it already say what it says.
+      var ws = p.words || [], fg = (p.figs || []).slice().sort(function(a, b) { return a.o - b.o; }), wi, fi = 0, inGrp = 0, curB = 0, mc = 0, items = [];
+      function closeB() { if (inGrp) { content += 'EMC' + NL; inGrp = 0; } if (curB) { content += 'EMC' + NL; curB = 0; } }
+      function figsUpTo(o) {
+        var f, x0, top;
+        while (fi < fg.length && fg[fi].o <= o) {
+          f = fg[fi++]; x0 = p.x + f.x * p.k; top = p.y + p.ih - (f.y - p.y0) * p.k;
+          content += '/Figure <</MCID ' + mc + '>> BDC' + NL + 'EMC' + NL;
+          items.push({ k: (p.ns || 0) + ':' + f.node, mc: mc++, bb: [x0, top - f.h * p.k, x0 + f.w * p.k, top] });
+        }
+      }
       for (wi = 0; wi < ws.length; wi++) {
         var hw, w = ws[wi], nx = ws[wi + 1], hx = enc(w.s), cnt = hx.length / 4, size = w.h * p.k, wx, wy, same, gap, sw;
         if (!cnt || !(size > 0) || !(w.w > 0)) continue;
+        if (w.b !== curB) { closeB(); figsUpTo(w.o); content += '/' + (w.tg || 'P') + ' <</MCID ' + mc + '>> BDC' + NL; items.push({ k: (p.ns || 0) + ':' + w.b, mc: mc++ }); curB = w.b; }
         if (inGrp && w.grp !== inGrp) { content += 'EMC' + NL; inGrp = 0; }
         if (w.grp && !inGrp) { content += '/Span <</ActualText <' + u16(w.full) + '>>> BDC' + NL; inGrp = w.grp; }
         wx = p.x + w.x * p.k; wy = p.y + p.ih - (w.y - p.y0 + w.h * 0.8) * p.k;
@@ -32542,17 +32624,21 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         sw = same && gap > -w.h * 0.3 ? (gap >= w.h * 0.1 ? gap : 0) : w.h * 0.25;
         if (sw > 0) content += '/F0 ' + f2(size) + ' Tf ' + f2(sw * p.k / size * 100) + ' Tz 1 0 0 1 ' + f2(wx + w.w * p.k) + ' ' + f2(wy) + ' Tm <' + enc(' ') + '> Tj' + NL;
       }
-      if (inGrp) content += 'EMC' + NL;
+      closeB(); figsUpTo(1e9);
+      pageItems.push(items);
       content += 'ET' + NL;
       var ann = [];
       (p.links || []).forEach(function(l) {
         var x = p.x + l.x * p.k, top = p.y + p.ih - (l.y - p.y0) * p.k, to;
         if (l.pg) { if (!starts || starts[l.pg] === undefined) return; to = '/Dest [' + (3 + starts[l.pg] * 3) + ' 0 R /Fit]'; }
         else { var u; try { u = encodeURI(decodeURI(l.u)); } catch (e) { u = encodeURI(l.u); } to = '/A << /S /URI /URI (' + u.split('(').join('%28').split(')').join('%29') + ') >>'; }
-        annots.push('<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [' + f2(x) + ' ' + f2(top - l.h * p.k) + ' ' + f2(x + l.w * p.k) + ' ' + f2(top) + '] ' + to + ' >>');
+        // [2026-12-18 01:20 | pdf-access] every link area has a description and a place in the structure (a Link element that holds it).
+        var ltxt = l.pg ? 'Link to another page of this note' : (l.u || 'Link'), lkey = pages.length + linkRecs.length;
+        annots.push('<< /Type /Annot /Subtype /Link /F 4 /Border [0 0 0] /Rect [' + f2(x) + ' ' + f2(top - l.h * p.k) + ' ' + f2(x + l.w * p.k) + ' ' + f2(top) + '] /Contents <' + u16(ltxt) + '> /StructParent ' + lkey + ' ' + to + ' >>');
         ann.push((extra + annots.length - 1) + ' 0 R');
+        linkRecs.push({ key: lkey, ns: p.ns || 0, nb: l.nb, txt: ltxt, annot: extra + annots.length - 1, page: pid });
       });
-      offs[pid] = len; put(pid + ' 0 obj' + NL + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f2(wPt) + ' ' + f2(hPt) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> /Font << /F0 ' + font + ' 0 R >> >> /Annots [' + ann.join(' ') + '] /Contents ' + cid + ' 0 R >>' + NL + 'endobj' + NL);
+      offs[pid] = len; put(pid + ' 0 obj' + NL + '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f2(wPt) + ' ' + f2(hPt) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> /Font << /F0 ' + font + ' 0 R >> >> /Annots [' + ann.join(' ') + '] /StructParents ' + k + ' /Tabs /S /Contents ' + cid + ' 0 R >>' + NL + 'endobj' + NL);
       offs[cid] = len; put(cid + ' 0 obj' + NL + '<< /Length ' + content.length + ' >>' + NL + 'stream' + NL + content + 'endstream' + NL + 'endobj' + NL);
       offs[iid] = len; put(iid + ' 0 obj' + NL + '<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpeg.length + ' >>' + NL + 'stream' + NL);
       put(p.jpeg); put(NL + 'endstream' + NL + 'endobj' + NL);
@@ -32568,11 +32654,54 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     obj(font + 2, '<< /Type /FontDescriptor /FontName /NBText /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>');
     obj(font + 3, '<< /Length ' + cmap.length + ' >>' + NL + 'stream' + NL + cmap + NL + 'endstream');
     annots.forEach(function(a, q) { obj(extra + q, a); });
-    n = extra + annots.length - 1;
+    // [2026-12-18 01:20 | pdf-access] the structure tree, built from the page structure the layer read: tables (rows, header and data cells), lists, headings, paragraphs, figures and links, in reading order. Each piece of text on a sheet is attached to its node, and the table that maps each piece back to its node is written for every sheet and every link.
+    var sid = extra + annots.length, ref = {}, kidsOf = {}, mcrs = {}, bbox = {}, nums = [], rootKids = [];
+    function R(id) { return id + ' 0 R'; }
+    (meta.trees || []).forEach(function(tr, ns) { tr.forEach(function(nd) { ref[ns + ':' + nd.id] = sid++; }); });
+    pageItems.forEach(function(its, k) {
+      its.forEach(function(it) {
+        if (ref[it.k] === undefined) return;
+        (mcrs[it.k] = mcrs[it.k] || []).push('<< /Type /MCR /Pg ' + (3 + k * 3) + ' 0 R /MCID ' + it.mc + ' >>');
+        if (it.bb && !bbox[it.k]) bbox[it.k] = it.bb;
+      });
+      nums.push(k + ' [' + its.map(function(it) { return ref[it.k] === undefined ? 'null' : R(ref[it.k]); }).join(' ') + ']');
+    });
+    (meta.trees || []).forEach(function(tr, ns) {
+      tr.forEach(function(nd) { var pk = ns + ':' + nd.p; if (nd.p && ref[pk] !== undefined) (kidsOf[pk] = kidsOf[pk] || []).push(R(ref[ns + ':' + nd.id])); else rootKids.push(R(ref[ns + ':' + nd.id])); });
+    });
+    linkRecs.forEach(function(lr) {
+      var lid = sid++, pk = lr.ns + ':' + lr.nb, pr = ref[pk] !== undefined ? R(ref[pk]) : R(sdoc);
+      if (ref[pk] !== undefined) (kidsOf[pk] = kidsOf[pk] || []).push(R(lid)); else rootKids.push(R(lid));
+      obj(lid, '<< /Type /StructElem /S /Link /P ' + pr + ' /Alt <' + u16(lr.txt) + '> /K << /Type /OBJR /Pg ' + R(lr.page) + ' /Obj ' + R(lr.annot) + ' >> >>');
+      nums.push(lr.key + ' ' + R(lid));
+    });
+    (meta.trees || []).forEach(function(tr, ns) {
+      tr.forEach(function(nd) {
+        var key = ns + ':' + nd.id, kids = (mcrs[key] || []).concat(kidsOf[key] || []), at = '', b;
+        b = '<< /Type /StructElem /S /' + nd.tag + ' /P ' + (nd.p && ref[ns + ':' + nd.p] !== undefined ? R(ref[ns + ':' + nd.p]) : R(sdoc));
+        if (nd.alt) b += ' /Alt <' + u16(nd.alt) + '>';
+        if (nd.tag === 'Figure' && bbox[key]) at = ' /O /Layout /BBox [' + bbox[key].map(f2).join(' ') + ']';
+        if (nd.tag === 'TH' || nd.tag === 'TD') {
+          at = ' /O /Table' + (nd.tag === 'TH' ? ' /Scope /' + nd.sc : '') + (nd.cs > 1 ? ' /ColSpan ' + nd.cs : '') + (nd.rs > 1 ? ' /RowSpan ' + nd.rs : '');
+          if (at === ' /O /Table') at = '';
+        }
+        if (at) b += ' /A <<' + at + ' >>';
+        if (kids.length) b += ' /K [' + kids.join(' ') + ']';
+        obj(ref[key], b + ' >>');
+      });
+    });
+    obj(sdoc, '<< /Type /StructElem /S /Document /P ' + sroot + ' 0 R /K [' + rootKids.join(' ') + '] >>');
+    obj(sroot, '<< /Type /StructTreeRoot /K ' + sdoc + ' 0 R /ParentTree << /Nums [' + nums.join(' ') + '] >> >>');
+    obj(info, '<< /Title <' + u16(meta.title) + '> >>');
+    // [2026-12-18 01:20 | pdf-access] the XMP block that says this is PDF/UA part 1 and gives the title, as UTF-8.
+    function xe(t) { return String(t).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'); }
+    var xbytes = new TextEncoder().encode('<?xpacket begin="' + String.fromCharCode(65279) + '" id="W5M0MpCehiHzreSzNTczkc9d"?>' + NL + '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + xe(meta.title) + '</rdf:li></rdf:Alt></dc:title><dc:language><rdf:Bag><rdf:li>' + xe(meta.lang) + '</rdf:li></rdf:Bag></dc:language><pdfuaid:part>1</pdfuaid:part></rdf:Description></rdf:RDF></x:xmpmeta>' + NL + '<?xpacket end="w"?>');
+    offs[xmp] = len; put(xmp + ' 0 obj' + NL + '<< /Type /Metadata /Subtype /XML /Length ' + xbytes.length + ' >>' + NL + 'stream' + NL); put(xbytes); put(NL + 'endstream' + NL + 'endobj' + NL);
+    n = sid - 1;
     var xr = len;
     put('xref' + NL + '0 ' + (n + 1) + NL + '0000000000 65535 f ' + NL);
     for (i = 1; i <= n; i++) put(pad(offs[i]) + ' 00000 n ' + NL);
-    put('trailer' + NL + '<< /Size ' + (n + 1) + ' /Root 1 0 R >>' + NL + 'startxref' + NL + xr + NL + '%%EOF' + NL);
+    put('trailer' + NL + '<< /Size ' + (n + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>' + NL + 'startxref' + NL + xr + NL + '%%EOF' + NL);
     return new Blob(parts, { type: 'application/pdf' });
   }
   // [2026-12-17 23:37 | pdf-scope] the pages of the note in the order they are exported (Home first) and the one that is open now. The sheet and the export both ask here, so the count on the sheet is the count that is saved.
@@ -32633,7 +32762,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
               return nbPdfPage(xml, d, pp.colW, pp.m.total, y0, h, pxW, pxH, pp.m.rgb, pp.H).then(function(jpeg) {
                 // The first sheet of a page takes any word that sits above it and the last takes any word below it, so nothing that spilled past the page is lost.
                 var on = function(a) { var mid = a.y + a.h / 2; return (i === 0 || mid >= y0) && (i === pp.n - 1 || mid < y0 + h); };
-                all.push({ words: pp.m.layer.words.filter(on), links: pp.m.layer.links.filter(on), y0: y0, k: pp.k, jpeg: jpeg, w: pxW, h: pxH, x: g.mPt, y: g.hPt - g.mPt - h * pp.k, iw: pp.cwPt, ih: h * pp.k });
+                all.push({ ns: j, words: pp.m.layer.words.filter(on), links: pp.m.layer.links.filter(on), figs: pp.m.layer.figs.filter(on), y0: y0, k: pp.k, jpeg: jpeg, w: pxW, h: pxH, x: g.mPt, y: g.hPt - g.mPt - h * pp.k, iw: pp.cwPt, ih: h * pp.k });
               });
             });
           })(i);
@@ -32644,7 +32773,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (cancelled()) throw new Error('cancelled');
       progress({ stage: 'build' });
       return new Promise(function(res, rej) {
-        setTimeout(function() { try { res(nbPdfWrite(all, g.wPt, g.hPt, o.bg === 'white' ? [255, 255, 255] : plans[0].m.rgb, starts)); } catch (e) { rej(e); } }, 40);
+        setTimeout(function() { try { res(nbPdfWrite(all, g.wPt, g.hPt, o.bg === 'white' ? [255, 255, 255] : plans[0].m.rgb, starts, nbPdfMeta(plans.map(function(pp) { return pp.m.layer.tree; })))); } catch (e) { rej(e); } }, 40);
       });
     });
   }
@@ -32750,6 +32879,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     while (t.charAt(0) === '.') t = t.slice(1);
     if (!t || RESERVED.indexOf(t.toLowerCase()) > -1) if (!t || RESERVED.indexOf(t.toLowerCase()) > -1) t = t ? t + ' note' : 'Untitled note';
     return t + '.pdf';
+  }
+  // [2026-12-18 00:45 | pdf-access] the title (the file name without .pdf) and the language of the PDF.
+  function nbPdfMeta(trees) {
+    var t = nbPdfName(), l = document.documentElement.lang || navigator.language || 'en';
+    if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(l)) l = 'en';
+    return { title: t.slice(0, -4), lang: l, trees: trees || [] };
   }
   function nbPdfSave(blob) {
     var name = nbPdfName();
