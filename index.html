@@ -12951,10 +12951,16 @@ html.nb-repost .blk-h-grip{display:none !important}
 .cv-pdf-x{left:50%;margin-left:-19px}
 .cv-pdf-x[hidden]{display:none}
 body.cv-pdf-outlining .cv-fab,body.cv-pdf-outlining .cv-pdf-fab{display:none !important}
-#cv-pdf-outline{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:25}
-.cv-pdf-pg{position:absolute;box-sizing:border-box;border:2px dashed #5b5bd6;border-radius:4px;background:rgba(91,91,214,.06)}
-.cv-pdf-pg:nth-child(even){background:rgba(91,91,214,.12)}
+#cv-pdf-outline{position:absolute;left:0;top:0;width:100%;overflow-y:clip;pointer-events:none;z-index:19}
+.cv-pdf-pg{position:absolute;box-sizing:border-box;border:2px dashed #5b5bd6;border-radius:4px}
+#cv-pdf-outline:not(.cv-pdf-keep) .cv-pdf-pg{background:rgba(91,91,214,.06)}
+#cv-pdf-outline:not(.cv-pdf-keep) .cv-pdf-pg:nth-child(even){background:rgba(91,91,214,.12)}
 .cv-pdf-pg span{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:999px;background:#5b5bd6;color:#fff;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+/* [2026-12-19 16:05 | pdf-outline] dark: no blue, so the boxes and labels are light grey like the ticks */
+html[data-nb-theme="night"] .cv-pdf-pg{border-color:#e8e8e8}
+html[data-nb-theme="night"] #cv-pdf-outline:not(.cv-pdf-keep) .cv-pdf-pg{background:rgba(232,232,232,.06)}
+html[data-nb-theme="night"] #cv-pdf-outline:not(.cv-pdf-keep) .cv-pdf-pg:nth-child(even){background:rgba(232,232,232,.12)}
+html[data-nb-theme="night"] .cv-pdf-pg span{background:#e8e8e8;color:#1c1c1e}
 .cv-fab.cv-fab-hidden,.cv-pdf-fab.cv-fab-hidden{opacity:0;transform:scale(.85);pointer-events:none}
 /* Left-side counterpart to .cv-fab (preview toggle) — same size,
    shadow, and idle-fade behavior (see revealFabs() in the script
@@ -20730,6 +20736,73 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-19 16:58 | topics: pdf-sizes, pdf-margin | AI: Claude (chat) | More page sizes and a custom margin slider on the Export as PDF sheet
+       Work done
+         pdf-sizes: NB_PDF_SIZES now also has A2, A6, B4, Executive and Statement (12 chips). nbPdfGeom's fallback used index 1 (A3 once the list grew); it now uses index 2 (A4).
+         pdf-margin: the Margins chips stay. Under them a dzRange slider (0 to 50 mm, step 1) sets the same nbPdfOpts.margin; chips light up when the value matches one, and a chip tap moves the slider. A saved margin can now be any whole number 0 to 50 (was one of the four chip values). nbPdfGeom keeps the margin to a quarter of the sheet's short side (the sheet says so under the slider) so A6 and other small sheets keep room for the note.
+       Untested
+         Not run in the app. Check: each new size gives the right mm line and page count, slider and chips stay in step, a 50 mm margin on A6 shows the limit line, reopening keeps the value, export and Preview use the same margin.
+         Words and Write guide unchanged (the About line only says a note can be saved as a PDF). Worker not touched; 4A not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 16:45 | topics: pdf-fill | AI: Claude (chat) | Paper colour on the Export as PDF sheet uses the shared swatches
+       Start state
+         Paper colour was five chips (Match page, White, Light grey, Black, Custom) plus its own native colour input, written inside askPdfExport.
+       Work done
+         The row is now dzSwatches('pdfFill', ...) in the sheet's own body: None (Match page), the 10 colours, Custom (opens askColorWheel, same last colour as the other sheets) and the Brightness slider, wired with dzBrPick, dzBrWheel and dzBrWire. Saved the same way (nbPdfOpts.fill and fillHex); a saved White, Light grey or Black shows as the matching swatch or Custom. Removed: the Paper colour chips, the native colour input and its listener.
+       Important details
+         The sheet is not the dz design-sheet framework (it is built from chips by hand), so the swatch clicks are wired inside askPdfExport instead of through the framework's draw/act. No new class; no gradient tab (pdfFill is not in DZ_GR_KEYS) because the PDF fill is one flat colour.
+       Untested
+         Not run in the app. Check: each swatch, Custom (wheel), Brightness drag, None, reopening the sheet keeps the colour, export margins match, all three themes. Words and Write guide unchanged. Worker not touched; nothing collected or kept, so WORK LOG GUIDE 4A is not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 18:45 | topics: pdf-fill | AI: Claude (chat) | Paper colour setting on the Export as PDF sheet
+       Work done
+         New row Paper colour (Match page, White, Light grey, Black, Custom) saved in nbPdfOpts.fill and fillHex. It is the colour of the sheet around the note: the margins and the space left under the last page (the rgb nbPdfWrite fills the whole sheet with before the page picture goes on). Match page keeps the old rule (page colour, or white when Background is White). Custom shows a colour input (type color, labelled Paper colour); picking a colour selects Custom. nbPdfFillRgb turns the choice into rgb and nbPdfBuild passes it to nbPdfWrite. The page picture and its own colour are not touched.
+       Untested
+         Not run in the app. Check: export with each choice and a note shorter than the sheet; look at the margins and under the last page; Custom keeps its colour after reopening the sheet; screen reader reads the picker name.
+
+     SESSION 2026-12-19 18:10 | topics: pdf-outline | AI: Claude (chat) | Last page box ran past the note and lost its bottom dashes
+       Found
+         Phone screenshots: in Preview the box ended above the buttons, in Edit it ended past the page and the bottom dashes were cut off, then it corrected itself. nbPdfOutlineDraw scaled the plan to the last block (live bottom of the last block over the plan's last block). Edit mode has about 50 px extra above the blocks, so the scale was too big, and the end of the last page is the end of the canvas (its padding), not the last block.
+       Work done
+         The scale is now (bottom of #cv-canvas - top of #cv-canvas) over (last cut - plan top), so the last box ends at the canvas bottom in both modes. The outline height also counts the canvas bottom.
+       Untested
+         Not run in the app. Check on the phone in Edit and Preview: the bottom dashes show, the box ends at the same place in both, and it does not move after a moment.
+
+     SESSION 2026-12-19 17:40 | topics: pdf-outline | AI: Claude (chat) | Page boxes flipped between two places (phone screenshots)
+       Found
+         Two screenshots of the same note alternated: content 113 px lower with the Page 1 label showing and grey to the bottom, or higher with no label and a white strip. The 16:40 draw set the outline height to 0 and read scrollHeight, which shrank the document, so the scroll position was clamped mid-draw while sy was still the old value.
+       Work done
+         nbPdfOutlineDraw: height is max(last block bottom, .cv-page bottom), no scrollHeight read. #cv-pdf-outline has overflow-y:clip so the boxes cannot add scroll length.
+       Untested
+         Not run in the app. Check on the phone with the same note: the boxes should stay in one place with the label showing, with no white strip that comes and goes.
+
+     SESSION 2026-12-19 17:05 | topics: pdf-outline | AI: Claude (chat) | Page boxes always start below the toolbar
+       Work done
+         nbPdfOutlineDraw: no box starts above the top of the canvas, and #cv-pdf-outline is clipped at the bottom edge of #cv-toolbar (clip-path inset, read on every draw, 0 in Preview where the toolbar is hidden). The boxes are redrawn on window and #cv-canvas-scroll scroll, because the toolbar is sticky and its edge moves.
+       Untested
+         Not run in the app. Check: scroll with the outline on in Edit (no box or label inside the toolbar), then Preview, then back.
+
+     SESSION 2026-12-19 16:40 | topics: pdf-outline | AI: Claude (chat) | Page outline no longer draws over the toolbars or jumps when switching Edit and Preview
+       Found
+         The boxes sat at z-index 25, over the sticky toolbar (20) and the bars. The copy measured for the boxes only got cv-preview on the body, not on its .cv-page wrapper, so a measure taken while editing differed from one taken in Preview and the boxes moved when the later measure landed. The boxes waited for that measure (1.2 s) before following a layout change. The outline's own height (set from scrollHeight) kept the page tall after the toolbar went away.
+       Work done
+         #cv-pdf-outline z-index 19 (under the toolbar). nbPdfDoc adds cv-preview to the copied .cv-page, so the plan is the same in both modes. nbPdfOutlineDraw sets the height to 0 before reading scrollHeight and reuses its boxes (moves them, no rebuild). New nbPdfKeepNudge and nbPdfKeepSettle redraw from the last plan at once on block changes, picture loads and a class change on .cv-page (Edit and Preview), again at 80, 220 and 480 ms; the measure still follows 1.2 s later.
+       Untested
+         Not run in the app. Check: toggle Edit and Preview several times with the outline on (no jump, no empty space at the bottom), scroll under the toolbar and the text format bar, drag a block, a picture loading late.
+
+     SESSION 2026-12-19 16:05 | topics: pdf-outline | AI: Claude (chat) | Page outline setting on the Export as PDF sheet
+       Start state
+         The dashed page boxes showed only while Preview was open (with its X, and the add and PDF buttons hidden), so a note could not be edited under them.
+       Work done
+         New row Page outline (Off, Show on my note) on the sheet, saved in nbPdfOpts.outline (localStorage nbPdfOpts). When on, the boxes stay on the note after the sheet closes and when the editor opens, are measured again 1.2 s after the note changes (observer on #cv-canvas plus the input event) and after a size, orientation or margin change. A kept outline has no X, no toast, no tint and does not hide the buttons; Escape does not close it, turning the setting off does. Preview replaces it while open and it comes back when Preview closes. Dark theme: light grey boxes and labels, no blue.
+         Glass: the boxes are a dashed outline with no surface, so there is no glass variant to add.
+       Untested
+         Not run in the app. Check: switch it on, close the sheet, add and move blocks and watch the boxes follow; change the size; Preview then X; switch off; reopen the note with it on; night theme. Each measure clones the note like Preview does, so a note with many pictures may feel slower.
+
      SESSION 2026-12-18 21:40 | topics: pdf-text | AI: Claude (chat) | PDF selection start offset made smaller
        Start state
          From a phone screenshot: the 5% head start fixed the clipped first digit, but the highlight now began visibly before the first letter, most on the big numbers.
@@ -32172,18 +32245,23 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // into a canvas, and the canvases are written out as JPEG pages by a small PDF writer below. Text in the PDF is part of the picture, so it can't be
   // selected. [2026-12-17 23:58 | pdf-text] out of date: invisible words now sit over the picture (see nbPdfLayer and nbPdfWrite) so it can be searched and selected. Embedded media (YouTube, Spotify) and video are left as grey boxes. Saving goes through the app page (nbSaveFile).
   var NB_PDF_NL = String.fromCharCode(10);
-  var NB_PDF_SIZES = [['a3', 'A3', 297, 420], ['a4', 'A4', 210, 297], ['a5', 'A5', 148, 210], ['b5', 'B5', 176, 250], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['tabloid', 'Tabloid', 279.4, 431.8]];
+  // [2026-12-19 16:45 | pdf-sizes] added A2, A6, B4, Executive and Statement.
+  var NB_PDF_SIZES = [['a2', 'A2', 420, 594], ['a3', 'A3', 297, 420], ['a4', 'A4', 210, 297], ['a5', 'A5', 148, 210], ['a6', 'A6', 105, 148], ['b4', 'B4', 250, 353], ['b5', 'B5', 176, 250], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['tabloid', 'Tabloid', 279.4, 431.8], ['executive', 'Executive', 184.2, 266.7], ['statement', 'Statement', 139.7, 215.9]];
   var NB_PDF_MARGINS = [['0', 'None'], ['10', 'Narrow'], ['20', 'Normal'], ['30', 'Wide']];
   // [2026-12-17 23:37 | pdf-scope] scope: 'all' saves every page of the note, 'current' only the page that is open.
-  var nbPdfOpts = { size: 'a4', orient: 'portrait', margin: '20', bg: 'keep', scope: 'all' };
+  // [2026-12-19 16:05 | pdf-outline] outline: 'on' keeps the dashed page boxes on the note after the sheet closes (the Page outline setting), 'off' shows them only while Preview is open.
+  var nbPdfOpts = { size: 'a4', orient: 'portrait', margin: '20', bg: 'keep', scope: 'all', outline: 'off', fill: 'auto', fillHex: '#f0f0ec' };
   try {
     var nbPdfSaved = JSON.parse(localStorage.getItem('nbPdfOpts') || 'null');
     if (nbPdfSaved) {
       if (NB_PDF_SIZES.some(function(s) { return s[0] === nbPdfSaved.size; })) nbPdfOpts.size = nbPdfSaved.size;
       if (nbPdfSaved.orient === 'landscape') nbPdfOpts.orient = 'landscape';
-      if (NB_PDF_MARGINS.some(function(m) { return m[0] === nbPdfSaved.margin; })) nbPdfOpts.margin = nbPdfSaved.margin;
+      if (/^[0-9]{1,2}$/.test(String(nbPdfSaved.margin)) && +nbPdfSaved.margin <= 50) nbPdfOpts.margin = String(+nbPdfSaved.margin);
       if (nbPdfSaved.bg === 'white') nbPdfOpts.bg = 'white';
       if (nbPdfSaved.scope === 'current') nbPdfOpts.scope = 'current';
+      if (nbPdfSaved.outline === 'on') nbPdfOpts.outline = 'on';
+      if (['auto', 'white', 'grey', 'black', 'custom'].indexOf(nbPdfSaved.fill) >= 0) nbPdfOpts.fill = nbPdfSaved.fill;
+      if (/^#[0-9a-f]{6}$/i.test(nbPdfSaved.fillHex || '')) nbPdfOpts.fillHex = nbPdfSaved.fillHex;
     }
   } catch (e) {}
   // [2026-12-17 | pdf-fix] The page is drawn at the width it has on screen (some notes place their blocks at fixed spots for that width, so a wider layout left them in a narrow strip) and scaled to fill the paper's width.
@@ -32198,10 +32276,22 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     return Math.max(280, Math.round(w > 0 ? w : 412));
   }
   function nbPdfGeom(o) {
-    var sz = NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[1];
-    var w = sz[2], h = sz[3], t, m = +o.margin || 0;
+    var sz = NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[2];
+    var w = sz[2], h = sz[3], t, m = +o.margin || 0, lim;
     if (o.orient === 'landscape') { t = w; w = h; h = t; }
-    return { name: sz[1], wMm: w, hMm: h, wPt: w * 72 / 25.4, hPt: h * 72 / 25.4, mPt: m * 72 / 25.4 };
+    // [2026-12-19 16:45 | pdf-margin] a margin can be any 0 to 50 mm, but never more than a quarter of the short side, so a small sheet still has room for the note.
+    lim = Math.floor(Math.min(w, h) / 4);
+    if (m > lim) m = lim;
+    return { name: sz[1], mm: m, wMm: w, hMm: h, wPt: w * 72 / 25.4, hPt: h * 72 / 25.4, mPt: m * 72 / 25.4 };
+  }
+  // [2026-12-19 18:45 | pdf-fill] the Paper colour setting: the colour that fills the sheet around the note (the margins and any space left under the last page). 'auto' keeps what Background gives, the others replace it. fillHex is the Custom colour (#rrggbb).
+  function nbPdfFillRgb(o, auto) {
+    var h;
+    if (o.fill === 'white') return [255, 255, 255];
+    if (o.fill === 'grey') return [240, 240, 236];
+    if (o.fill === 'black') return [0, 0, 0];
+    if (o.fill === 'custom' && /^#[0-9a-f]{6}$/i.test(o.fillHex || '')) { h = o.fillHex; return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+    return auto;
   }
   function nbPdfData(url) {
     return fetch(url).then(function(r) { return r.blob(); }).then(function(b) {
@@ -32338,6 +32428,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     d.head.appendChild(st);
     while (p && p !== body) { w = p.cloneNode(false); w.appendChild(node); node = w; p = p.parentNode; }
     d.body.appendChild(d.importNode(node, true));
+    // [2026-12-19 16:40 | pdf-outline] the copy is always laid out the Preview way (cv-preview on its page wrapper), so the boxes measured while editing are the same as the ones measured in Preview and do not move when the mode changes.
+    Array.prototype.forEach.call(d.body.querySelectorAll('.cv-page'), function(e) { e.classList.add('cv-preview'); });
     d.body.style.minHeight = '0'; d.body.style.width = colW + 'px'; d.body.style.maxWidth = 'none'; d.body.style.margin = '0';
     // [2026-12-18 | pdf-bg] changed: White also clears the page colour on the .cv-page wrapper(s) and hides a page background picture. Before only the body was cleared, so the page kept its own colour.
     if (o.bg === 'white') {
@@ -32984,7 +33076,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (cancelled()) throw new Error('cancelled');
       progress({ stage: 'build' });
       return new Promise(function(res, rej) {
-        setTimeout(function() { try { res(nbPdfWrite(all, g.wPt, g.hPt, o.bg === 'white' ? [255, 255, 255] : plans[0].m.rgb, starts, nbPdfMeta(plans.map(function(pp) { return pp.m.layer.tree; })))); } catch (e) { rej(e); } }, 40);
+        setTimeout(function() { try { res(nbPdfWrite(all, g.wPt, g.hPt, nbPdfFillRgb(o, o.bg === 'white' ? [255, 255, 255] : plans[0].m.rgb), starts, nbPdfMeta(plans.map(function(pp) { return pp.m.layer.tree; })))); } catch (e) { rej(e); } }, 40);
       });
     });
   }
@@ -33019,41 +33111,115 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var sy = window.pageYOffset || 0, sx = window.pageXOffset || 0, pr = pg.getBoundingClientRect(), top = cv.getBoundingClientRect().top + sy;
     var ends = [], mx = 0, fh = 0, n = pl.cuts.length - 1, i, a, b, d, lab, s = 1, live;
     Array.prototype.forEach.call(cv.children, function(c) { var r = c.getBoundingClientRect(); if (r.height > 0) { ends.push(r.bottom + sy); if (r.bottom + sy > mx) mx = r.bottom + sy; } });
-    pl.ends.forEach(function(e) { if (e > fh) fh = e; });
-    if (mx > top && fh > pl.top) s = (mx - top) / (fh - pl.top);
+    // [2026-12-19 18:10 | pdf-outline] changed: the whole page, from the top of the note to its end, is what is stretched to the screen: the end of the last page is the bottom of #cv-canvas (the measured copy ends at the bottom of its canvas too). It was stretched to the last block, which in Edit has extra space above it, so the last box ran past the page, was cut off at the bottom and then moved when the measure came in.
+    var cvb = cv.getBoundingClientRect().bottom + sy;
+    fh = pl.cuts[pl.cuts.length - 1];
+    if (cvb > top && fh > pl.top) s = (cvb - top) / (fh - pl.top);
     live = { top: top, ends: ends, s: s };
-    el.style.height = Math.max(document.documentElement.scrollHeight, mx) + 'px';
-    el.innerHTML = '';
+    // [2026-12-19 16:40 | pdf-outline] changed: the outline is as tall as the page (the bottom of .cv-page or of the last block) and is clipped on its own height (overflow-y:clip in the CSS), so it never changes how tall the document is. Reading scrollHeight after setting its height to 0 shrank the page for a moment, the browser moved the scroll position, and the boxes were drawn from the old scroll value, so they flipped between two places. The boxes are reused and only moved, so a redraw does not flicker or jump.
+    el.style.height = Math.max(mx, cvb, pr.bottom + sy) + 'px';
+    // [2026-12-19 17:05 | pdf-outline] the boxes start at the top of the note, below the toolbar, never in it: the first box is not drawn above the canvas, and the outline is cut off at the bottom edge of the toolbar wherever it is on screen (it is sticky, so it moves as the page scrolls).
+    var tb = document.getElementById('cv-toolbar'), tr = tb ? tb.getBoundingClientRect() : null, cut = tr && tr.height > 0 ? tr.bottom + sy : 0;
+    el.style.clipPath = cut > 0 ? 'inset(' + cut + 'px 0 0 0)' : 'none';
+    var boxes = [], d2, lab2, w2 = pr.width + 'px', l2 = (pr.left + sx) + 'px';
     for (i = 0; i < n; i++) {
-      a = Math.max(0, nbPdfMapY(pl, pl.cuts[i], live)); b = nbPdfMapY(pl, pl.cuts[i + 1], live);
+      a = Math.max(top, nbPdfMapY(pl, pl.cuts[i], live)); b = nbPdfMapY(pl, pl.cuts[i + 1], live);
       if (b - a < 4) continue;
-      d = document.createElement('div'); d.className = 'cv-pdf-pg';
-      d.style.cssText = 'left:' + (pr.left + sx) + 'px;top:' + a + 'px;width:' + pr.width + 'px;height:' + (b - a) + 'px';
-      lab = document.createElement('span'); lab.textContent = 'Page ' + (i + 1) + ' of ' + n;
-      d.appendChild(lab); el.appendChild(d);
+      boxes.push({ i: i, a: a, b: b });
     }
+    while (el.children.length > boxes.length) el.removeChild(el.lastChild);
+    boxes.forEach(function(bx, k) {
+      d2 = el.children[k];
+      if (!d2) { d2 = document.createElement('div'); d2.className = 'cv-pdf-pg'; lab2 = document.createElement('span'); d2.appendChild(lab2); el.appendChild(d2); }
+      lab2 = d2.firstChild;
+      if (d2.style.left !== l2) d2.style.left = l2;
+      if (d2.style.width !== w2) d2.style.width = w2;
+      d2.style.top = bx.a + 'px'; d2.style.height = (bx.b - bx.a) + 'px';
+      lab = 'Page ' + (bx.i + 1) + ' of ' + n;
+      if (lab2.textContent !== lab) lab2.textContent = lab;
+    });
   }
-  function nbPdfOutlineOn(plan) {
-    nbPdfOutlineOff();
+
+  // [2026-12-19 16:05 | pdf-outline] changed: nbPdfOutlineOn(plan, keep). A kept outline (the Page outline setting) has no X, does not hide the buttons, does not take focus and shows no toast, so the note can still be edited under it; the boxes have no tint. A Preview takes its place while it is open and the kept boxes come back when it closes.
+  function nbPdfOutlineOn(plan, keep) {
+    nbPdfOutlineOff(false, true);
     var el = document.createElement('div'), x = document.getElementById('cv-pdf-x');
     el.id = 'cv-pdf-outline'; el.setAttribute('data-noteinfra', '1'); el.setAttribute('aria-hidden', 'true');
+    if (keep) el.className = 'cv-pdf-keep';
     document.body.appendChild(el);
-    nbPdfOut = { plan: plan, el: el };
-    document.body.classList.add('cv-pdf-outlining');
-    if (x) { x.hidden = false; try { x.focus(); } catch (e) {} }
+    nbPdfOut = { plan: plan, el: el, keep: !!keep };
+    if (!keep) {
+      document.body.classList.add('cv-pdf-outlining');
+      if (x) { x.hidden = false; try { x.focus(); } catch (e) {} }
+    }
     nbPdfOutlineDraw();
-    nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + '. Escape closes it.');
+    if (!keep) nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + '. Escape closes it.');
   }
-  function nbPdfOutlineOff(refocus) {
+  function nbPdfOutlineOff(refocus, swap) {
     var x = document.getElementById('cv-pdf-x');
     if (nbPdfOut && nbPdfOut.el && nbPdfOut.el.parentNode) nbPdfOut.el.parentNode.removeChild(nbPdfOut.el);
     nbPdfOut = null;
     document.body.classList.remove('cv-pdf-outlining');
     if (x) x.hidden = true;
     if (refocus) { var pf2 = document.getElementById('cv-pdf-fab'); if (pf2 && !pf2.hidden) { try { pf2.focus(); } catch (e) {} } }
+    if (!swap && nbPdfOpts.outline === 'on') nbPdfKeepSoon(0);
   }
+  // [2026-12-19 16:05 | pdf-outline] the Page outline setting. While it is on, the boxes are measured again a moment after the note changes (typing, blocks added, moved or resized) and after the sheet closes with a different size, orientation or margin. The observer is off while a measure runs, so the measure's own changes do not start another one.
+  var nbPdfKeep = { tim: 0, busy: false, again: false, obs: null, mode: null, raf: 0, warned: false, sig: '' };
+  // [2026-12-19 16:40 | pdf-outline] the boxes are moved at once, from the last measure and where the blocks are now, whenever the layout changes (a block moves or resizes, a picture loads, the toolbar goes away or comes back with Edit and Preview, and again as that settles). The slower measure that follows only corrects where a page really breaks.
+  function nbPdfKeepNudge() {
+    if (!nbPdfOut || nbPdfKeep.raf) return;
+    nbPdfKeep.raf = requestAnimationFrame(function() { nbPdfKeep.raf = 0; if (nbPdfOut) nbPdfOutlineDraw(); });
+  }
+  function nbPdfKeepSettle() { nbPdfKeepNudge(); [80, 220, 480].forEach(function(ms) { setTimeout(nbPdfKeepNudge, ms); }); }
+  function nbPdfKeepWatch() {
+    var cv = document.getElementById('cv-canvas');
+    if (!cv || !window.MutationObserver) return;
+    var pgEl = document.querySelector('.cv-page');
+    if (!nbPdfKeep.mode && pgEl) { nbPdfKeep.mode = new MutationObserver(function() { nbPdfKeepSettle(); }); nbPdfKeep.mode.observe(pgEl, { attributes: true, attributeFilter: ['class'] }); }
+    if (!nbPdfKeep.obs) nbPdfKeep.obs = new MutationObserver(function() { nbPdfKeepNudge(); nbPdfKeepSoon(1200); });
+    nbPdfKeep.obs.disconnect();
+    nbPdfKeep.obs.observe(cv, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'width', 'height'] });
+  }
+  function nbPdfKeepSoon(ms, chk) {
+    clearTimeout(nbPdfKeep.tim);
+    nbPdfKeep.tim = setTimeout(function() { nbPdfKeepRun(chk); }, ms);
+  }
+  function nbPdfKeepRun(chk) {
+    var sig = nbPdfOpts.size + nbPdfOpts.orient + nbPdfOpts.margin, sh = typeof variantOverlay !== 'undefined' && variantOverlay && variantOverlay.classList.contains('img-pick-open');
+    if (nbPdfOpts.outline !== 'on' || !document.getElementById('cv-canvas') || !document.querySelector('.cv-page')) {
+      if (nbPdfKeep.obs) nbPdfKeep.obs.disconnect();
+      nbPdfKeep.again = false;
+      if (nbPdfOut && nbPdfOut.keep) nbPdfOutlineOff(false, true);
+      return;
+    }
+    if (sh) { nbPdfKeepSoon(600, chk); return; }
+    if (nbPdfOut && !nbPdfOut.keep) return;
+    if (chk && nbPdfOut && nbPdfOut.keep && nbPdfKeep.sig === sig) return;
+    if (nbPdfKeep.busy) { nbPdfKeep.again = true; return; }
+    nbPdfKeep.busy = true; nbPdfKeep.sig = sig;
+    if (nbPdfKeep.obs) nbPdfKeep.obs.disconnect();
+    Promise.resolve().then(function() { return nbPdfPlan(nbPdfOpts); }).then(function(pl) {
+      if (nbPdfOpts.outline !== 'on' || (nbPdfOut && !nbPdfOut.keep)) return;
+      nbPdfKeep.warned = false;
+      if (nbPdfOut && nbPdfOut.keep) { nbPdfOut.plan = pl; nbPdfOutlineDraw(); } else nbPdfOutlineOn(pl, true);
+    }).catch(function(err) {
+      nbPdfKeep.sig = '';
+      if (nbPdfOut && nbPdfOut.keep) nbPdfOutlineOff(false, true);
+      if (!nbPdfKeep.warned) { nbPdfKeep.warned = true; nbEdToast(err && err.message === 'too long' ? 'That page is too long to show the page boxes' : 'Could not show the page boxes here' + nbPdfWhy(err)); }
+    }).then(function() {
+      nbPdfKeep.busy = false;
+      if (nbPdfOpts.outline !== 'on') return;
+      nbPdfKeepWatch();
+      if (nbPdfKeep.again) { nbPdfKeep.again = false; nbPdfKeepSoon(300); }
+    });
+  }
+  document.addEventListener('input', function() { if (nbPdfOpts.outline === 'on' && nbPdfOut && nbPdfOut.keep) { nbPdfKeepNudge(); nbPdfKeepSoon(1200); } });
+  document.addEventListener('load', function() { nbPdfKeepNudge(); }, true);
+  window.addEventListener('scroll', function() { nbPdfKeepNudge(); }, { passive: true });
+  (function() { var cs = document.getElementById('cv-canvas-scroll'); if (cs) cs.addEventListener('scroll', function() { nbPdfKeepNudge(); }, { passive: true }); })();
   window.addEventListener('resize', function() { if (nbPdfOut) nbPdfOutlineDraw(); });
-  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && nbPdfOut) { nbPdfOutlineOff(true); if (window.nbPdfRevealFabs) window.nbPdfRevealFabs(); } });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && nbPdfOut && !nbPdfOut.keep) { nbPdfOutlineOff(true); if (window.nbPdfRevealFabs) window.nbPdfRevealFabs(); } });
   // [2026-12-17 07:02 | pdf-name] changed again: the note's own saved title comes first (the one its card and Edit details show, via window.parent.nbCurrentNoteTitle); only a note with no title yet falls back to the first heading, then the first line of text, then Untitled note like the card.
   // [2026-12-17 06:39 | pdf-name] changed: the file is named after the note. The first heading is used, else the first line of text. Any language is kept (the old rule stripped everything but A to Z and digits, so a title in Arabic, Yoruba accents, Chinese or emoji came out as page.pdf). Characters a file name cannot hold become spaces, runs of spaces become one, long titles are cut at a word and never in the middle of an emoji, and trailing dots are dropped. No title and no text gives Untitled note.pdf.
   function nbPdfName() {
@@ -33123,24 +33289,76 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       (many ? sec('Pages', chips('scope', [['all', 'All ' + pgl.ids.length + ' pages'], ['current', 'This page only']], 2) + '<div class="img-pick-hint" data-pdf-count role="status" aria-live="polite" style="text-align:center"></div>') : '') +
       sec('Page size', chips('size', NB_PDF_SIZES.map(function(s) { return [s[0], s[1]]; }), 4) + '<div class="img-pick-hint" data-pdf-dim role="status" aria-live="polite" style="text-align:center"></div>') +
       sec('Orientation', chips('orient', [['portrait', 'Portrait'], ['landscape', 'Landscape']], 2)) +
-      sec('Margins', chips('margin', NB_PDF_MARGINS, 4)) +
+      sec('Margins', chips('margin', NB_PDF_MARGINS, 4) + dzRange('pdfMargin', nbPdfOpts.margin, 0, 50, ' mm', 'Margin in millimetres') + '<div class=\"img-pick-hint\" data-pdf-marhint role=\"status\" aria-live=\"polite\" style=\"text-align:center\"></div>') +
       sec('Background', chips('bg', [['keep', 'Keep page colour'], ['white', 'White']], 2)) +
+      sec('Paper colour', '<div data-pdf-fillhost></div><div class=\"img-pick-hint\" data-pdf-fillhint role=\"status\" aria-live=\"polite\" style=\"text-align:center\"></div>') +
+      sec('Page outline', chips('outline', [['off', 'Off'], ['on', 'Show on my note']], 2) + '<div class="img-pick-hint" data-pdf-outhint role="status" aria-live="polite" style="text-align:center"></div>') +
       '</div><div class="blk-variant-foot"><div class="nb-pdf-prog" data-pdf-prog role="status" aria-live="polite" aria-atomic="true" hidden><div class="nb-pdf-bar" aria-hidden="true"><i></i></div><div class="nb-pdf-stage" data-pdf-stage></div><div class="img-pick-hint nb-pdf-sub" data-pdf-sub hidden></div></div><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
     variantSheet.insertAdjacentHTML('beforeend', html);
+    var mh = variantSheet.querySelector('[data-pdf-marhint]'), mSl = variantSheet.querySelector('[data-k="pdfMargin"]');
+    // [2026-12-19 16:45 | pdf-margin] the slider is a custom margin under the Margins chips: it sets the same value, and the chips light up when it matches one.
+    function syncMar() {
+      if (!mSl) return;
+      mSl.value = o.margin; mSl.parentNode.querySelector('.dz-slider-val').textContent = o.margin + ' mm';
+    }
+    if (mSl) mSl.addEventListener('input', function() {
+      if (busy) return;
+      o.margin = String(+mSl.value);
+      mSl.parentNode.querySelector('.dz-slider-val').textContent = o.margin + ' mm';
+      Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="margin"]'), function(x) { x.classList.toggle('dz-on', x.getAttribute('data-v') === o.margin); });
+      showDim();
+      try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
+    });
     var dim = variantSheet.querySelector('[data-pdf-dim]'), go = variantSheet.querySelector('[data-pdf-go]');
-    function showDim() { var g = nbPdfGeom(o); dim.textContent = g.name + ' ' + o.orient + ': ' + (Math.round(g.wMm * 10) / 10) + ' x ' + (Math.round(g.hMm * 10) / 10) + ' mm'; }
+    function showDim() { var g = nbPdfGeom(o); if (mh) mh.textContent = g.mm < (+o.margin || 0) ? 'This sheet is small, so the margin is kept to ' + g.mm + ' mm.' : ''; dim.textContent = g.name + ' ' + o.orient + ': ' + (Math.round(g.wMm * 10) / 10) + ' x ' + (Math.round(g.hMm * 10) / 10) + ' mm'; }
     showDim();
     // [2026-12-17 23:37 | pdf-scope] says how many pages will be saved, in words that follow the choice.
     var cnt = variantSheet.querySelector('[data-pdf-count]');
     function showCount() { if (cnt) cnt.textContent = o.scope === 'current' ? 'Only the page you are on will be saved in the PDF.' : 'All ' + pgl.ids.length + ' pages will be saved in one PDF.'; }
     showCount();
+    // [2026-12-19 16:05 | pdf-outline] says what the Page outline choice does, in words that follow it.
+    var oh = variantSheet.querySelector('[data-pdf-outhint]');
+    function showOut() { if (oh) oh.textContent = o.outline === 'on' ? 'The dashed page boxes stay on your note, so you can place things page by page.' : 'Turn this on to keep the dashed page boxes on your note while you work.'; }
+    showOut();
+    // [2026-12-19 16:45 | pdf-fill] changed: Paper colour now uses the shared swatch row (dzSwatches: None, the colours, Custom with the colour wheel, Brightness) like the other sheets, instead of its own chips and colour input. None means Match page. Saved the same way (fill, fillHex); older saved White, Light grey and Black still work.
+    var fHost = variantSheet.querySelector('[data-pdf-fillhost]'), fHint = variantSheet.querySelector('[data-pdf-fillhint]');
+    function fillCur() { return o.fill === 'auto' ? '' : o.fill === 'white' ? '#ffffff' : o.fill === 'grey' ? '#f0f0ec' : o.fill === 'black' ? '#000000' : String(o.fillHex || '').toLowerCase(); }
+    function showFill() {
+      if (fHint) fHint.textContent = o.fill === 'auto' ? 'The margins and the space under your last page use your page colour.' : 'Your colour fills the margins and the space under your last page.';
+    }
+    function drawFill() { if (fHost) fHost.innerHTML = dzSwatches('pdfFill', fillCur()); }
+    function setFill(v, live) {
+      if (busy) return;
+      v = String(v || '').toLowerCase();
+      if (/^#[0-9a-f]{6}$/.test(v)) { o.fillHex = v; o.fill = 'custom'; } else o.fill = 'auto';
+      if (!live) drawFill();
+      showFill();
+      try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
+    }
+    drawFill(); showFill();
+    if (fHost) {
+      fHost.addEventListener('click', function(e) {
+        var t = e.target.closest ? e.target.closest('[data-k]') : null;
+        if (!t || t.tagName === 'INPUT' || busy) return;
+        if (t.getAttribute('data-v') === 'custom') {
+          askColorWheel(t.getAttribute('data-hex') || t.getAttribute('data-cur') || ccwGetLastColor('dz') || '#5b5bd6').then(function(hex) {
+            if (!hex) return;
+            ccwSetLastColor('dz', hex);
+            setFill(dzBrWheel(fHost, 'pdfFill', hex));
+          });
+          return;
+        }
+        setFill(dzBrPick(t));
+      });
+      dzBrWire(fHost, function(k, c, live) { setFill(c, live); });
+    }
     variantSheet.querySelector('.blk-variant-body').addEventListener('click', function(e) {
       var b = e.target.closest ? e.target.closest('[data-pdf-k]') : null;
       if (!b || busy) return;
       var key = b.getAttribute('data-pdf-k');
       o[key] = b.getAttribute('data-v');
       Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="' + key + '"]'), function(x) { x.classList.toggle('dz-on', x === b); });
-      showDim(); showCount();
+      syncMar(); showDim(); showCount(); showOut(); showFill();
       try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
     });
     // Label changes resize the row with the app's shared loading-button animation (_pubMorphRow).
@@ -33198,7 +33416,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     variantSheet.querySelector('[data-pdf-cancel]').addEventListener('click', function() { closeVariantSheet(null); });
     window.lockScroll();
     requestAnimationFrame(function() { variantOverlay.classList.add('img-pick-open'); });
-    return new Promise(function(resolve) { variantResolve = function(r) { cancelled = true; resolve(r); }; });
+    return new Promise(function(resolve) { variantResolve = function(r) { cancelled = true; resolve(r); if (r !== 'outline') nbPdfKeepSoon(250, true); }; });
   }
 
   // Left-side counterpart to wireResize(): injects a single .blk-bg-btn
@@ -34283,6 +34501,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var pdfX = document.getElementById('cv-pdf-x');
     if (pdfX) pdfX.addEventListener('click', function() { nbPdfOutlineOff(true); revealFabs(); });
     window.nbPdfRevealFabs = revealFabs;
+    if (nbPdfOpts.outline === 'on') nbPdfKeepSoon(1200);
 
     // Idle fade: both FABs show on load, then slowly fade away together
     // after a moment of inactivity so they don't clutter the note. A
