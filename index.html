@@ -20769,6 +20769,23 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-20 [2026-12-20 08:14 | settings-reset] | topics: settings-reset | AI: Claude (chat) | Reset to default on the Settings screen
+       Start state
+         Settings IIFE keeps its choices in nb_settings_v1 (defaults in DEF) and the theme in nb_theme_v1. Account choices (storyAvatar, commentAs, teamInvites, chartsShow, hidePageNav, allowDupPages) are also saved on the account.
+       Work done
+         New card with one row, Reset to default, just above Sign out / Sign in. It asks first (Reset settings? / Reset / Not now), then sets every phone setting back to DEF, the theme back to Light, and runs the same follow-ups the switches run (glass and body classes, Pause moving background, Messages button, category bar, stories strip, reminders, editor toolbars). Toast: Settings are back to default.
+       Important details
+         The six account choices are left alone on purpose: putting them back only on the phone would make the phone and the account disagree. The dialog says so in plain words. Reduce motion goes back to following the phone.
+         Not touched: the All my notes rules, App Lock, notes, backups. Not a new class: the row is a normal st-link row.
+       Untested
+         Not run in the app. Check in Light, Night and Pink: change a few settings (theme, Glass mode, Sort notes, Block toolbar), tap Reset to default, tap Not now (nothing changes), tap again and Reset (everything returns, theme is Light, switches and chips redraw, toast shows). Signed in: Story picture and Invitations to edit keep their choice. Search for "reset" in Settings finds the row.
+       Depends on
+         Nothing in the Worker. No change to what is collected, kept or shown, so WORK LOG GUIDE 4A is not needed.
+       Final state
+         resetAll and KEEP_ON_RESET sit in the Settings IIFE just above GROUPS.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-19 [2026-12-19 18:40 | disabled-look] | topics: disabled-look | AI: Claude (chat) | Disabled buttons that looked like plain text
        Work done
          Cause: the disabled look was opacity only. On a button with a pale fill and a thin border that fades both out and leaves just the words. Now the fill and border stay and the words go grey (no opacity): .dz-action:disabled (so Reset where pages end and every other .dz-action), the Preview button on the PDF sheet ([data-pdf-prev], also while it is busy), and the outlined pill .cv-pf-t (words fade with color-mix so it follows Night and Pink).
@@ -22521,6 +22538,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        settings-reset  the Reset to default row on the Settings screen (this app only)
         pdf-text  the invisible words and links over the PDF picture (this app only)
         pdf-scope  PDF export of all pages or only the open page (this app only)
         pdf-progress  the bar and stage lines on the PDF sheet (this app only)
@@ -32927,24 +32945,24 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   }
   // Where each PDF page starts: as far down as fits, pulled back to the end of the last block that fits (unless that would leave the page under half full).
   // [2026-12-19 17:37 | pdf-breaks] changed: nbPdfCuts takes man, the page breaks the person dragged into place (y positions in the measured page, top to bottom). They are used first; each one is kept at least a little way below the one before and never further than one sheet's height from it, so no page is ever taller than the sheet. The rest of the page is cut as before.
-  // [2026-12-20 | pdf-no-empty-page] where the content ends: the bottom of the last block with something in it. Pages are counted up to here, not to the end of the measured page, so the blank space under the last block never makes a page of its own. The last page still runs to the end of the measured page.
-  function nbPdfEnd(total, ends) { return ends && ends.length ? Math.min(total, ends[ends.length - 1]) : total; }
   function nbPdfCuts(total, ends, H, man, f) {
-    var cuts = [0], y = 0, best, limit, i, c, mn = Math.max(30, H * 0.1), end = nbPdfEnd(total, ends);
+    var cuts = [0], y = 0, best, limit, i, c, mn = Math.max(30, H * 0.1);
     if (!f) f = 0.45;
     if (man) for (i = 0; i < man.length; i++) {
       c = Math.min(man[i], y + H);
       if (c < y + mn) c = y + mn;
-      if (c > end - mn) break;
+      if (c > total - mn) break;
       y = c; cuts.push(y);
     }
-    while (y + H < end - 1) {
+    while (y + H < total - 1) {
       limit = y + H; best = 0;
       ends.forEach(function(e) { if (e <= limit + 0.5 && e > y + H * f && e > best) best = e; });
       y = best > 0 ? best : limit;
       cuts.push(y);
     }
     cuts.push(total);
+    // [2026-12-20 | pdf-tail-merge] everything on the page goes into the PDF, blank space included, so the pages run to the end of the measured page. A last page is only its own page when the last two would not fit on one sheet together; when they do, the break between them is dropped (no near-empty page 5 that could have sat on page 4).
+    while (cuts.length > 2 && total - cuts[cuts.length - 3] <= H + 0.5) cuts.splice(cuts.length - 2, 1);
     return cuts;
   }
   // [2026-12-19 17:37 | pdf-breaks] the page breaks the person moved, kept for this session per note title and page (nbPdfManKey). Reset page breaks on the PDF sheet clears them.
@@ -33285,7 +33303,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
           for (var i = 0; i < pp.n; i++) (function(i) {
             chain = chain.then(function() {
               if (cancelled()) throw new Error('cancelled');
-              var y0 = pp.cuts[i], h = Math.min(pp.cuts[i + 1] - y0, pp.H), pxH = Math.max(1, Math.round(h * pxW / pp.colW));
+              var y0 = pp.cuts[i], h = pp.cuts[i + 1] - y0, pxH = Math.max(1, Math.round(h * pxW / pp.colW));
               progress({ stage: 'draw', pg: j + 1, pgN: plans.length, i: all.length + 1, n: total });
               return nbPdfPage(xml, d, pp.colW, pp.m.total, y0, h, pxW, pxH, pp.m.rgb, pp.H).then(function(jpeg) {
                 // The first sheet of a page takes any word that sits above it and the last takes any word below it, so nothing that spilled past the page is lost.
@@ -33410,7 +33428,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       return r2.cuts.length - 1 === n0 ? r2 : r1;
     }
     // [2026-12-19 18:38 | pdf-drag-steady] the place a break may go depends only on where it is, not on where the finger has been. lo and hi do not change during a drag (the pages above stay put). fit(y) is the plan for a break at y when the page count stays the same, or null. When the finger is on a place that does not fit, the break goes to the nearest place that does, so the same finger position always gives the same result, and the red line only shows on a real snap to a block end. Dragging never adds or removes a page; pages are added as the note grows.
-    var lastOk = null, prev = pl.cuts[ci - 1], lo = prev + mn, hi = Math.min(prev + pl.H, nbPdfEnd(pl.total, pl.ends) - mn), smp = null;
+    var lastOk = null, prev = pl.cuts[ci - 1], lo = prev + mn, hi = Math.min(prev + pl.H, pl.total - mn), smp = null;
     function fit(y) { var r = plan(y); return r.cuts.length - 1 === n0 ? r : null; }
     function samples() {
       var st, y;
@@ -37646,6 +37664,28 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
     if (!want) { _nbAllNotesSet({ [k]: false }); done(true); return; }
     _nbAllNotesApply(k).then(ok => { if (ok) _nbAllNotesSet(clears ? { [k]: true, [clears]: false } : { [k]: true }); done(ok); });
   } });
+  // [2026-12-20 08:14 | settings-reset] Reset to default (Settings > Reset to default). Asks first, then puts every setting kept on this phone back to DEF and the theme back to Light. Choices saved on the account (the six keys below) are left as they are.
+  const KEEP_ON_RESET = ['storyAvatar', 'commentAs', 'teamInvites', 'chartsShow', 'hidePageNav', 'allowDupPages'];
+  async function resetAll() {
+    if (!(await _nbAskConfirm('Reset settings?', 'Every setting on this screen goes back to how it started. Choices saved on your account stay as they are.', 'Reset', 'Not now', undefined, false, true))) return;
+    if (!S) load();
+    const keep = {};
+    KEEP_ON_RESET.forEach(k => { if (S[k] !== undefined) keep[k] = S[k]; });
+    S = Object.assign({}, DEF, keep);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (curTheme() !== 'light') setTheme('light');
+    classes();
+    // the same follow-ups the switches run when they change
+    try { if (window.nbWashUserPause) window.nbWashUserPause(!!window._nbSt('pauseSweep')); } catch (e) {}
+    try { nbMsgNavSync(); } catch (e) {}
+    try { buildCatBar(); } catch (e) {}
+    try { _nbSyncStoriesStripVisibility(); } catch (e) {}
+    try { nbNudgeRender(); } catch (e) {}
+    try { window._nbTbPush(); } catch (e) {}
+    window._nbStLastHtml = null;
+    try { window._nbStRender(); } catch (e) {}
+    showToast('Settings are back to default');
+  }
   const GROUPS = [
     ['Appearance', [
       { t: 'chips', k: 'theme', l: 'Theme', o: [['light', 'Light'], ['dark', 'Dark'], ['pink', 'Pink']], get: curTheme, set: setTheme },
@@ -37727,6 +37767,9 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'info', l: 'Account created', show: () => nbIsSignedIn(), s: () => _nbStAcctText('createdAt') },
       { t: 'link', l: 'Bluebook Pro', noChev: () => nbIsPro(), s: () => nbIsPro() ? 'Active \u00b7 unlimited notes' : 'Free \u00b7 ' + Math.min(nbVisibleNotes().length, NB_FREE_NOTE_LIMIT) + ' of ' + NB_FREE_NOTE_LIMIT + ' notes', go: () => { if (!nbIsPro()) openPaywallDialog(); } },
     ]],
+    // [2026-12-20 08:14 | settings-reset] its own card, like Sign out
+    ['', [
+      { t: 'link', l: 'Reset to default', s: 'Put the settings on this screen back how they started', go: () => resetAll() }]],
     ['', [
       { t: 'link', l: 'Sign out', danger: true, show: () => nbIsSignedIn(), go: () => openSettingsSignOutConfirm() },
       { t: 'link', l: 'Sign in', accent: true, show: () => !nbIsSignedIn(), go: () => openAccountScreen() }]],
