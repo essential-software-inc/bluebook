@@ -684,6 +684,17 @@ body.pink #account-body .rdlg-more-toggle {
   min-width: 0;
   overflow-wrap: anywhere
 }
+/* [2026-12-20 | toast-open-under] action toasts (Open): the button sits under the text, centred, not beside it */
+#_wptoast .toast-row.toast-stack {
+  flex-direction: column;
+  gap: .45rem
+}
+#_wptoast .toast-row.toast-stack > span {
+  text-align: center
+}
+#_wptoast .toast-row.toast-stack .toast-ok {
+  margin-left: 0
+}
 /* Dismiss button on persistent toasts (the toast itself is the same dark pill in every theme) */
 #_wptoast .toast-ok {
   flex: none;
@@ -20834,6 +20845,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-20 [2026-12-20 23:11 | full-messages] | topics: full-messages | AI: Claude (chat) | Reworded the Show messages in full line
+       Work done
+         The Settings line under Show messages in full now reads: Little messages that pop up at the bottom of the screen say more and stay a bit longer. Turn off to keep them short. It follows WORK LOG GUIDE 4B and the shape of the Eye care and Glass mode lines. No example message in it.
+       Untested
+         Not run in the app. Check the line fits on one or two lines in Light, Night and Pink.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-20 [2026-12-20 09:27 | toasts-full] | topics: toasts-full, pdf-preview-pos, toast-info | AI: Claude (chat) | X and info buttons moved; Info button removed from toasts; every short toast has a fuller wording behind the switch
        Work done
          pdf-preview-pos: in Preview the X sits where the PDF sheet button sits and the info button where Edit sits (.cv-pdf-x right: .9rem + 44 px + .55rem, .cv-pdf-i right: .9rem). They no longer sit in the middle of the screen.
@@ -37911,7 +37930,7 @@ function showToast(msg, opts) {
     const ab = document.createElement('button'); ab.type = 'button'; ab.textContent = opts.action.label || 'Open';
     ab.className = 'toast-ok';
     ab.onclick = () => { _nbHideToastEl(t); try { opts.action.onClick(); } catch (e) {} };
-    const row = document.createElement('span'); row.className = 'toast-row';
+    const row = document.createElement('span'); row.className = 'toast-row toast-stack';
     row.appendChild(txt); row.appendChild(ab); t.appendChild(row);
   } else if (t._sticky) {
     // Sticky toasts carry a tiny OK so the person can dismiss them (the toast itself ignores taps).
@@ -38174,7 +38193,8 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'sw', k: 'reduceMotion', l: 'Reduce motion', s: 'Fewer animations and transitions. Starts on if your phone has animations turned off.' }]],
     // [2026-12-20 08:54 | full-messages] Kept on this phone. Off: long messages are short, with no Info button. On: the full words are in the message itself (showToast and the Preview message read it).
     ['Accessibility', [
-      { t: 'sw', k: 'fullMsgs', l: 'Show messages in full', s: 'Messages at the bottom of the screen, short and long, say everything in words and stay a little longer. Off keeps them short.' },
+      // [2026-12-20 23:11 | full-messages] changed: the Show messages in full line is reworded to WORK LOG GUIDE 4B (friendly, plain, short, no example in it).
+      { t: 'sw', k: 'fullMsgs', l: 'Show messages in full', s: 'Little messages that pop up at the bottom of the screen say more and stay a bit longer. Turn off to keep them short.' },
       // [2026-12-20 | app-zoom-setting] Android app only (a browser always zooms). Kept on this phone. Off by default.
       { t: 'sw', k: 'appZoom', l: 'Pinch to zoom', s: 'Lets you pinch to zoom the app screens. Off keeps them fixed, like an ordinary app. Pinching to zoom inside a note works with this on or off.', show: () => { try { return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)); } catch (e) { return false; } } }]],
     ['Viewer', [
