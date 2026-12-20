@@ -12059,6 +12059,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 .cv-classic-guide-h{left:0;right:0;height:2px}
 .cv-classic-guide-content{background:#5b5bd6;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 .cv-classic-guide-screen{background:#e5484d;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.cv-classic-guide-over{z-index:20}
 
 /* Edge to edge (Design sheet): layout sets --el / --er (1 = this block touches the left / right screen edge). Text stays inset
    (canvas padding 1.1rem + block padding .75rem); edge images are flush on the sides that touch an edge. */
@@ -12497,6 +12498,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 .nb-pdf-prog[hidden],.nb-pdf-sub[hidden]{display:none}
 .nb-pdf-bar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}
 .nb-pdf-bar>i{display:block;height:100%;width:0;border-radius:3px;background:#5b5bd6;transition:width .25s ease}
+.nb-pdf-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* [2026-12-20 | pdf-a11y] on the Export sheet: darker small text (the grey was about 3:1 on white), 44px option buttons, and a plain cursor on options that are locked while a PDF is made */
+.nb-pdf-body .dz-lab,.nb-pdf-body .img-pick-hint,.nb-pdf-prog .img-pick-hint{color:#5f5f5a}
+.nb-pdf-body .dz-chip[data-pdf-k]{min-height:44px;display:flex;align-items:center;justify-content:center}
+.nb-pdf-body [aria-disabled="true"]{cursor:default}
+.nb-pdf-title:focus{outline:none}
 .nb-pdf-stage{margin-top:.45rem;text-align:center;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums}
 .nb-pdf-sub{margin-top:.1rem;text-align:center}
 @media (prefers-reduced-motion:reduce){.nb-pdf-bar>i{transition:none}}
@@ -12987,10 +12994,10 @@ html[data-nb-theme="night"] .cv-pdf-pg span{background:#e8e8e8;color:#1c1c1e}
 .cv-pdf-guide-content{background:#1f7a4f!important}
 .cv-pdf-guide{position:absolute;height:2px;background:#e5484d;box-shadow:0 0 0 1px rgba(255,255,255,.7);border-radius:1px;pointer-events:none;z-index:19}
 /* [2026-12-20 | pdf-guide-label] the colour is not the only sign of what the line means: a small label sits on it (white on a darker red or green, 6.5:1 and 5.3:1), and the line keeps its colours in forced-colours mode. */
-.cv-pdf-guide::after{content:"Longest page";position:absolute;left:12px;bottom:5px;padding:2px 9px;border-radius:999px;background:#b3262b;color:#fff;font:700 12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.cv-pdf-guide::after{content:"Page can't go past here";position:absolute;left:8px;bottom:5px;padding:2px 9px;border-radius:999px;background:#b3262b;color:#fff;font:700 12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 .cv-pdf-guide-content::after{content:"End of a block";background:#1f7a4f}
 @media (forced-colors:active){.cv-pdf-guide{forced-color-adjust:none}}
-.cv-pdf-grab{position:absolute;right:10px;bottom:-17px;width:54px;height:34px;box-sizing:border-box;border-radius:999px;background:#5b5bd6;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;cursor:ns-resize;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cv-pdf-grab{position:absolute;right:6px;bottom:-17px;width:54px;height:34px;box-sizing:border-box;border-radius:999px;background:#5b5bd6;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;cursor:ns-resize;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 html[data-nb-theme="night"] .cv-pdf-grab{background:#e8e8e8;color:#1c1c1e}
 /* [2026-12-19 18:12 | pdf-handle-a11y] keyboard focus on the handle: a dark ring with a white edge (light), a white ring (Night, no blue). */
 .cv-pdf-grab:focus-visible{outline:3px solid #1c1c1e;outline-offset:3px;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.25)}
@@ -15255,7 +15262,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     <button class="cv-add" type="button" data-type="quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8c-2 0-3 1.3-3 3.3S5 15 7 15M7 8v4M17 8c-2 0-3 1.3-3 3.3S15 15 17 15M17 8v4"/></svg>Quote</button>
     <button class="cv-add" type="button" data-type="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
     <button class="cv-add" type="button" data-type="image" data-rp="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5.5-5.5L4 21"/></svg>Image</button>
-    <button class="cv-add" type="button" data-type="gif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M9.6 10.6C8.2 9.4 5.8 10.1 5.8 12s2.4 2.7 3.8 1.5v-1.2H8"/><path d="M12.6 10v4"/><path d="M15.2 14v-4h2.6M15.2 12h1.8"/></svg>GIF</button>
+    <button class="cv-add" type="button" data-type="gif" data-rp="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M9.6 10.6C8.2 9.4 5.8 10.1 5.8 12s2.4 2.7 3.8 1.5v-1.2H8"/><path d="M12.6 10v4"/><path d="M15.2 14v-4h2.6M15.2 12h1.8"/></svg>GIF</button>
     <button class="cv-add" type="button" data-type="carousel" data-rp="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="12" height="14" rx="2"/><path d="M2.5 8.5v7M21.5 8.5v7"/></svg>Carousel</button>
     <button class="cv-add" type="button" data-type="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5v-5z"/></svg>Media</button>
     <button class="cv-add" type="button" data-type="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</button>
@@ -17127,8 +17134,39 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         el.style.left = (g.align === 'l' ? g.x : (g.align === 'r' ? g.x - 2 : g.x - 1)) + 'px';
       }
     });
+    showGuidesOverBoxes(guides);
+  }
+  // While the page boxes are showing (Preview or Page outline), the boxes sit above the canvas, so the block-drag lines are drawn a second time above them. Same lines, placed from the canvas's on-screen box; removed with the real ones.
+  var classicGuideOver = [];
+  function showGuidesOverBoxes(guides) {
+    var on = document.getElementById('cv-pdf-outline'), r, k, sx = window.pageXOffset || 0, sy = window.pageYOffset || 0;
+    if (!on) { clearGuidesOverBoxes(); return; }
+    r = canvas.getBoundingClientRect(); k = canvas.offsetWidth ? r.width / canvas.offsetWidth : 1;
+    while (classicGuideOver.length < guides.length) {
+      var e2 = document.createElement('div');
+      e2.setAttribute('data-noteinfra', '1'); e2.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(e2); classicGuideOver.push(e2);
+    }
+    classicGuideOver.forEach(function(e2, i) {
+      var g = guides[i], horiz;
+      if (!g) { e2.style.display = 'none'; return; }
+      horiz = g.axis === 'y';
+      e2.style.display = 'block';
+      e2.className = 'cv-classic-guide cv-classic-guide-over cv-classic-guide-' + (horiz ? 'h' : 'v') + ' cv-classic-guide-' + g.kind;
+      e2.style.left = e2.style.top = e2.style.right = e2.style.bottom = e2.style.width = e2.style.height = ''; // a line reused as the other direction must not keep the old size
+      if (horiz) {
+        e2.style.left = (r.left + sx) + 'px'; e2.style.width = r.width + 'px'; e2.style.right = 'auto'; e2.style.top = (r.top + sy + (g.align === 't' ? g.y : (g.align === 'b' ? g.y - 2 : g.y - 1)) * k) + 'px';
+      } else {
+        e2.style.top = (r.top + sy) + 'px'; e2.style.height = r.height + 'px'; e2.style.bottom = 'auto'; e2.style.left = (r.left + sx + (g.align === 'l' ? g.x : (g.align === 'r' ? g.x - 2 : g.x - 1)) * k) + 'px';
+      }
+    });
+  }
+  function clearGuidesOverBoxes() {
+    classicGuideOver.forEach(function(el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    classicGuideOver = [];
   }
   function clearClassicGuides() {
+    clearGuidesOverBoxes();
     classicGuideEls.forEach(function(el) { if (el.parentNode) el.parentNode.removeChild(el); });
     classicGuideEls = [];
   }
@@ -32509,11 +32547,15 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   var NB_PDF_MARGINS = [['0', 'None'], ['10', 'Narrow'], ['20', 'Normal'], ['30', 'Wide']];
   // [2026-12-17 23:37 | pdf-scope] scope: 'all' saves every page of the note, 'current' only the page that is open.
   // [2026-12-19 16:05 | pdf-outline] outline: 'on' keeps the dashed page boxes on the note after the sheet closes (the Page outline setting), 'off' shows them only while Preview is open.
-  var nbPdfOpts = { size: 'a4', orient: 'portrait', margin: '20', bg: 'keep', scope: 'all', outline: 'off', fill: 'auto', fillHex: '#f0f0ec', wrap: 'on' };
+  var nbPdfOpts = { size: 'a4', cw: '210', ch: '297', orient: 'portrait', margin: '20', bg: 'keep', scope: 'all', outline: 'off', fill: 'auto', fillHex: '#f0f0ec', wrap: 'on' };
   try {
     var nbPdfSaved = JSON.parse(localStorage.getItem('nbPdfOpts') || 'null');
     if (nbPdfSaved) {
       if (NB_PDF_SIZES.some(function(s) { return s[0] === nbPdfSaved.size; })) nbPdfOpts.size = nbPdfSaved.size;
+      // [2026-12-20 | pdf-custom-size] a custom paper size: width and height in mm, each 50 to 1000.
+      if (nbPdfSaved.size === 'custom') nbPdfOpts.size = 'custom';
+      if (/^[0-9]{2,4}(\.[0-9])?$/.test(String(nbPdfSaved.cw)) && +nbPdfSaved.cw >= 50 && +nbPdfSaved.cw <= 1000) nbPdfOpts.cw = String(nbPdfSaved.cw);
+      if (/^[0-9]{2,4}(\.[0-9])?$/.test(String(nbPdfSaved.ch)) && +nbPdfSaved.ch >= 50 && +nbPdfSaved.ch <= 1000) nbPdfOpts.ch = String(nbPdfSaved.ch);
       if (nbPdfSaved.orient === 'landscape') nbPdfOpts.orient = 'landscape';
       if (/^[0-9]{1,2}$/.test(String(nbPdfSaved.margin)) && +nbPdfSaved.margin <= 50) nbPdfOpts.margin = String(+nbPdfSaved.margin);
       if (nbPdfSaved.bg === 'white') nbPdfOpts.bg = 'white';
@@ -32526,17 +32568,31 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   } catch (e) {}
   // [2026-12-17 | pdf-fix] The page is drawn at the width it has on screen (some notes place their blocks at fixed spots for that width, so a wider layout left them in a narrow strip) and scaled to fill the paper's width.
   // [2026-12-17 | pdf-fix] The error toasts now end with the reason in brackets (for example measure, draw, jpeg), so a failure on a phone can be told apart.
+  // [2026-12-20 | pdf-long] no page cap any more. nbPdfLen is the sheet count of the last plan; when a PDF fails and that count is over the old 150 mark, the toast names the length as the likely reason.
+  var nbPdfLen = 0;
+  function nbPdfLongMsg(err) { return 'This note is about ' + nbPdfLen + ' pages long, which may be too long for this device. Split it into shorter notes' + nbPdfWhy(err); }
+  // [2026-12-20 | pdf-long] a rough sheet count from the note's height on screen, taken before measuring, so a failure while measuring a huge note can still name the length.
+  function nbPdfEst(o, px) {
+    var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
+    if (cwPt < 100 || chPt < 100 || !(px > 0)) return 0;
+    return Math.ceil(px / (chPt / (cwPt / nbPdfColW())));
+  }
+  // [2026-12-20 | pdf-a11y] the reason is said in plain words (a screen reader reads the toast aloud). A different reason still gives different words, so a failure on a phone can still be told apart. An unknown one keeps its own text.
+  var NB_PDF_WHY = { 'measure': 'could not check the page', 'measure timeout': 'checking the page took too long', 'margins': 'the margins are too big for this paper', 'read': 'could not read a picture or font', 'draw': 'could not draw a page', 'jpeg': 'could not save a page picture' };
   function nbPdfWhy(err) {
     var m = err && err.message ? String(err.message) : '';
-    if (m.length > 40) m = m.slice(0, 40);
+    if (NB_PDF_WHY[m]) m = NB_PDF_WHY[m];
+    else if (/memory|allocation|buffer|string length/i.test(m)) m = 'the device ran out of memory';
+    if (m.length > 60) m = m.slice(0, 60);
     return m ? ' (' + m + ')' : '';
   }
   function nbPdfColW() {
     var pg = document.querySelector('.cv-page'), w = pg ? pg.offsetWidth : 0;
     return Math.max(280, Math.round(w > 0 ? w : 412));
   }
+  function nbPdfDim(v, d) { v = parseFloat(v); return isFinite(v) ? Math.max(50, Math.min(1000, v)) : d; }
   function nbPdfGeom(o) {
-    var sz = NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[2];
+    var sz = o.size === 'custom' ? ['custom', 'Custom', nbPdfDim(o.cw, 210), nbPdfDim(o.ch, 297)] : (NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[2]);
     var w = sz[2], h = sz[3], t, m = +o.margin || 0, lim;
     if (o.orient === 'landscape') { t = w; w = h; h = t; }
     // [2026-12-19 16:45 | pdf-margin] a margin can be any 0 to 50 mm, but never more than a quarter of the short side, so a small sheet still has room for the note.
@@ -32672,7 +32728,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // [2026-12-17 ??:?? | pdf-fix] the wrapping rules are shared: nbPdfBuild also puts them on the screen while it copies, so blocks are positioned for the wrapped heights and do not overlap.
   var NB_PDF_UNROLL = ''
       + '.blk[data-h]:not([data-type="spacer"]){height:auto!important;overflow:visible!important}'
-      + '.blk-mq-track,.blk-mq-set{flex-wrap:wrap!important;width:100%!important;transform:none!important}.blk-mq{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}.blk-mq-set[data-dup],.blk-mq-item[data-rep]{display:none!important}'
+      + '.blk-mq-track,.blk-mq-set{flex-wrap:wrap!important;width:100%!important;transform:none!important}.blk-mq{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}.blk-mq-set[data-dup],.blk-mq-item[data-rep]{display:none!important}.blk-mq-row,.blk-mq-track,.blk-mq-set{max-width:100%!important;min-width:0!important}.blk-mq-item{flex:0 1 auto!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}.blk-mq-tx{min-width:0}'
       + '.blk-car{aspect-ratio:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}.blk-car-track{flex-wrap:wrap!important;height:auto!important;overflow:visible!important}.blk-car-slide{flex:0 0 100%!important;aspect-ratio:4/3}.blk-car-strip{height:auto!important;overflow:visible!important;flex-wrap:wrap!important}.blk-car-ui{display:none!important}'
       + '.blk-table-scroll{overflow:visible!important}.blk-table{width:100%!important}.blk-table th,.blk-table td{min-width:0!important;overflow-wrap:anywhere}'
       + '.blk-code,.blk-code code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible!important}';
@@ -33099,7 +33155,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var t = '';
     try { if (window.parent && window.parent.nbCurrentNoteTitle) t = String(window.parent.nbCurrentNoteTitle()); } catch (e) {}
     // [2026-12-20 | pdf-ends-setup] the sheet setup (paper size, orientation, margin and the row wrapping) is part of the key. A moved page end is a place on a page of one particular height and layout, so it is only used again under the setup it was made with; with any other setup the note flows by itself, and the moved ends come back when that setup does. The setup comes after a ~ so the note and page part of the key (everything up to the last |) is the same as before: Reset where pages end still clears every setup for the note.
-    return t + '|' + (pid || nbPdfPageList().cur) + '~' + nbPdfOpts.size + '.' + nbPdfOpts.orient + '.' + nbPdfOpts.margin + '.' + nbPdfOpts.wrap;
+    return t + '|' + (pid || nbPdfPageList().cur) + '~' + nbPdfOpts.size + (nbPdfOpts.size === 'custom' ? nbPdfOpts.cw + 'x' + nbPdfOpts.ch : '') + '.' + nbPdfOpts.orient + '.' + nbPdfOpts.margin + '.' + nbPdfOpts.wrap;
   }
   // [2026-12-17 23:37 | pdf-text] changed: vh is the height of one sheet (what the frame was measured at). The picture is drawn that tall from y0 and the canvas keeps the top h of it, so viewport units mean the same thing here as when the words were measured.
   function nbPdfPage(xml, d, colW, total, y0, h, pxW, pxH, rgb, vh) {
@@ -33359,7 +33415,6 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k;
     return nbPdfMeasure(nbPdfDoc(c, o, colW, css), colW, H).then(function(m) {
       var cuts = nbPdfCutsFit(m.total, m.ends, H, nbPdfManFor(nbPdfManKey(pid), m));
-      if (cuts.length - 1 > 150) throw new Error('too long');
       return { c: c, m: m, cuts: cuts, n: cuts.length - 1, k: k, colW: colW, cwPt: cwPt, H: H };
     });
   }
@@ -33367,12 +33422,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // [2026-12-17 23:37 | pdf-scope] changed: o.scope 'current' exports only the open page. The work is now in two steps so the sheet can show real progress: every page is checked first (stage measure), then the sheets are drawn (stage draw), then the file is written (stage build). progress gets { stage, pg, pgN, i, n } where i of n counts sheets over the whole note. This replaces nbPdfPages, which restarted its count on every page.
   function nbPdfBuild(o, progress, cancelled) {
     var scr = document.getElementById('cv-canvas-scroll'), pl = nbPdfPageList(), cur = pl.cur, ids = o.scope === 'current' ? [cur] : pl.ids;
-    var top = scr ? scr.scrollTop : 0, winY = window.pageYOffset, clones, fams = {}, un = document.createElement('style');
+    var top = scr ? scr.scrollTop : 0, winY = window.pageYOffset, clones, fams = {}, un = document.createElement('style'), estPx = 0;
     progress({ stage: 'prepare', pgN: ids.length });
     un.textContent = nbPdfUnroll(o);
     document.head.appendChild(un);
     try {
-      clones = ids.map(function(id) { if (ids.length > 1) pgSwitch(id); layoutClassicCanvas(); nbPdfFams(document.getElementById('cv-canvas'), fams); return nbPdfClone(); });
+      clones = ids.map(function(id) { if (ids.length > 1) pgSwitch(id); layoutClassicCanvas(); estPx += document.getElementById('cv-canvas').scrollHeight; nbPdfFams(document.getElementById('cv-canvas'), fams); return nbPdfClone(); });
     } finally {
       un.remove();
       if (ids.length > 1) pgSwitch(cur);
@@ -33381,6 +33436,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       window.scrollTo(0, winY);
     }
     var g = nbPdfGeom(o), plans = [], css = '', all = [], starts = {}, total = 0;
+    nbPdfLen = nbPdfEst(o, estPx);
     return Promise.all(clones).then(function(list) {
       css = nbPdfCss(list[0].live, fams);
       return list.reduce(function(p, c, j) {
@@ -33391,6 +33447,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         });
       }, Promise.resolve());
     }).then(function() {
+      nbPdfLen = total;
       return plans.reduce(function(p, pp, j) {
         return p.then(function() {
           var d = nbPdfDoc(pp.c, o, pp.colW, css), xml = nbPdfXml(d), pxW = Math.min(2400, Math.round(pp.cwPt / 72 * 150)), chain = Promise.resolve();
@@ -33421,6 +33478,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // [2026-12-17 06:59 | pdf-outline] Preview on the PDF sheet: works out where each page would stop (the same cuts the export uses) and draws every page as a dashed box over the note. Cuts that land on the end of a block follow that block on screen; the others are scaled. The X button (cv-pdf-x) closes it.
   var nbPdfOut = null;
   function nbPdfPlan(o) {
+    nbPdfLen = 0;
     var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
     if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
     var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k;
@@ -33428,12 +33486,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var un = document.createElement('style'), cp;
     un.textContent = nbPdfUnroll(o);
     document.head.appendChild(un);
-    try { layoutClassicCanvas(); cp = nbPdfClone(); } finally { un.remove(); layoutClassicCanvas(); }
+    try { layoutClassicCanvas(); cp = nbPdfClone(); nbPdfLen = nbPdfEst(o, document.getElementById('cv-canvas').scrollHeight); } finally { un.remove(); layoutClassicCanvas(); }
     return cp.then(function(c) {
       return nbPdfMeasure(nbPdfDoc(c, o, colW, nbPdfCss(c.live)), colW, H);
     }).then(function(m) {
       var cuts = nbPdfCutsFit(m.total, m.ends, H, nbPdfManFor(nbPdfManKey(), m));
-      if (cuts.length - 1 > 150) throw new Error('too long');
+      nbPdfLen = cuts.length - 1;
       return { cuts: cuts, ends: m.ends, top: m.top || 0, total: m.total, H: H };
     });
   }
@@ -33486,6 +33544,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var boxes = [], d2, lab2, g2, w2 = pr.width + 'px', l2 = (pr.left + sx) + 'px';
     for (i = 0; i < n; i++) {
       a = Math.max(top, nbPdfMapY(pl, pl.cuts[i], live)); b = nbPdfMapY(pl, pl.cuts[i + 1], live);
+      if (i === n - 1) b = cvb; // the last page ends exactly where the note ends, so its bottom dashes are never mapped past the outline's height and cut off
       if (b - a < 4) continue;
       boxes.push({ i: i, a: a, b: b });
     }
@@ -33522,7 +33581,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       else {
         gd.style.display = 'block';
         gd.className = 'cv-pdf-guide' + (nbPdfOut.snapKind === 'content' ? ' cv-pdf-guide-content' : '');
-        gd.style.left = l2; gd.style.width = w2;
+        gd.style.left = '0px'; gd.style.width = '100%'; // full width, like the block-drag guides
         gd.style.top = (gy - 1) + 'px';
       }
     }
@@ -33643,9 +33702,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfLiveWrap(on) {
     var cur = document.getElementById('nb-pdf-unroll-live'), st, cv0 = document.getElementById('cv-canvas'), h0 = cv0 ? cv0.getBoundingClientRect().height : 0;
     if (on === !!cur) return;
-    if (on) { st = document.createElement('style'); st.id = 'nb-pdf-unroll-live'; st.setAttribute('data-noteinfra', '1'); st.textContent = NB_PDF_UNROLL; document.head.appendChild(st); }
+    if (on) { st = document.createElement('style'); st.id = 'nb-pdf-unroll-live'; st.setAttribute('data-noteinfra', '1'); st.textContent = NB_PDF_UNROLL + 'html,body{overflow-x:clip!important}'; document.head.appendChild(st); }
     else cur.parentNode.removeChild(cur);
     try { layoutClassicCanvas(); } catch (e) {}
+    try { if (on && (window.pageXOffset || 0) !== 0) window.scrollTo(0, window.pageYOffset || 0); } catch (e) {}
     nbPdfWrapMoved = !!(on && cv0 && Math.abs(cv0.getBoundingClientRect().height - h0) > 1);
   }
   function nbPdfOutlineOn(plan, keep) {
@@ -33669,14 +33729,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     // [2026-12-20 08:47 | pdf-preview-info] changed: the toast is now just the page count; how to move a page end is in the info button's box (nbPdfInfo).
     // [2026-12-20 08:54 | full-messages] with Show messages in full on, the toast keeps the whole line it used to have.
     var fullMsg = false; try { fullMsg = !!(window.parent && window.parent._nbSt && window.parent._nbSt('fullMsgs')); } catch (e) {}
-    if (!keep) nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + (nbPdfWrapMoved ? '. Rows, carousels and tables are wrapped to fit, as they will be in the PDF' : '') + (fullMsg ? '. Drag a handle, or focus it and use the arrow keys, to move where a page ends. Escape closes it.' : ''));
+    if (!keep) nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + (fullMsg ? (nbPdfWrapMoved ? '. Rows, carousels and tables are fitted to the page, as they will be in the PDF' : '') + '. Drag a handle, or select it and use the arrow keys, to move where a page ends. Escape closes it.' : ''));
     // [2026-12-20 08:51 | pdf-preview-info] the keys are said to a screen reader as the preview opens (the toast now has only the count). Set a moment later so the reader has finished the button's own name; cleared when the preview closes.
-    if (!keep) setTimeout(function() { var lv = document.getElementById('cv-pdf-live'); if (lv && nbPdfOut && !nbPdfOut.keep) lv.textContent = (nbPdfWrapMoved ? 'Rows, carousels and tables are wrapped to fit, as they will be in the PDF.' + ' ' : '') + 'Tab to a page handle, then use the arrow keys to move where that page ends. Page Up and Page Down move it further. Press Escape to close the preview.'; }, 600);
+    if (!keep) setTimeout(function() { var lv = document.getElementById('cv-pdf-live'); if (lv && nbPdfOut && !nbPdfOut.keep) lv.textContent = (nbPdfWrapMoved ? 'Rows, carousels and tables are fitted to the page, as they will be in the PDF.' + ' ' : '') + 'Tab to a page handle, then use the arrow keys to move where that page ends. Page Up and Page Down move it further. Press Escape to close the preview.'; }, 600);
   }
   // [2026-12-20 08:47 | pdf-preview-info] the info button beside the X opens a box with how Preview works, in the app's shared dialog (one OK button), so it follows Light, Night and Pink. Words follow WORK LOG GUIDE 4B. The box is in the app page around the note, so it is asked through window.parent; if that is not there the same words go to the toast. Focus goes back to the info button when the box closes.
   function nbPdfInfo() {
     var n = nbPdfOut && nbPdfOut.plan ? nbPdfOut.plan.cuts.length - 1 : 0, ib = document.getElementById('cv-pdf-i');
-    var body = (n ? 'Your note makes ' + n + (n === 1 ? ' page' : ' pages') + '. ' : '') + (nbPdfWrapMoved ? 'Rows, carousels and tables are wrapped to fit, as they will be in the PDF.' + ' ' : '') + 'Each dashed box is one page of your PDF. Drag the round handle at the bottom of a box to move where that page ends. With a keyboard, tab to a handle and use the arrow keys. Page Up and Page Down move it further. Press Escape to close the preview.';
+    var body = (n ? 'Your note makes ' + n + (n === 1 ? ' page' : ' pages') + '. ' : '') + (nbPdfWrapMoved ? 'Rows, carousels and tables are fitted to the page, as they will be in the PDF.' + ' ' : '') + 'Each dashed box is one page of your PDF. Drag the round handle at the bottom of a box to move where that page ends. With a keyboard, tab to a handle and use the arrow keys. Page Up and Page Down move it further. Press Escape to close the preview.';
     var back = function() { try { if (ib && !ib.hidden) ib.focus(); } catch (e) {} };
     try {
       if (window.parent && window.parent._nbAskConfirm) { window.parent._nbAskConfirm('About page preview', body, 'Got it', undefined, undefined, false, true, true).then(back, back); return; }
@@ -33733,7 +33793,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     nbPdfKeep.ro.observe(pg);
   }
   function nbPdfKeepRun(chk) {
-    var sig = nbPdfOpts.size + nbPdfOpts.orient + nbPdfOpts.margin + nbPdfOpts.wrap, sh = typeof variantOverlay !== 'undefined' && variantOverlay && variantOverlay.classList.contains('img-pick-open');
+    var sig = nbPdfOpts.size + (nbPdfOpts.size === 'custom' ? nbPdfOpts.cw + 'x' + nbPdfOpts.ch : '') + nbPdfOpts.orient + nbPdfOpts.margin + nbPdfOpts.wrap, sh = typeof variantOverlay !== 'undefined' && variantOverlay && variantOverlay.classList.contains('img-pick-open');
     if (nbPdfOpts.outline !== 'on' || !document.getElementById('cv-canvas') || !document.querySelector('.cv-page')) {
       if (nbPdfKeep.obs) nbPdfKeep.obs.disconnect();
       nbPdfKeep.again = false; nbPdfKeep.pend = false;
@@ -33756,8 +33816,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }).catch(function(err) {
       nbPdfKeep.sig = ''; nbPdfKeep.pend = false;
       if (nbPdfOut && nbPdfOut.keep) nbPdfOutlineOff(false, true);
-      // [2026-12-20 | pdf-keep-quiet] this runs by itself (at launch, after typing), so a failed measure is retried quietly (twice, 3 s apart) and never toasted; only the note being too long, which will not fix itself, is said once.
-      if (err && err.message === 'too long') { if (!nbPdfKeep.warned) { nbPdfKeep.warned = true; nbEdToast('That page is too long to show the page boxes'); } }
+      // [2026-12-20 | pdf-keep-quiet] this runs by itself (at launch, after typing), so a failed measure is retried quietly (twice, 3 s apart) and never toasted; only a note over 150 pages, which will not fix itself, is said once.
+      if (nbPdfLen > 150) { if (!nbPdfKeep.warned) { nbPdfKeep.warned = true; nbEdToast('That page is too long to show the page boxes'); } }
       else if (++nbPdfKeep.fails <= 2) nbPdfKeepSoon(3000);
     }).then(function() {
       nbPdfKeep.busy = false;
@@ -33825,9 +33885,19 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     return Promise.resolve(true);
   }
   function askPdfExport() {
+    var pdfOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
     if (!variantOverlay) buildVariantOverlay();
     variantSheet.setAttribute('aria-label', 'Export as PDF');
+    // [2026-12-20 | pdf-a11y] the rest of the page is switched off while the sheet is open, so Tab and a screen reader stay inside it. Put back when the sheet closes.
+    variantSheet.setAttribute('aria-modal', 'true');
+    var pdfInert = [];
+    function pdfLockPage() {
+      Array.prototype.forEach.call(document.body.children, function(el) {
+        if (el === variantOverlay || el.inert || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName) || (el.classList && el.classList.contains('img-pick-overlay'))) return;
+        el.inert = true; pdfInert.push(el);
+      });
+    }
     variantEnterReset();
     variantSheet.querySelectorAll(VARIANT_SHEET_CLEANUP_SELECTOR).forEach(function(el) { el.remove(); });
     var o = nbPdfOpts, cancelled = false, busy = false, pgl = nbPdfPageList(), many = pgl.ids.length > 1;
@@ -33838,16 +33908,16 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     // [2026-12-20 08:48 | pdf-a11y] changed: each section is a named group, so a reader hears "Orientation" before "Portrait, pressed" and not only the choice.
     function sec(label, inner) { return '<div class="dz-sec" role="group" aria-label="' + label + '">' + '<div class="dz-lab">' + label + '</div>' + inner + '</div>'; }
-    var html = '<div class="blk-variant-head"><h3 class="img-pick-title">Export as PDF</h3></div><div class="blk-variant-body">' +
+    var html = '<div class="blk-variant-head"><h3 class="img-pick-title nb-pdf-title" tabindex="-1">Export as PDF</h3></div><div class="blk-variant-body nb-pdf-body">' +
       (many ? sec('Pages', chips('scope', [['all', 'All ' + pgl.ids.length + ' pages'], ['current', 'This page only']], 2) + '<div class="img-pick-hint" data-pdf-count role="status" aria-live="polite" style="text-align:center"></div>') : '') +
-      sec('Page size', chips('size', NB_PDF_SIZES.map(function(s) { return [s[0], s[1]]; }), 4) + '<div class="img-pick-hint" data-pdf-dim role="status" aria-live="polite" style="text-align:center"></div>') +
+      sec('Page size', chips('size', NB_PDF_SIZES.map(function(s) { return [s[0], s[1]]; }).concat([['custom', 'Custom']]), 4) + '<div data-pdf-cust style="display:none;gap:.5rem;align-items:center;justify-content:center;margin-top:.5rem"><input type="number" class="dz-input" data-pdf-cw inputmode="decimal" min="50" max="1000" step="0.1" aria-label="Page width in millimetres" value="' + o.cw + '" style="width:6rem;text-align:center"><span aria-hidden="true">x</span><input type="number" class="dz-input" data-pdf-ch inputmode="decimal" min="50" max="1000" step="0.1" aria-label="Page height in millimetres" value="' + o.ch + '" style="width:6rem;text-align:center"><span>mm</span></div>' + '<div class="img-pick-hint" data-pdf-dim role="status" aria-live="polite" style="text-align:center"></div>') +
       sec('Orientation', chips('orient', [['portrait', 'Portrait'], ['landscape', 'Landscape']], 2)) +
       sec('Margins', chips('margin', NB_PDF_MARGINS, 4) + dzRange('pdfMargin', nbPdfOpts.margin, 0, 50, ' mm', 'Margin in millimetres') + '<div class=\"img-pick-hint\" data-pdf-marhint role=\"status\" aria-live=\"polite\" style=\"text-align:center\"></div>') +
       sec('Background', chips('bg', [['keep', 'Keep page colour'], ['white', 'White']], 2)) +
       sec('Paper colour', '<div data-pdf-fillhost></div><div class=\"img-pick-hint\" data-pdf-fillhint role=\"status\" aria-live=\"polite\" style=\"text-align:center\"></div>') +
-      sec('Scrolling rows and tables', chips('wrap', [['on', 'Wrap to fit'], ['off', 'Keep as on screen']], 2) + '<div class="img-pick-hint" data-pdf-wraphint role="status" aria-live="polite" style="text-align:center"></div>') +
+      sec('Scrolling rows and tables', chips('wrap', [['on', 'Fit to page'], ['off', 'Keep as on screen']], 2) + '<div class="img-pick-hint" data-pdf-wraphint role="status" aria-live="polite" style="text-align:center"></div>') +
       sec('Page outline', chips('outline', [['off', 'Off'], ['on', 'Show on my note']], 2) + '<div class="img-pick-hint" data-pdf-outhint role="status" aria-live="polite" style="text-align:center"></div><div class="dz-mq-add" style="justify-content:center"><button type="button" class="dz-action" data-pdf-resetbr disabled>Reset where pages end</button></div>') +
-      '</div><div class="blk-variant-foot"><div class="nb-pdf-prog" data-pdf-prog role="status" aria-live="polite" aria-atomic="true" hidden><div class="nb-pdf-bar" aria-hidden="true"><i></i></div><div class="nb-pdf-stage" data-pdf-stage></div><div class="img-pick-hint nb-pdf-sub" data-pdf-sub hidden></div></div><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
+      '</div><div class="blk-variant-foot"><div class="nb-pdf-sr" data-pdf-sr role="status" aria-live="polite" aria-atomic="true"></div><div class="nb-pdf-prog" data-pdf-prog hidden><div class="nb-pdf-bar" aria-hidden="true"><i></i></div><div class="nb-pdf-stage" data-pdf-stage></div><div class="img-pick-hint nb-pdf-sub" data-pdf-sub hidden></div></div><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
     variantSheet.insertAdjacentHTML('beforeend', html);
     var mh = variantSheet.querySelector('[data-pdf-marhint]'), mSl = variantSheet.querySelector('[data-k="pdfMargin"]');
     // [2026-12-19 16:45 | pdf-margin] the slider is a custom margin under the Margins chips: it sets the same value, and the chips light up when it matches one.
@@ -33866,13 +33936,33 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var dim = variantSheet.querySelector('[data-pdf-dim]'), go = variantSheet.querySelector('[data-pdf-go]');
     function showDim() { var g = nbPdfGeom(o); if (mh) mh.textContent = g.mm < (+o.margin || 0) ? 'This sheet is small, so the margin is kept to ' + g.mm + ' mm.' : ''; dim.textContent = g.name + ' ' + o.orient + ': ' + (Math.round(g.wMm * 10) / 10) + ' x ' + (Math.round(g.hMm * 10) / 10) + ' mm'; }
     showDim();
+    // [2026-12-20 | pdf-custom-size] the width and height boxes show while Custom is chosen; each keeps a value from 50 to 1000 mm.
+    var cu = variantSheet.querySelector('[data-pdf-cust]');
+    function showCust() { if (cu) cu.style.display = o.size === 'custom' ? 'flex' : 'none'; }
+    showCust();
+    ['cw', 'ch'].forEach(function(key) {
+      var inp = variantSheet.querySelector('[data-pdf-' + key + ']');
+      if (!inp) return;
+      inp.addEventListener('input', function() {
+        if (busy) return;
+        var v = parseFloat(inp.value);
+        if (isFinite(v) && v >= 50 && v <= 1000) { o[key] = String(Math.round(v * 10) / 10); showDim(); try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {} }
+        else dim.textContent = 'Sizes go from 50 to 1000 mm.';
+      });
+      inp.addEventListener('change', function() {
+        if (busy) return;
+        o[key] = String(Math.round(nbPdfDim(inp.value, key === 'cw' ? 210 : 297) * 10) / 10);
+        inp.value = o[key]; showDim();
+        try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
+      });
+    });
     // [2026-12-17 23:37 | pdf-scope] says how many pages will be saved, in words that follow the choice.
     var cnt = variantSheet.querySelector('[data-pdf-count]');
     function showCount() { if (cnt) cnt.textContent = o.scope === 'current' ? 'Only the page you are on will be saved in the PDF.' : 'All ' + pgl.ids.length + ' pages will be saved in one PDF.'; }
     showCount();
     // [2026-12-19 16:05 | pdf-outline] says what the Page outline choice does, in words that follow it.
     var oh = variantSheet.querySelector('[data-pdf-outhint]');
-    function showOut() { if (oh) oh.textContent = o.outline === 'on' ? 'The dashed page boxes stay on your note, so you can place things page by page. Drag the round handle between two pages, or focus it and use the arrow keys, to move where a page ends.' + (o.wrap === 'off' ? '' : ' Rows, carousels and tables show wrapped on your note, just as they will in the PDF.') : 'Turn this on to keep the dashed page boxes on your note while you work.'; }
+    function showOut() { if (oh) oh.textContent = o.outline === 'on' ? 'The dashed page boxes stay on your note, so you can place things page by page. Drag the round handle between two pages, or select it and use the arrow keys, to move where a page ends.' + (o.wrap === 'off' ? '' : ' Rows, carousels and tables show fitted to the page on your note, just as they will in the PDF.') : 'Turn this on to keep the dashed page boxes on your note while you work.'; }
     showOut();
     // [2026-12-20 | pdf-wrap] says what the Scrolling rows and tables choice does, in words that follow it.
     var wh = variantSheet.querySelector('[data-pdf-wraphint]');
@@ -33930,11 +34020,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     variantSheet.querySelector('.blk-variant-body').addEventListener('click', function(e) {
       var b = e.target.closest ? e.target.closest('[data-pdf-k]') : null;
-      if (!b || busy) return;
+      if (!b) return;
+      if (busy) { say('Please wait. Options are locked while your PDF is made.'); return; }
       var key = b.getAttribute('data-pdf-k'), was = o[key];
       o[key] = b.getAttribute('data-v');
       Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="' + key + '"]'), function(x) { x.classList.toggle('dz-on', x === b); });
-      syncMar(); showDim(); showCount(); showOut(); showFill(); showWrap();
+      syncMar(); showDim(); showCust(); showCount(); showOut(); showFill(); showWrap();
       try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
       // [2026-12-20 | pdf-wrap] a note showing its page boxes is laid out the new way at once. Page ends moved by hand belong to the setup they were made with (nbPdfManKey), so they are left alone here.
       if (key === 'wrap' && was !== o.wrap) {
@@ -33950,6 +34041,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     // [2026-12-17 23:37 | pdf-progress] the bar and the two lines under it. The bar is 2% for getting ready, up to 20% for checking the pages, up to 96% for drawing the sheets, then putting the file together and saving it. The text says the stage, the sheet (counted over the whole note) and, when the note has more than one page, which page it is on.
     var prog = variantSheet.querySelector('[data-pdf-prog]'), bar = prog.querySelector('.nb-pdf-bar > i'), stg = prog.querySelector('[data-pdf-stage]'), sub = prog.querySelector('[data-pdf-sub]'), bod = variantSheet.querySelector('.blk-variant-body');
+    // [2026-12-20 | pdf-a11y] say() is the sheet's own announcer. Progress is spoken at each stage and every 10th sheet (not every sheet), and locked options say so.
+    function say(t) { var r = variantSheet.querySelector('[data-pdf-sr]'); if (!r) return; r.textContent = ''; setTimeout(function() { r.textContent = t; }, 60); }
+    function lock(on) { Array.prototype.forEach.call(bod.querySelectorAll('button, input'), function(el) { if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); }); }
+    var lastStage = '';
     function showProg(p) {
       var pct = 2, main = '', side = '', several = p.pgN > 1;
       if (p.stage === 'prepare') main = several ? 'Getting your ' + p.pgN + ' pages ready...' : 'Getting your page ready...';
@@ -33960,11 +34055,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       prog.hidden = false;
       bar.style.width = Math.round(pct) + '%';
       stg.textContent = main; sub.textContent = side; sub.hidden = !side;
+      if (p.stage !== lastStage || (p.stage === 'draw' && (p.i % 10 === 0 || p.i === p.n)) || (p.stage === 'measure' && several)) say(main.replace('...', '.'));
+      lastStage = p.stage;
     }
-    function endProg() { prog.hidden = true; bar.style.width = '0'; bod.style.opacity = ''; bod.style.pointerEvents = ''; }
+    function endProg() { prog.hidden = true; bar.style.width = '0'; bod.style.opacity = ''; bod.style.pointerEvents = ''; lock(false); lastStage = ''; }
     go.addEventListener('click', function() {
       if (busy) return;
-      busy = true; go.disabled = true; prev.disabled = true; bod.style.opacity = '.5'; bod.style.pointerEvents = 'none';
+      busy = true; go.disabled = true; prev.disabled = true; bod.style.opacity = '.5'; bod.style.pointerEvents = 'none'; lock(true);
       morph(go, function() { go.setAttribute('aria-busy', 'true'); go.textContent = 'Exporting...'; });
       nbPdfBuild(o, showProg, function() { return cancelled; }).then(function(blob) {
         if (cancelled) return;
@@ -33976,28 +34073,29 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         busy = false; go.disabled = false; prev.disabled = false; endProg();
         morph(go, function() { go.removeAttribute('aria-busy'); go.textContent = 'Export PDF'; });
         try { console.error('PDF export', err); } catch (er) {}
-        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not make the PDF here' + nbPdfWhy(err));
+        nbEdToast(nbPdfLen > 150 ? nbPdfLongMsg(err) : 'Could not make the PDF here' + nbPdfWhy(err));
       });
     });
     var prev = variantSheet.querySelector('[data-pdf-prev]');
     prev.addEventListener('click', function() {
       if (busy) return;
-      busy = true; prev.disabled = true; go.disabled = true; morph(prev, function() { prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Checking...'; });
+      busy = true; prev.disabled = true; go.disabled = true; lock(true); morph(prev, function() { prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Checking...'; });
       nbPdfPlan(o).then(function(pl) {
         if (cancelled) return;
         closeVariantSheet('outline');
         nbPdfOutlineOn(pl);
       }).catch(function(err) {
         if (cancelled) return;
-        busy = false; prev.disabled = false; go.disabled = false; morph(prev, function() { prev.removeAttribute('aria-busy'); prev.textContent = 'Preview'; });
+        busy = false; prev.disabled = false; go.disabled = false; lock(false); morph(prev, function() { prev.removeAttribute('aria-busy'); prev.textContent = 'Preview'; });
         try { console.error('PDF preview', err); } catch (er) {}
-        nbEdToast(err && err.message === 'too long' ? 'That page is too long for one PDF' : 'Could not preview the pages here' + nbPdfWhy(err));
+        nbEdToast(nbPdfLen > 150 ? nbPdfLongMsg(err) : 'Could not preview the pages here' + nbPdfWhy(err));
       });
     });
     variantSheet.querySelector('[data-pdf-cancel]').addEventListener('click', function() { closeVariantSheet(null); });
     window.lockScroll();
-    requestAnimationFrame(function() { variantOverlay.classList.add('img-pick-open'); });
-    return new Promise(function(resolve) { variantResolve = function(r) { cancelled = true; resolve(r); if (r !== 'outline') nbPdfKeepSoon(250, true); }; });
+    pdfLockPage(); // last step of the set-up, so an error above can never leave the page switched off
+    requestAnimationFrame(function() { variantOverlay.classList.add('img-pick-open'); var ttl = variantSheet.querySelector('.nb-pdf-title'); if (ttl) try { ttl.focus({ preventScroll: true }); } catch (er) {} });
+    return new Promise(function(resolve) { variantResolve = function(r) { cancelled = true; pdfInert.forEach(function(el) { el.inert = false; }); variantSheet.removeAttribute('aria-modal'); resolve(r); if (r !== 'outline') { nbPdfKeepSoon(250, true); try { if (pdfOpener && document.contains(pdfOpener) && pdfOpener.focus) pdfOpener.focus({ preventScroll: true }); } catch (er) {} } }; });
   }
 
   // Left-side counterpart to wireResize(): injects a single .blk-bg-btn
@@ -37642,8 +37740,7 @@ const _NB_FULL_MSGS = {
   'That note is no longer on this device.': 'That note is no longer on this device. It may have been deleted.',
   'That package isn\u2019t unlocked yet': 'That package isn\u2019t unlocked yet. What it needs is shown next to it.',
   'That page can\u2019t be restored as a note.': 'That page can\u2019t be restored as a note. It may be empty.',
-  'That page is too long for one PDF': 'This note would make more than 150 pages, which is too many for one PDF. Split it into shorter notes.',
-  'That page is too long to show the page boxes': 'This note has more than 150 pages, so the page boxes can\u2019t be shown. Split it into shorter notes.',
+  'That page is too long to show the page boxes': 'This note is over 150 pages, so the page boxes may not show on this device. Split it into shorter notes.',
   'That recording isn\u2019t available any more.': 'That recording isn\u2019t available any more. It may have been deleted.',
   'This invitation is no longer available.': 'This invitation is no longer available. It may have been cancelled.',
   'This note isn\u2019t shared online any more': 'This note isn\u2019t shared online any more. It may have been unpublished.',
@@ -37793,7 +37890,16 @@ function showToast(msg, opts) {
   clearTimeout(t._timer);
   t._msg = msg;
   t._sticky = !!(opts && opts.sticky);
-  if (t._sticky) {
+  if (!t._sticky && opts && opts.action) {
+    // [2026-12-20 | pdf-open] a toast with one action button (the PDF save toasts: Open), in the same pill and button style as the OK on sticky toasts, so it follows Light, Night and Pink.
+    t.textContent = '';
+    const txt = document.createElement('span'); txt.textContent = msg;
+    const ab = document.createElement('button'); ab.type = 'button'; ab.textContent = opts.action.label || 'Open';
+    ab.className = 'toast-ok';
+    ab.onclick = () => { _nbHideToastEl(t); try { opts.action.onClick(); } catch (e) {} };
+    const row = document.createElement('span'); row.className = 'toast-row';
+    row.appendChild(txt); row.appendChild(ab); t.appendChild(row);
+  } else if (t._sticky) {
     // Sticky toasts carry a tiny OK so the person can dismiss them (the toast itself ignores taps).
     t.textContent = '';
     const txt = document.createElement('span'); txt.textContent = msg;
@@ -37810,8 +37916,13 @@ function showToast(msg, opts) {
   if (t._sticky) { t._until = 0; return; }
   let dur = Math.min(7000, Math.max(3000, 1500 + msg.length * 40));
   if (_full) dur = Math.min(10000, Math.max(5000, 1500 + msg.length * 50));
+  const _act = !!(opts && opts.action);
+  if (_act) dur = Math.max(dur, 8000); // long enough to reach the button
   t._until = Date.now() + dur; // when this toast fades — lets the syncing notice wait its turn
-  t._timer = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(1.2rem)'; }, dur);
+  t._timer = setTimeout(() => {
+    t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(1.2rem)';
+    if (_act) setTimeout(() => { if (!t._sticky && t.style.opacity === '0') { const b = t.querySelector('button'); if (b) b.remove(); } }, 250); // an invisible button must not catch taps
+  }, dur);
 }
 
 // Fade a sticky toast out, then drop its OK button so an invisible one can't catch taps.
@@ -38585,7 +38696,7 @@ let _einfoEditorHtml = null, _einfoEditorTitle = null;
 // [2026-11-27 07:13 | tiktok] changed: TikTok is named in the first line and in Add something.
 const EINFO_REPOST_HTML = `<p>Found something worth sharing on Instagram, X, TikTok, or YouTube? Instead of sending each post, clip, or song separately, paste them all into one note, put them in the order you want, and add a caption or two. Then publish it and send your friends the link.</p>
       <h3>Add something</h3>
-      <p>Scroll the bar at the top and tap what you want to add: text, a photo, a photo carousel, or a post, video, or song from Instagram, X, TikTok, Streamable, YouTube, Spotify, or Audiomack. For posts, videos, and songs, all you need is the link: copy it, then paste it in.</p>
+      <p>Scroll the bar at the top and tap what you want to add: text, a photo, a GIF, a photo carousel, or a post, video, or song from Instagram, X, TikTok, Streamable, YouTube, Spotify, or Audiomack. For posts, videos, and songs, all you need is the link: copy it, then paste it in.</p>
       <h3>Move things around</h3>
       <ul>
         <li>Press and hold the six dots in a piece's top-right corner, then slide it where you want it.</li>
@@ -44937,6 +45048,12 @@ function _nbFileBase(title, max, fallback) {
   if (/^(con|prn|aux|nul|com1|lpt1)$/i.test(t)) t += ' note';
   return t || fallback;
 }
+// [2026-12-20 | pdf-open] The Open button on a saved PDF's toast. The Android app uses NbFiles.openFile when the app build has it, otherwise the share sheet (pick a PDF viewer); a browser opens the PDF in a new tab.
+function _nbOpenSaved(uri, name, mime, blobUrl) {
+  try { const nf = window.NbFiles; if (uri && nf && nf.openFile && String(nf.openFile(uri, name, mime)) === 'OK') return; } catch (e) {}
+  try { const cap = window.Capacitor && window.Capacitor.Plugins; if (uri && cap && cap.Share) { cap.Share.share({ title: name, url: uri }).catch(() => {}); return; } } catch (e) {}
+  if (blobUrl) { try { window.open(blobUrl, '_blank'); } catch (e) {} }
+}
 window.nbSaveFile = async function (blob, fileName, mime, sub) {
   const cap = window.Capacitor && window.Capacitor.Plugins;
   try {
@@ -44945,7 +45062,7 @@ window.nbSaveFile = async function (blob, fileName, mime, sub) {
       const result = await cap.Filesystem.writeFile({ path: fileName, data: base64, directory: 'CACHE' });
       if (window.NbFiles && window.NbFiles.saveToDownloads) {
         const r = String(_nbNativeSave(result.uri, fileName, mime, sub));
-        if (r === 'OK') { showToast('Saved to Downloads/Bluebook' + (sub ? '/' + sub : '')); return true; }
+        if (r === 'OK') { showToast('Saved to Downloads/Bluebook' + (sub ? '/' + sub : ''), mime === 'application/pdf' ? { action: { label: 'Open', onClick: () => _nbOpenSaved(result.uri, fileName, mime, null) } } : undefined); return true; }
         _nbLog('native save to downloads', r);
       }
       if (cap.Share) { await cap.Share.share({ title: fileName, url: result.uri }); return true; }
@@ -44959,8 +45076,8 @@ window.nbSaveFile = async function (blob, fileName, mime, sub) {
     a.href = url; a.download = fileName;
     a.setAttribute('data-noteinfra', '1');
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showToast('PDF saved');
+    setTimeout(() => URL.revokeObjectURL(url), mime === 'application/pdf' ? 180000 : 4000); // a PDF's address stays valid while its Open button can still be tapped
+    showToast('PDF saved', mime === 'application/pdf' ? { action: { label: 'Open', onClick: () => _nbOpenSaved(null, fileName, mime, url) } } : undefined);
     return true;
   } catch (e) {
     _nbLog('save file', e);
