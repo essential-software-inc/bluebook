@@ -6,23 +6,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>
-// [2026-12-16 19:48 | native-no-zoom] In the Android app the screens do not pinch-zoom or double-tap zoom, like an ordinary app. A browser keeps normal zoom. The note canvas has its own pinch (see canvasZoom), which is not page zoom and is unaffected.
+// [2026-12-16 19:48 | native-no-zoom] [2026-12-20 | app-zoom-setting] changed: in the Android app the screens do not pinch-zoom or double-tap zoom by default, like an ordinary app, but Settings > Accessibility > Pinch to zoom (appZoom, off by default) turns it on. A browser keeps normal zoom. The note canvas has its own pinch (see canvasZoom), which is not page zoom and is unaffected.
 (function () {
-  var done = false;
+  var BLOCK = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+  var FREE = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
+  var wired = false;
+  function isNative() {
+    try { return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)); } catch (e) { return false; }
+  }
+  function zoomOn() { // the settings helper is not there yet this early, so read the saved value directly
+    try { if (window._nbSt) return !!window._nbSt('appZoom'); return !!JSON.parse(localStorage.getItem('nb_settings_v1') || '{}').appZoom; } catch (e) { return false; }
+  }
   function apply() {
-    if (done) return;
-    var native = false;
-    try { native = !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)); } catch (e) {}
-    if (!native) return;
-    done = true;
+    if (!isNative()) return false;
     try {
       var m = document.querySelector('meta[name="viewport"]');
-      if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
-      document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+      if (m) m.setAttribute('content', zoomOn() ? FREE : BLOCK);
+      if (!wired) { wired = true; document.addEventListener('gesturestart', function (e) { if (!zoomOn()) e.preventDefault(); }, { passive: false }); }
     } catch (e) {}
+    return true;
   }
-  apply();
-  if (!done) document.addEventListener('DOMContentLoaded', apply); // the bridge can arrive a moment after the head
+  window._nbApplyZoom = apply; // the settings code calls this when the switch changes or settings reset
+  if (!apply()) document.addEventListener('DOMContentLoaded', apply); // the bridge can arrive a moment after the head
 })();
 </script>
 <script>
@@ -673,10 +678,15 @@ body.pink #account-body .rdlg-more-toggle {
 #_wptoast .toast-row {
   display: inline-flex;
   align-items: center;
-  white-space: nowrap
+  max-width: 100%
+}
+#_wptoast .toast-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere
 }
 /* Dismiss button on persistent toasts (the toast itself is the same dark pill in every theme) */
 #_wptoast .toast-ok {
+  flex: none;
   margin-left: .7rem;
   padding: .08rem .55rem;
   background: none;
@@ -1376,6 +1386,10 @@ body.pink #story-viewer-like-btn.is-liked,
 body:not(.night):not(.pink) #story-viewer-like-btn.is-liked {
   color: #e0245e
 }
+/* [2026-12-20 | like-count-neutral] the like count is text, not an icon: it keeps the theme's text colour (also when liked) and only the heart turns blue or red */
+body:not(.night):not(.pink) #story-viewer-like-btn .sv-like-n { color: #202122 }
+body.night #story-viewer-like-btn .sv-like-n { color: #fff }
+body.pink #story-viewer-like-btn .sv-like-n { color: #1a0a12 }
 
 #feed-search-wrap-inner,
 #st-search-wrap-inner,#msg-search-wrap-inner {
@@ -38049,7 +38063,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   // [2026-11-03 08:38 | floating-nav] [2026-11-04 17:52 | floating-nav] changed: Floating page arrows is on by default (floatPageNav: true). A phone that already saved the setting keeps its own choice.
   // [2026-11-24 13:45 | eye-care] Eye care is off by default (eyeCare: false).
   // [2026-12-06 06:23 | editor-page-bar] Editor page bar is on by default (edPageBar: true). A phone that already saved its settings gets the default for this one, because it was never saved.
-  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, edPdfBtn: true /* [2026-12-17 | pdf-export] */, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true, fullMsgs: false /* [2026-12-20 08:54 | full-messages] */ };
+  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, edPdfBtn: true /* [2026-12-17 | pdf-export] */, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true, fullMsgs: false /* [2026-12-20 08:54 | full-messages] */, appZoom: false /* [2026-12-20 | app-zoom-setting] */ };
   let S = null, lastPoll = 0;
   function load() {
     try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
@@ -38066,6 +38080,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
     document.body.classList.toggle('glass', glass);
     document.querySelectorAll('style[data-nb-glass]').forEach(el => { el.media = glass ? 'all' : 'not all'; });
     if (typeof window._nbSyncBars === 'function') window._nbSyncBars();
+    try { if (window._nbApplyZoom) window._nbApplyZoom(); } catch (e) {} // [2026-12-20 | app-zoom-setting]
   }
   // [2026-12-13 08:20 | toolbar-menu] sends the Block toolbar, Format toolbar and Editor page bar choices to the editor. Runs when a choice changes and when the editor says it is ready (nb-tb-ready); needs no storage.
   window._nbTbPush = function () {
@@ -38159,7 +38174,9 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'sw', k: 'reduceMotion', l: 'Reduce motion', s: 'Fewer animations and transitions. Starts on if your phone has animations turned off.' }]],
     // [2026-12-20 08:54 | full-messages] Kept on this phone. Off: long messages are short, with no Info button. On: the full words are in the message itself (showToast and the Preview message read it).
     ['Accessibility', [
-      { t: 'sw', k: 'fullMsgs', l: 'Show messages in full', s: 'Messages at the bottom of the screen, short and long, say everything in words and stay a little longer. Off keeps them short.' }]],
+      { t: 'sw', k: 'fullMsgs', l: 'Show messages in full', s: 'Messages at the bottom of the screen, short and long, say everything in words and stay a little longer. Off keeps them short.' },
+      // [2026-12-20 | app-zoom-setting] Android app only (a browser always zooms). Kept on this phone. Off by default.
+      { t: 'sw', k: 'appZoom', l: 'Pinch to zoom', s: 'Lets you pinch to zoom the app screens. Off keeps them fixed, like an ordinary app. Pinching to zoom inside a note works with this on or off.', show: () => { try { return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)); } catch (e) { return false; } } }]],
     ['Viewer', [
       // [2026-11-03 08:38 | floating-nav] Reader setting, kept on this phone. Sent to a published page with the arrows message (nb-nav float).
       { t: 'sw', k: 'floatPageNav', l: 'Floating page bar', s: 'Show a see-through bar at the bottom of a page, next to the comments button, with the previous and next arrows, the list button and, if the author allows copies, the + duplicate button. Off keeps them under the page. The bar fades away when you stop scrolling.' },
