@@ -33505,7 +33505,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (!swap && nbPdfOpts.outline === 'on') nbPdfKeepSoon(0);
   }
   // [2026-12-19 16:05 | pdf-outline] the Page outline setting. While it is on, the boxes are measured again a moment after the note changes (typing, blocks added, moved or resized) and after the sheet closes with a different size, orientation or margin. The observer is off while a measure runs, so the measure's own changes do not start another one.
-  var nbPdfKeep = { tim: 0, busy: false, again: false, obs: null, mode: null, raf: 0, warned: false, sig: '', pend: false }; // [2026-12-19 | pdf-snap-stale] pend: the note changed and the boxes have not been measured again yet, so the block ends in the plan may be old; a dragged break does not snap to them until it clears
+  var nbPdfKeep = { tim: 0, busy: false, again: false, obs: null, mode: null, raf: 0, warned: false, sig: '', pend: false, fails: 0 }; // [2026-12-19 | pdf-snap-stale] pend: the note changed and the boxes have not been measured again yet, so the block ends in the plan may be old; a dragged break does not snap to them until it clears
   // [2026-12-19 16:40 | pdf-outline] the boxes are moved at once, from the last measure and where the blocks are now, whenever the layout changes (a block moves or resizes, a picture loads, the toolbar goes away or comes back with Edit and Preview, and again as that settles). The slower measure that follows only corrects where a page really breaks.
   function nbPdfKeepNudge() {
     if (!nbPdfOut || nbPdfKeep.raf) return;
@@ -33525,28 +33525,47 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     clearTimeout(nbPdfKeep.tim);
     nbPdfKeep.tim = setTimeout(function() { nbPdfKeepRun(chk); }, ms);
   }
+  // [2026-12-20 | pdf-keep-boot] this script runs inside the note's own page (an iframe), so the splash and the launch sign-in are looked for in the app page around it, not in this document.
+  function nbPdfLaunching() {
+    try { var w = window.parent && window.parent !== window ? window.parent : window; return !!(w.document.getElementById('splash') || w._nbLaunchScreen); } catch (e) { return false; }
+  }
+  // [2026-12-20 | pdf-keep-hidden] a hidden page is waited for without a timer: the observer fires when the page gets a size again (its tab is shown) and the measure starts then. Without ResizeObserver it looks again every 2 s.
+  function nbPdfKeepWake(pg, chk) {
+    if (nbPdfKeep.ro) { nbPdfKeep.ro.disconnect(); nbPdfKeep.ro = null; }
+    if (!window.ResizeObserver) { nbPdfKeepSoon(2000, chk); return; }
+    nbPdfKeep.ro = new ResizeObserver(function() {
+      if (!pg.offsetWidth) return;
+      nbPdfKeep.ro.disconnect(); nbPdfKeep.ro = null;
+      nbPdfKeepSoon(300, chk);
+    });
+    nbPdfKeep.ro.observe(pg);
+  }
   function nbPdfKeepRun(chk) {
     var sig = nbPdfOpts.size + nbPdfOpts.orient + nbPdfOpts.margin, sh = typeof variantOverlay !== 'undefined' && variantOverlay && variantOverlay.classList.contains('img-pick-open');
     if (nbPdfOpts.outline !== 'on' || !document.getElementById('cv-canvas') || !document.querySelector('.cv-page')) {
       if (nbPdfKeep.obs) nbPdfKeep.obs.disconnect();
-      nbPdfKeep.again = false;
+      nbPdfKeep.again = false; nbPdfKeep.pend = false;
       if (nbPdfOut && nbPdfOut.keep) nbPdfOutlineOff(false, true);
       return;
     }
     if (sh) { nbPdfKeepSoon(600, chk); return; }
-    if (nbPdfOut && !nbPdfOut.keep) return;
-    if (chk && nbPdfOut && nbPdfOut.keep && nbPdfKeep.sig === sig) return;
+    if (!document.querySelector('.cv-page').offsetWidth) { nbPdfKeepWake(document.querySelector('.cv-page'), chk); return; } // [2026-12-20 | pdf-keep-hidden] the Write page is not on screen (launch on Library, another tab): nothing to box, so no measure
+    if (nbPdfLaunching()) { nbPdfKeepSoon(600, chk); return; } // [2026-12-20 | pdf-keep-boot] the saved Page outline setting restarts this at launch; wait until the splash and launch sign-in are gone, the app is still starting up behind them and the measure fails there
+    if (nbPdfOut && !nbPdfOut.keep) { nbPdfKeep.pend = false; return; } // [2026-12-20 | pdf-snap-stale] the sheet's own preview was measured when it opened and the note cannot change under it
+    if (chk && !nbPdfKeep.pend && nbPdfOut && nbPdfOut.keep && nbPdfKeep.sig === sig) return; // a timer set with chk replaces the pending one, so it must not skip a measure the note's change was waiting for
     if (nbPdfKeep.busy) { nbPdfKeep.again = true; return; }
     nbPdfKeep.busy = true; nbPdfKeep.sig = sig;
     if (nbPdfKeep.obs) nbPdfKeep.obs.disconnect();
     Promise.resolve().then(function() { return nbPdfPlan(nbPdfOpts); }).then(function(pl) {
       if (nbPdfOpts.outline !== 'on' || (nbPdfOut && !nbPdfOut.keep)) return;
-      nbPdfKeep.warned = false; nbPdfKeep.pend = nbPdfKeep.again;
+      nbPdfKeep.warned = false; nbPdfKeep.fails = 0; nbPdfKeep.pend = nbPdfKeep.again;
       if (nbPdfOut && nbPdfOut.keep) { nbPdfOut.plan = pl; nbPdfOutlineDraw(); } else nbPdfOutlineOn(pl, true);
     }).catch(function(err) {
       nbPdfKeep.sig = ''; nbPdfKeep.pend = false;
       if (nbPdfOut && nbPdfOut.keep) nbPdfOutlineOff(false, true);
-      if (!nbPdfKeep.warned) { nbPdfKeep.warned = true; nbEdToast(err && err.message === 'too long' ? 'That page is too long to show the page boxes' : 'Could not show the page boxes here' + nbPdfWhy(err)); }
+      // [2026-12-20 | pdf-keep-quiet] this runs by itself (at launch, after typing), so a failed measure is retried quietly (twice, 3 s apart) and never toasted; only the note being too long, which will not fix itself, is said once.
+      if (err && err.message === 'too long') { if (!nbPdfKeep.warned) { nbPdfKeep.warned = true; nbEdToast('That page is too long to show the page boxes'); } }
+      else if (++nbPdfKeep.fails <= 2) nbPdfKeepSoon(3000);
     }).then(function() {
       nbPdfKeep.busy = false;
       if (nbPdfOpts.outline !== 'on') return;
@@ -34857,7 +34876,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var pdfX = document.getElementById('cv-pdf-x');
     if (pdfX) pdfX.addEventListener('click', function() { nbPdfOutlineOff(true); revealFabs(); });
     window.nbPdfRevealFabs = revealFabs;
-    if (nbPdfOpts.outline === 'on') nbPdfKeepSoon(1200);
+    if (nbPdfOpts.outline === 'on') { var cv0 = document.getElementById('cv-canvas'); if (cv0 && !nbPdfBlockEnds(cv0, 0).length) nbPdfKeepWatch(); else nbPdfKeepSoon(1200); } // [2026-12-20 | pdf-keep-boot] an empty page at launch (the blank Write page) is not measured, only watched: the first block or typed text starts the measure
 
     // Idle fade: both FABs show on load, then slowly fade away together
     // after a moment of inactivity so they don't clutter the note. A
