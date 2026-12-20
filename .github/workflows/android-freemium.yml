@@ -213,6 +213,7 @@ jobs:
                       }
                   }, "NbBars");
                   getBridge().getWebView().addJavascriptInterface(new Object() {
+                      private final java.util.HashMap<String, android.net.Uri> nbSaved = new java.util.HashMap<String, android.net.Uri>();
                       @android.webkit.JavascriptInterface
                       public String saveToDownloads(final String path, final String name, final String mime) {
                           return nbSave(path, name, mime, "");
@@ -221,6 +222,20 @@ jobs:
                       @android.webkit.JavascriptInterface
                       public String saveToDownloadsIn(final String path, final String name, final String mime, final String folder) {
                           return nbSave(path, name, mime, folder);
+                      }
+                      @android.webkit.JavascriptInterface
+                      public String openFile(final String path, final String name, final String mime) {
+                          try {
+                              android.net.Uri u = nbSaved.get(name);
+                              if (u == null) return "ERR:nofile";
+                              android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+                              i.setDataAndType(u, "application/pdf".equals(mime) ? mime : "*/*");
+                              i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                              MainActivity.this.startActivity(i);
+                              return "OK";
+                          } catch (Exception e) {
+                              return "ERR:" + e.getMessage();
+                          }
                       }
                       private String nbSave(final String path, final String name, final String mime, final String folder) {
                           try {
@@ -262,6 +277,7 @@ jobs:
                               while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                               out.close();
                               in.close();
+                              nbSaved.put(name, u);
                               return "OK";
                           } catch (Exception e) {
                               return "ERR:" + e.getMessage();
