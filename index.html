@@ -3370,6 +3370,20 @@ html body #splash.nb-handoff.nb-handoff.nb-handoff::after { display: none !impor
   z-index: 1;
 }
 
+/* [2026-12-20 | splash-pdf-line] second line under the tagline, hung off it (so it fades and slides out with it) */
+#splash-tagline-pdf {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: .1rem;
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
 #splash-copyright, #account-screen-copyright {
   position: absolute;
   bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
@@ -4178,7 +4192,7 @@ body.pink .pub-pkg-btn { border-color: #f5c5d8; background: #fff0f6; color: #1a0
 body.pink .pub-pkg-btn .pub-pkg-price { color: #a5788e }
 body.pink .pub-pkg-btn.selected { border-color: #c8365e; background: #ffe0ec }
 
-.pub-pkg-btn:disabled { opacity: .6; cursor: default }
+.pub-pkg-btn:disabled { color: color-mix(in srgb, currentColor 45%, transparent); cursor: default }
 .pub-pkg-btn .pub-pkg-lock { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 500; line-height: 1.25; color: #6b6f7a }
 .pub-pkg-btn .pub-pkg-lock svg { vertical-align: -1px; margin-right: 3px }
 .pub-bal { display: flex; flex-direction: column; gap: .5rem; margin: .6rem 0 }
@@ -4250,7 +4264,7 @@ body.night #st-ads-card .ad-prog-row.met .ad-prog-bar > i { background: #4aa36a 
 .st-fund-grid { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem }
 .st-fund-btn { flex: 1 1 40%; min-width: 0; padding: .6rem .5rem; border-radius: 12px; border: 1px solid var(--st-line); background: var(--st-bg); color: var(--st-fg); font: inherit; font-size: .82rem; font-weight: 700; line-height: 1.35; text-align: center; cursor: pointer }
 .st-fund-btn small { display: block; font-weight: 400; color: var(--st-sub) }
-.st-fund-btn:disabled { opacity: .6; cursor: default }
+.st-fund-btn:disabled { color: color-mix(in srgb, var(--st-fg) 45%, transparent); cursor: default }
 #st-invite { color: var(--st-fg); font-size: .8rem }
 #st-invite .ad-prog-t { font-size: .85rem }
 #st-invite .ad-prog-s { color: var(--st-sub) }
@@ -5336,6 +5350,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
       '.nbl-b>button.nbl-ok{background:var(--okbg);border-color:var(--okbg);color:var(--okfg)}' +
       '.nbl-b>button.nbl-danger{background:var(--dng);border-color:var(--dng);color:#fff}' +
       '.nbl-b>button:disabled,.nbl-in:disabled,.nbl-sel:disabled{opacity:.55}' +
+      '.nbl-b>button:not(.nbl-ok):not(.nbl-danger):disabled{opacity:1;color:color-mix(in srgb,var(--secf) 45%,transparent)}' +
       '.nbl-link{display:block;margin:.9rem auto 0;background:none;border:0;color:var(--sub);font:inherit;font-size:.85rem;cursor:pointer;padding:.4rem .6rem}' +
       '@media (prefers-reduced-motion:reduce){.nbl,.nbl-card,.nbl-b>button{animation:none}}' +
       'body.nb-reduce-motion .nbl,body.nb-reduce-motion .nbl-card,body.nb-reduce-motion .nbl-b>button{animation:none}';
@@ -5800,7 +5815,7 @@ body.pink .nb-carousel-dot{background:#d796b0}
     </div>
     <div id="splash-name">Bluebook</div>
     <div id="splash-bar-wrap"><div id="splash-bar-fill"></div><div id="splash-bar-glow"></div></div>
-    <div id="splash-tagline">A Notepad</div>
+    <div id="splash-tagline">A Notepad<span id="splash-tagline-pdf">with PDF support</span></div>
   </div>
 
   <div id="splash-consideration">For your thoughts and considerations</div>
@@ -6402,7 +6417,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
   <button class="hdr-btn" id="editor-info-btn" aria-label="Guide" title="Guide" onclick="openEditorInfo()" style="display:none">
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7"/><line x1="9" y1="8" x2="9" y2="13"/><circle cx="9" cy="5.2" r="0.9" fill="currentColor" stroke="none"/></svg>
   </button>
-  <button class="hdr-btn" id="dark-btn" aria-label="Toggle theme" title="Toggle theme">
+  <button class="hdr-btn" id="dark-btn" aria-label="Change theme" title="Change theme">
     <svg id="icon-moon" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M15 10.5a6 6 0 0 1-7.5-7.5A6 6 0 1 0 15 10.5z"/>
     </svg>
@@ -6439,7 +6454,7 @@ window.nbStart3DMark = function (bgCanvas, iconCanvas, iconSvg, opts) {
   <button class="hdr-btn" id="nb-undo-btn" onclick="nbCanvasUndo()" aria-label="Undo" title="Undo" style="display:none" disabled>
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5A5.5 5.5 0 0 1 20 14.5v0A5.5 5.5 0 0 1 14.5 20H11"/></svg>
   </button>
-  <button class="hdr-btn" id="reader-infobar-btn" aria-label="Toggle info bar" title="Toggle info bar" onclick="toggleReaderInfoBar()" style="display:none">
+  <button class="hdr-btn" id="reader-infobar-btn" aria-label="Show or hide the info bar" title="Show or hide the info bar" onclick="toggleReaderInfoBar()" style="display:none">
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
       <rect x="2" y="2" width="14" height="14" rx="1.5" stroke="currentColor" stroke-width="2"/>
       <rect x="2" y="11.5" width="14" height="4.5" fill="currentColor" id="reader-infobar-strip" style="display:none"/>
@@ -9492,17 +9507,20 @@ const _NB_NOTE_UI_STATE_SCRIPT = `<script data-noteinfra="1">(function(){
   // observer and marking the note dirty just from scrolling. Skip a
   // mutation batch that's made up entirely of changes inside those two
   // buttons; report as usual the moment anything else changes too.
+  // [2026-12-19 18:09 | change-watch] everything the editor puts on the page that is not the note: the same things the snapshot leaves out (marked data-noteinfra, helpers, drafts, dialogs) plus the ones that are recognised by name: the idle-fade buttons and page bar, the sheets, the drag drop slot and guides, the resize badge, the toast, the page outline and its red line. A change inside any of them, or adding or removing one, is not an edit.
+  var _nbNonContent = '[data-noteinfra],[data-wyd-helper],[data-st-draft],[role="dialog"],[role="alertdialog"],[aria-modal="true"],#cv-fab,#cv-bg-fab,#cv-pdf-fab,#cv-pdf-x,#cv-pdf-outline,.cv-pdf-guide,#cv-pbar,#cv-pfind,#nb-tt-ghosts,#_wptoast,.img-pick-overlay,.blk-resize-badge,.cv-classic-drop-slot,.cv-classic-guide,.blk-aud-live,.blk-nv-sres,.nb-dlg.nb-live';
   new MutationObserver(function(muts){
     for (var i = 0; i < muts.length; i++) {
       var t = muts[i].target;
       var te = t && t.nodeType === 3 ? t.parentNode : t; // text inside a ticking countdown or counting number is not an edit
       if (te && te.closest && te.closest('.blk-cd-n,.blk-cu-n')) continue;
-      if (t && t.closest && t.closest('#cv-fab,#cv-bg-fab,#cv-pdf-fab,#cv-pdf-x,#cv-pdf-outline,#cv-pbar,#cv-pfind,#nb-tt-ghosts,.blk-aud-live,.blk-nv-sres,.nb-dlg.nb-live')) continue;
-      if (muts[i].type === 'childList') { var _ns = [].slice.call(muts[i].addedNodes).concat([].slice.call(muts[i].removedNodes)); if (_ns.length && _ns.every(function(n){ return n.nodeType === 1 && n.classList.contains('nb-dlg') && n.classList.contains('nb-live'); })) continue; }
+      if (te && te.closest && te.closest(_nbNonContent)) continue;
+      // [2026-12-19 18:09 | change-watch] adding or removing any of the things in _nbNonContent (or a note dialog) is not an edit. This includes the page outline and its red line (pdf-breaks).
+      if (muts[i].type === 'childList') { var _ns = [].slice.call(muts[i].addedNodes).concat([].slice.call(muts[i].removedNodes)); if (_ns.length && _ns.every(function(n){ return n.nodeType === 1 && ((n.classList.contains('nb-dlg') && n.classList.contains('nb-live')) || (n.matches && n.matches(_nbNonContent))); })) continue; }
       // .blk-chrome is the block's temporary 'icons showing' look (never saved): toggling it is not an edit.
       if (muts[i].type === 'attributes' && muts[i].attributeName === 'class' && t && t.classList) {
-        var oldCls = (muts[i].oldValue || '').split(' ').filter(function(c){ return c && c !== 'blk-chrome'; }).join(' ');
-        var newCls = (t.getAttribute('class') || '').split(' ').filter(function(c){ return c && c !== 'blk-chrome'; }).join(' ');
+        var oldCls = (muts[i].oldValue || '').split(' ').filter(function(c){ return c && c !== 'blk-chrome' && c !== 'cv-pdf-outlining' && c !== 'cv-preview'; }).join(' ');
+        var newCls = (t.getAttribute('class') || '').split(' ').filter(function(c){ return c && c !== 'blk-chrome' && c !== 'cv-pdf-outlining' && c !== 'cv-preview'; }).join(' ');
         if (oldCls === newCls) continue;
       }
       report(false);
@@ -12474,8 +12492,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 [data-pdf-go][aria-busy="true"],[data-pdf-prev][aria-busy="true"]{flex:1 0 auto !important;white-space:nowrap;padding:.6rem 1rem;font-variant-numeric:tabular-nums}
 [data-pdf-go]:disabled,[data-pdf-prev]:disabled{cursor:default}
 [data-pdf-go].nb-morphing,[data-pdf-prev].nb-morphing{overflow:hidden;white-space:nowrap !important}
-[data-pdf-prev]:disabled{opacity:.45;pointer-events:none}
-[data-pdf-prev][aria-busy="true"]:disabled{opacity:.6}
+[data-pdf-prev]:disabled{background:#f3f3f0;color:#a3a39d !important;border-color:#e5e5e0 !important;pointer-events:none}
 /* [2026-12-17 23:37 | pdf-progress] progress on the PDF sheet: a bar, the stage, and which page and sheet it is on. */
 .nb-pdf-prog{margin:0 0 .6rem}
 .nb-pdf-prog[hidden],.nb-pdf-sub[hidden]{display:none}
@@ -12961,6 +12978,14 @@ html[data-nb-theme="night"] .cv-pdf-pg{border-color:#e8e8e8}
 html[data-nb-theme="night"] #cv-pdf-outline:not(.cv-pdf-keep) .cv-pdf-pg{background:rgba(232,232,232,.06)}
 html[data-nb-theme="night"] #cv-pdf-outline:not(.cv-pdf-keep) .cv-pdf-pg:nth-child(even){background:rgba(232,232,232,.12)}
 html[data-nb-theme="night"] .cv-pdf-pg span{background:#e8e8e8;color:#1c1c1e}
+/* [2026-12-19 17:37 | pdf-breaks] the round handle on the bottom edge of a page box: drag it up or down to move the break. */
+.cv-pdf-guide-content{background:#30a46c!important}
+.cv-pdf-guide{position:absolute;height:2px;background:#e5484d;box-shadow:0 0 0 1px rgba(255,255,255,.7);border-radius:1px;pointer-events:none;z-index:19}
+.cv-pdf-grab{position:absolute;right:10px;bottom:-17px;width:54px;height:34px;box-sizing:border-box;border-radius:999px;background:#5b5bd6;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;cursor:ns-resize;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+html[data-nb-theme="night"] .cv-pdf-grab{background:#e8e8e8;color:#1c1c1e}
+/* [2026-12-19 18:12 | pdf-handle-a11y] keyboard focus on the handle: a dark ring with a white edge (light), a white ring (Night, no blue). */
+.cv-pdf-grab:focus-visible{outline:3px solid #1c1c1e;outline-offset:3px;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.25)}
+html[data-nb-theme="night"] .cv-pdf-grab:focus-visible{outline-color:#fff;box-shadow:0 0 0 2px #1c1c1e}
 .cv-fab.cv-fab-hidden,.cv-pdf-fab.cv-fab-hidden{opacity:0;transform:scale(.85);pointer-events:none}
 /* Left-side counterpart to .cv-fab (preview toggle) — same size,
    shadow, and idle-fade behavior (see revealFabs() in the script
@@ -12991,7 +13016,8 @@ html[data-nb-theme="night"] .cv-pdf-pg span{background:#e8e8e8;color:#1c1c1e}
 .cv-pf-in:focus{border-color:#5b5bd6}
 .cv-pf-n{flex:none;padding:0 .35rem;text-align:center;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cv-pf-n[data-none]{color:rgba(28,28,26,.6)}
-.cv-pf-b:disabled,.cv-pf-t:disabled{opacity:.35;cursor:default}
+.cv-pf-b:disabled{opacity:.35;cursor:default}
+.cv-pf-t:disabled{color:color-mix(in srgb,currentColor 40%,transparent);cursor:default}
 .cv-pf-t{height:34px;flex:1;padding:0 .8rem;border:1px solid rgba(28,28,26,.14);border-radius:999px;background:transparent;color:inherit;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cv-pf-t:hover:not(:disabled),.cv-pf-t:active:not(:disabled){color:#5b5bd6;border-color:#c9c9f5}
 ::highlight(cv-find){background-color:rgba(255,214,10,.5);color:inherit}
@@ -14133,7 +14159,12 @@ html[data-nb-glass="1"] .blk[data-tb-st="line"] .blk-tb-i{background:transparent
 .dz-input[type="date"]::-webkit-calendar-picker-indicator,.dz-input[type="time"]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 .dz-action{width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem .9rem;border:1px solid #e5e5e0;border-radius:10px;background:#fafaf8;color:#2c2c29;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:border-color .12s,background .12s}
 .dz-action:hover,.dz-action:active{border-color:#c9c9f5;background:#f5f5fd}
-.dz-action:disabled{opacity:.7;cursor:progress}
+/* [2026-12-19 18:40 | disabled-look] a disabled button keeps its fill and border and only the words go grey. Fading the whole button (opacity) made the pale fill and border vanish and left what looked like plain text. */
+.dz-action:disabled{background:#f3f3f0;border-color:#e5e5e0;color:#a3a39d;cursor:progress}
+/* [2026-12-19 18:26 | pdf-reset] the hidden attribute lost to display:flex above, so a button meant to be hidden (Reset where pages end) always showed. */
+.dz-action[hidden]{display:none}
+/* [2026-12-19 18:28 | pdf-reset] Reset where pages end stays on the sheet, dimmed, until a page end has been moved. */
+.dz-action[data-pdf-resetbr]:disabled{cursor:default}
 .dz-hint{font-size:.72rem;color:#8f8f89;line-height:1.4;margin:0}
 .dz-icons{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
 .dz-ico{aspect-ratio:1/1;border:1px solid #e5e5e0;border-radius:10px;background:#fafaf8;color:#4a4a45;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:border-color .12s,background .12s}
@@ -15323,7 +15354,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   </div>
   </div>
 
-  <button class="cv-fab" id="cv-fab" type="button" aria-label="Toggle preview mode"></button>
+  <button class="cv-fab" id="cv-fab" type="button" aria-label="Switch between editing and preview"></button>
   <button class="cv-pdf-fab" id="cv-pdf-fab" type="button" aria-label="Export as PDF" title="Export as PDF" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="M9.5 14.5 12 17l2.5-2.5"/></svg></button>
   <button class="cv-pdf-x" id="cv-pdf-x" type="button" aria-label="Close page preview" title="Close page preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="cv-bg-fab" id="cv-bg-fab" type="button" aria-label="Canvas background colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11c0 3.87-3.13 8-7 8s-7-2.13-7-8a7 7 0 0 1 14 0Z"/><circle cx="12" cy="11" r="3"/></svg></button>
@@ -15453,6 +15484,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         ta.value = text;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
+        ta.setAttribute('data-noteinfra', '1');
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
@@ -16508,6 +16540,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (!on) return;
     var box = document.createElement('div'), lines = [], t0 = Date.now(), last = '';
     box.style.cssText = 'position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483647;max-height:38vh;overflow:hidden;background:rgba(0,0,0,.82);color:#9f9;font:10px/1.25 monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';
+    box.setAttribute('data-noteinfra', '1');
     document.body.appendChild(box);
     nbNavStick._dbg = function(bars, m) {
       var b = bars && bars[0]; b = b && b.b ? b.b : b;
@@ -18315,7 +18348,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // sitting there. Toast lives on the parent, same as wireMedia's.
   function _rejectedLink(raw, err) {
     // Plain-language toast only; the technical reason goes to the console.
-    var msg = "Couldn't recognize that link";
+    var msg = "Couldn't recognise that link";
     if (err) {
       try { console.warn('Short link failed:', err.message || err); } catch (e) {}
       msg = (typeof navigator !== 'undefined' && navigator.onLine === false)
@@ -20733,6 +20766,123 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      4. WHEN IT DOES NOT WORK
         DEVELOPER_ERROR: the Android client's package or SHA-1. Sign-in works on the phone but the Worker refuses it: the Web client id is missing from
         GOOGLE_CLIENT_IDS, or the app and capacitor.config.pro.json hold different ids.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 18:40 | disabled-look] | topics: disabled-look | AI: Claude (chat) | Disabled buttons that looked like plain text
+       Work done
+         Cause: the disabled look was opacity only. On a button with a pale fill and a thin border that fades both out and leaves just the words. Now the fill and border stay and the words go grey (no opacity): .dz-action:disabled (so Reset where pages end and every other .dz-action), the Preview button on the PDF sheet ([data-pdf-prev], also while it is busy), and the outlined pill .cv-pf-t (words fade with color-mix so it follows Night and Pink).
+         Same fix, found on a second pass over every :disabled rule: .pub-pkg-btn (page size packages), .st-fund-btn (Settings) and the plain (not green, not red) buttons of the in-app dialogs (.nbl-b>button). Their words go grey with colour-mix from their own theme colours; fill and border stay.
+         Left as they were: filled buttons (still a coloured shape when faded: .img-pick-use, .bkp-btn, .nbl-ok, .nbl-danger), icon buttons with no border or fill (.hdr-btn, .acct-sync-btn, .md-selb, .cv-pf-b, .nb-find-b), the round tinted .lg-find-btn, the 2 px outlined .blk-py-a, and text fields (.blk-tb-i).
+       Untested
+         Not run in the app. Check Reset where pages end with nothing moved, in Light, Night and Pink: it should look like a greyed button, not text. Also the Preview button while it works.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 18:38 | pdf-drag-steady] | topics: pdf-drag-steady | AI: Claude (chat) | Page end handle and the red line fidgeting
+       Work done
+         The drag used to narrow down from the last place that worked. Whether a place fits (same number of pages) is not smooth, so it stopped at one point, and a little further on a place fit again: the line jumped past where it had stopped, and letting go landed there. Also the red line was switched off whenever it was held back.
+         nbPdfBreakMover now works out the place from the finger alone: the place under the finger if it fits, else the nearest place that fits (samples across the range, then the edge narrowed). The same finger position always gives the same result. A snap to a block end is used only if that place fits. The red line shows only on a snap.
+       Untested
+         Not run in the app. Check: drag a page end down past where it used to stop and back: the line follows without jumping and lifting the finger leaves it where it was; the red line shows on a snap to a block end only; the arrow keys still move it.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 18:26 | pdf-reset] | topics: pdf-reset | AI: Claude (chat) | Reset where pages end button
+       Work done
+         Always showed: .dz-action sets display:flex, which beat the hidden attribute. Added .dz-action[hidden]{display:none}. Then changed to disabled (dimmed) instead of hidden so people can see the button exists: disabled attribute in the markup, showRb sets .disabled. It also now counts only this note's moved page ends (before, any saved note made it show).
+         Placement: centred under the Page outline hint, like the lines above it.
+         Feedback: it clears only this note's moved page ends, shows the toast "Page ends reset", dims itself again and puts focus back on the Page outline choice (focus used to fall to the page).
+       Untested
+         Not run in the app. Check: button dimmed until a page end is moved; works after; click resets the boxes and shows the toast; button dimmed again; another note's moves untouched.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 18:18 | tidy-up] | topics: tidy-up | AI: Claude (chat) | Open items after the page end handle work
+       Work done
+         Moved page ends are kept on this device (nbPdfMan saved in localStorage nb-pdf-ends, with a fingerprint of the measured note: total height and block count). After a reload they are used only if the fingerprint still matches; otherwise dropped. Reset where pages end clears the saved copy too. Max 40 kept.
+         nbCopyText's temporary textarea is marked data-noteinfra (the change watcher ignores it). The other copy helpers are in published page code or the comments page, not the editor, and were left.
+         PDF progress: the second line reads "Note page 1 of 2" so it is not confused with "Making PDF page i of n".
+         Wording: "recognize" to "recognise", "Toggle theme / info bar / preview mode" to plain labels, "Couldn't fetch the published copy" to "get".
+       Checked, nothing to change: US spellings and technical words in toasts, labels, placeholders and titles across the app. "Sync" and "Sign in" left as people know them.
+       Untested
+         Not run in the app. Check: move a page end, reload, Page outline on: the move is still there; change the note, reload: pages flow by themselves; Reset where pages end.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 18:12 | pdf-handle-a11y] | topics: pdf-handle-a11y | AI: Claude (chat) | Page break handle usable by keyboard and screen reader
+       Work done
+         The round handle (.cv-pdf-grab) on a page box is now role=slider with tabindex 0, aria-label "Move where page N ends", aria-valuenow (percent down the note) and aria-valuetext, set in nbPdfOutlineDraw. Arrow keys move the break one step (2 percent of a sheet), Page Up and Page Down five steps (nbPdfGrabKey). The outline is now a role=group labelled Where pages end instead of aria-hidden (the old aria-hidden hid the handles); the "Page i of n" label inside a box is aria-hidden. Visible focus ring on the handle, light and Night (no blue).
+         The drag logic was split out unchanged into nbPdfBreakMover(out, ci, noSnap), used by the drag and the keys; the keys pass noSnap so a step does not stick on a block end. Toast and sheet hint now mention the arrow keys.
+       Untested
+         Not run in the app. Check: Page outline on, Tab to a handle, Arrow Up and Down move the break and the pages redraw with focus kept; the last page has no handle; drag still snaps and shows the red line; Escape in Preview still closes it; a screen reader reads name and value.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 18:09 | change-watch] | topics: change-watch | AI: Claude (chat) | What the note's change watcher should ignore
+       Work done
+         Checked every thing the editor adds to the note's page and takes away again. Rule used: if the snapshot leaves it out, it is not content. The watcher (MutationObserver on documentElement, report(false)) now has one list, _nbNonContent, and ignores a change inside any of them and adding or removing any of them. The list is the old one plus: anything marked data-noteinfra, data-wyd-helper or data-st-draft, any dialog (role dialog or alertdialog, aria-modal), the sheets (.img-pick-overlay), the resize badge (.blk-resize-badge), the drag drop slot and guides (.cv-classic-drop-slot, .cv-classic-guide) and the toast (#_wptoast). The body class cv-pdf-outlining is skipped like blk-chrome.
+         Marked data-noteinfra (so the snapshot and the watcher already agreed they are not content): the hidden frame the PDF measure uses, the link the PDF save clicks, and the textarea used for copying.
+       Found
+         Decided: Preview (the .cv-page class cv-preview, Edit and Preview) is a view switch, never saved, so it is not an edit: skipped in the class filter like blk-chrome. The nvdebug log box (only with ?nvdebug) is marked data-noteinfra.
+       Untested
+         Not run in the app. Check: open a note and do each of these without editing, and the note should not show as edited: open and close a sheet, drag a block and put it back where it was, resize a block and put it back, show a toast, Preview the PDF pages, Export PDF. Then make a real edit and check it still counts.
+         Worker not touched; 4A not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 17:57 | pdf-breaks] | topics: pdf-breaks | AI: Claude (chat) | Page outline and red line no longer count as an edit
+       Work done
+         The note's change watcher (the MutationObserver on documentElement that calls report(false)) now ignores the page outline (#cv-pdf-outline) and the red line (.cv-pdf-guide) being added to or removed from the page. Before, showing the outline (or the red line while dragging a break) marked the note as changed. Changes inside either were already ignored for the outline; the red line is now in that list too.
+       Untested
+         Not run in the app. Check: open a note, turn Page outline on, drag a break and close it: the note should not show as edited or ask to save.
+         Worker not touched; 4A not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 17:57 | pdf-breaks] | topics: pdf-breaks | AI: Claude (chat) | Red snap line was missing in Edit mode
+       Work done
+         The red line copied the outline's clip-path (inset from the bottom edge of the toolbar). That clip is measured from the top of the element it is on: right for the page-tall outline, but it cut away the whole 2 px line whenever the toolbar was showing, so the line only appeared in Preview (no toolbar). nbPdfOutlineDraw now hides the line only while it is above the toolbar's bottom edge and sets no clip-path on it.
+       Found
+         Adding the guide and the outline to the body is seen by the note's own change watcher (the one that reports an edit) as a change to the page. Not changed here; the outline already did this before the guide.
+       Untested
+         Not run in the app. Check the red line in Edit and in Preview, with the page scrolled so the line is under the toolbar (it should hide), and in Night.
+         Worker not touched; 4A not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 17:49 | pdf-breaks] | topics: pdf-breaks | AI: Claude (chat) | Cause of the extra page when dragging a break, fixed in the layout
+       Work done
+         Cause: after a moved break, the pages below were laid out with the usual rule (pulled back to a block end, down to under half full), which can need one more page than before even though the content fits. nbPdfCutsFit now tries fuller pages (70, 85, 95, 100 percent) after the last moved break until the count is no higher than with no moved breaks. The outline (nbPdfPlan), the drag and the export (nbPdfPlanPage) all use it, so they agree.
+         The drag also lets go of the breaks set below the one being dragged when they no longer fit, so they do not hold pages short. The same-page-count stop in nbPdfGrabStart stays, but it now only holds when the pages below are completely full.
+       Untested
+         Not run in the app. Check: drag a break up on a note whose last page is nearly full (should flow, no new page, until the pages below are really full), drag after moving several breaks, export matches the boxes.
+         Worker not touched; 4A not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 17:47 | pdf-breaks] | topics: pdf-breaks | AI: Claude (chat) | Dragging a page break no longer adds a page; red snap line
+       Work done
+         Dragging a break could push the last page over its limit and a new page appeared below. nbPdfGrabStart now keeps the number of pages the same while dragging: if the pointer goes where a page would be added or lost, the break stops at the furthest place that keeps the count (found by halving the distance, 10 steps).
+         The break now snaps (about 10 px) to a block end and to the longest the page may be (page above plus the sheet height), and a red line (.cv-pdf-guide, same red and white edge as the block-drag screen-edge guide, .cv-classic-guide-screen) shows across the page while it is snapped. The line is a child of the body, not of the outline, so it does not shift the boxes' odd and even tint.
+       Important details
+         Rejected: a guide inside #cv-pdf-outline (the boxes are found by position there and the tint uses nth-child). A side effect of the same-count rule: a break cannot be moved where the pages below would need one more page, even by a small amount; Reset page breaks and the sheet's size and margin are the ways round that.
+       Untested
+         Not run in the app. Check: drag the break between the last two pages up (it should stop, no new page), drag a middle break both ways, the red line appears and goes when you move off it, snapping near a block end and at the full-page line, Night theme.
+         Worker not touched; 4A not needed.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-19 [2026-12-19 17:37 | pdf-breaks] | topics: pdf-breaks | AI: Claude (chat) | Drag the page breaks on the page outline
+       Work done
+         Every page box in the outline (Preview, and Page outline: Show on my note) has a round handle on its bottom edge, except the last page. Dragging it moves where that page ends and the next starts (nbPdfGrabStart, handle .cv-pdf-grab, drawn in nbPdfOutlineDraw). It pulls to a block end within about 8 px of the finger, never makes the page shorter than a small minimum (a tenth of the sheet, at least 30 px) and never taller than the sheet (H, the page height inside the margins). Breaks above stay as they are; breaks the person set below are kept (and pushed if they no longer fit); the rest flow by themselves.
+         nbPdfCuts(total, ends, H, man) takes the moved breaks first. nbPdfPlan (outline) and nbPdfPlanPage (export, now given the page id) both read nbPdfMan, so the PDF breaks where the boxes show. The plan also returns total and H.
+         Reset where pages end (was Reset page breaks): a text button on the sheet under Page outline, shown only while a break has been moved. The outline hint and the Preview toast now mention the handle.
+       Important details
+         nbPdfMan is kept in memory only, per note title and page (nbPdfManKey): it is gone after a reload, and two notes with the same title share it. It was not saved with the note because a break is a position in the measured page and goes stale when the note changes; Reset page breaks is the way back. Handles are touch and mouse only (no keyboard way to move a break yet).
+       Untested
+         Not run in the app. Check: drag on the phone in Preview and in Show on my note, the last page grows or shrinks and a new page appears or goes, a break near the top or bottom, a page taller than the sheet is never made, export gives the same pages as the boxes, two note pages, Reset page breaks, Night theme. Pink theme has no handle colour of its own (the outline has none either).
+         Write guide and About unchanged. Worker not touched; nothing collected or kept, so WORK LOG GUIDE 4A is not needed.
      ===================================================================== */
 
   /* =====================================================================
@@ -32712,6 +32862,29 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     for (q = 0; q < els.length; q++) { c = win.getComputedStyle(els[q]).backgroundColor; m = String(c).match(/[0-9.]+/g) || []; if (m.length >= 3 && !(m.length > 3 && +m[3] === 0)) return c; }
     return win.getComputedStyle(doc.body).backgroundColor;
   }
+  // [2026-12-19 | pdf-block-ends] where a page may end: the bottoms of the note's blocks, read the same way for the measured copy and for the note on screen (so the two lists line up one for one). Left out: things the editor adds (guides, drop slots, anything noteinfra), text blocks with nothing written (their box is only empty room, e.g. the Write something placeholder), and a bottom that falls inside another block (side by side in the Classic layout, a shorter block ends in the middle of its taller neighbour, so a page cut there would slice through it). Bottoms within 1 px of each other count once, top to bottom.
+  function nbPdfBlockEnds(cv, sy) {
+    var rs = [], out = [], i, j, e, inside;
+    Array.prototype.forEach.call(cv.children, function(b) {
+      var r, ty, txt;
+      if (b.matches && b.matches('[data-noteinfra],.cv-classic-guide,.cv-classic-drop-slot')) return;
+      r = b.getBoundingClientRect();
+      if (!(r.height > 0)) return;
+      ty = b.getAttribute('data-type');
+      if (ty === 'text' || ty === 'heading' || ty === 'subheading' || ty === 'quote' || ty === 'code') {
+        txt = (b.textContent || '').replace(/[\s\u200b\ufeff]+/g, '');
+        if (!txt && !b.querySelector('img,video,canvas,svg,iframe,hr,table')) return;
+      }
+      rs.push({ a: r.top + sy, b: r.bottom + sy });
+    });
+    rs.sort(function(p1, p2) { return p1.b - p2.b; });
+    for (i = 0; i < rs.length; i++) {
+      e = rs[i].b; inside = false;
+      for (j = 0; j < rs.length; j++) if (j !== i && rs[j].a < e - 1 && rs[j].b > e + 1) { inside = true; break; }
+      if (!inside && (!out.length || e - out[out.length - 1] > 1)) out.push(e);
+    }
+    return out;
+  }
   // [2026-12-17 23:37 | pdf-text] changed: the frame is as tall as one sheet of paper (vh), the same height the picture is drawn at. Before it was 800px here and the height of each cut when drawn, so a block sized in vh (a tall banner, a full screen block) came out a different height and every word below it landed on the wrong sheet.
   function nbPdfMeasure(d, colW, vh) {
     return new Promise(function(resolve, reject) {
@@ -32736,7 +32909,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
               var win = doc.defaultView;
               if (!win) { finish(reject, new Error('measure')); return; }
               var br = doc.body.getBoundingClientRect(), cv = doc.getElementById('cv-canvas') || doc.querySelector('.cv-canvas'), ends = [], bg = nbPdfPageColour(doc, win), nums;
-              if (cv) Array.prototype.forEach.call(cv.children, function(b) { var r = b.getBoundingClientRect(); if (r.height > 0) ends.push(r.bottom); });
+              if (cv) ends = nbPdfBlockEnds(cv, 0);
               nums = String(bg).match(/[0-9.]+/g) || [];
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = win.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) nums = [255, 255, 255];
@@ -32747,21 +32920,71 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       };
       // [2026-12-17 23:37 | pdf-text] the frame has no scroll bar of its own: a bar takes room from the page, so the page laid out narrower here than it is drawn and every word sat a little off.
       fr.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML.replace('<head>', '<head><style>html{overflow:hidden!important}</style>');
+      fr.setAttribute('data-noteinfra', '1');
       document.body.appendChild(fr);
       setTimeout(function() { finish(reject, new Error('measure timeout')); }, 20000);
     });
   }
   // Where each PDF page starts: as far down as fits, pulled back to the end of the last block that fits (unless that would leave the page under half full).
-  function nbPdfCuts(total, ends, H) {
-    var cuts = [0], y = 0, best, limit;
+  // [2026-12-19 17:37 | pdf-breaks] changed: nbPdfCuts takes man, the page breaks the person dragged into place (y positions in the measured page, top to bottom). They are used first; each one is kept at least a little way below the one before and never further than one sheet's height from it, so no page is ever taller than the sheet. The rest of the page is cut as before.
+  function nbPdfCuts(total, ends, H, man, f) {
+    var cuts = [0], y = 0, best, limit, i, c, mn = Math.max(30, H * 0.1);
+    if (!f) f = 0.45;
+    if (man) for (i = 0; i < man.length; i++) {
+      c = Math.min(man[i], y + H);
+      if (c < y + mn) c = y + mn;
+      if (c > total - mn) break;
+      y = c; cuts.push(y);
+    }
     while (y + H < total - 1) {
       limit = y + H; best = 0;
-      ends.forEach(function(e) { if (e <= limit + 0.5 && e > y + H * 0.45 && e > best) best = e; });
+      ends.forEach(function(e) { if (e <= limit + 0.5 && e > y + H * f && e > best) best = e; });
       y = best > 0 ? best : limit;
       cuts.push(y);
     }
     cuts.push(total);
     return cuts;
+  }
+  // [2026-12-19 17:37 | pdf-breaks] the page breaks the person moved, kept for this session per note title and page (nbPdfManKey). Reset page breaks on the PDF sheet clears them.
+  var nbPdfMan = {};
+  // [2026-12-19 18:18 | tidy-up] moved page ends are also kept on this device (localStorage nb-pdf-ends) with a fingerprint of the note's measured size (nbPdfManSigOf). After a reload a saved set is used only while the fingerprint still matches, so a note that has changed since flows by itself again. Entries made this session are kept as before. At most 40 are kept.
+  var nbPdfManSigs = {}, nbPdfManLoaded = {};
+  function nbPdfManSigOf(m) { return Math.round(m.total) + '/' + m.ends.length; }
+  function nbPdfManSave() {
+    try {
+      var o = {}, ks = Object.keys(nbPdfMan).slice(-40);
+      ks.forEach(function(k) { if (nbPdfManSigs[k] !== undefined) o[k] = { man: nbPdfMan[k], sig: nbPdfManSigs[k] }; });
+      localStorage.setItem('nb-pdf-ends', JSON.stringify(o));
+    } catch (e) {}
+  }
+  (function() {
+    try {
+      var st = JSON.parse(localStorage.getItem('nb-pdf-ends') || '{}');
+      Object.keys(st).forEach(function(k) {
+        var e = st[k];
+        if (e && Array.isArray(e.man) && e.man.length && e.man.every(function(v) { return typeof v === 'number' && isFinite(v); })) { nbPdfMan[k] = e.man; nbPdfManSigs[k] = String(e.sig); nbPdfManLoaded[k] = String(e.sig); }
+      });
+    } catch (e) {}
+  })();
+  function nbPdfManFor(key, m) {
+    if (nbPdfManLoaded[key] !== undefined) {
+      if (nbPdfManLoaded[key] !== nbPdfManSigOf(m)) { delete nbPdfMan[key]; delete nbPdfManSigs[key]; nbPdfManSave(); }
+      delete nbPdfManLoaded[key];
+    }
+    return nbPdfMan[key];
+  }
+  // [2026-12-19 17:49 | pdf-breaks] the pages below a moved break are laid out again. With the usual rule (each page is pulled back to the end of a block, down to under half full) they can need one more page than the page had before, although the content would fit. So when the count is higher than without moved breaks, the pages after the last moved break are filled further each time (70, 85, 95, then 100 percent of the sheet), and the first layout that needs no extra page is used. The outline and the export both call this, so they stay the same.
+  function nbPdfCutsFit(total, ends, H, man) {
+    var c = nbPdfCuts(total, ends, H, man), base, fs = [0.7, 0.85, 0.95, 1], i;
+    if (!man || !man.length) return c;
+    base = nbPdfCuts(total, ends, H).length;
+    for (i = 0; i < fs.length && c.length > base; i++) c = nbPdfCuts(total, ends, H, man, fs[i]);
+    return c;
+  }
+  function nbPdfManKey(pid) {
+    var t = '';
+    try { if (window.parent && window.parent.nbCurrentNoteTitle) t = String(window.parent.nbCurrentNoteTitle()); } catch (e) {}
+    return t + '|' + (pid || nbPdfPageList().cur);
   }
   // [2026-12-17 23:37 | pdf-text] changed: vh is the height of one sheet (what the frame was measured at). The picture is drawn that tall from y0 and the canvas keeps the top h of it, so viewport units mean the same thing here as when the words were measured.
   function nbPdfPage(xml, d, colW, total, y0, h, pxW, pxH, rgb, vh) {
@@ -33015,12 +33238,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     return { cur: cur, ids: ids };
   }
   // [2026-12-17 23:37 | pdf-progress] lays out one page of the note in the hidden frame and works out where each sheet of paper ends. Nothing is drawn here, so every page can be checked before the first sheet is drawn and the sheet can say how many sheets there will be.
-  function nbPdfPlanPage(o, c, css) {
+  function nbPdfPlanPage(o, c, css, pid) {
     var g = nbPdfGeom(o), cwPt = g.wPt - 2 * g.mPt, chPt = g.hPt - 2 * g.mPt;
     if (cwPt < 100 || chPt < 100) return Promise.reject(new Error('margins'));
     var colW = nbPdfColW(), k = cwPt / colW, H = chPt / k;
     return nbPdfMeasure(nbPdfDoc(c, o, colW, css), colW, H).then(function(m) {
-      var cuts = nbPdfCuts(m.total, m.ends, H);
+      var cuts = nbPdfCutsFit(m.total, m.ends, H, nbPdfManFor(nbPdfManKey(pid), m));
       if (cuts.length - 1 > 150) throw new Error('too long');
       return { c: c, m: m, cuts: cuts, n: cuts.length - 1, k: k, colW: colW, cwPt: cwPt, H: H };
     });
@@ -33049,7 +33272,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         return p.then(function() {
           if (cancelled()) throw new Error('cancelled');
           progress({ stage: 'measure', pg: j + 1, pgN: list.length });
-          return nbPdfPlanPage(o, c, css).then(function(pp) { plans.push(pp); total += pp.n; });
+          return nbPdfPlanPage(o, c, css, ids[j]).then(function(pp) { plans.push(pp); total += pp.n; });
         });
       }, Promise.resolve());
     }).then(function() {
@@ -33094,9 +33317,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     return cp.then(function(c) {
       return nbPdfMeasure(nbPdfDoc(c, o, colW, nbPdfCss(c.live)), colW, H);
     }).then(function(m) {
-      var cuts = nbPdfCuts(m.total, m.ends, H);
+      var cuts = nbPdfCutsFit(m.total, m.ends, H, nbPdfManFor(nbPdfManKey(), m));
       if (cuts.length - 1 > 150) throw new Error('too long');
-      return { cuts: cuts, ends: m.ends, top: m.top || 0 };
+      return { cuts: cuts, ends: m.ends, top: m.top || 0, total: m.total, H: H };
     });
   }
   function nbPdfMapY(pl, y, live) {
@@ -33110,18 +33333,20 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (!pl || !el || !pg || !cv) return;
     var sy = window.pageYOffset || 0, sx = window.pageXOffset || 0, pr = pg.getBoundingClientRect(), top = cv.getBoundingClientRect().top + sy;
     var ends = [], mx = 0, fh = 0, n = pl.cuts.length - 1, i, a, b, d, lab, s = 1, live;
-    Array.prototype.forEach.call(cv.children, function(c) { var r = c.getBoundingClientRect(); if (r.height > 0) { ends.push(r.bottom + sy); if (r.bottom + sy > mx) mx = r.bottom + sy; } });
+    Array.prototype.forEach.call(cv.children, function(c) { var r = c.getBoundingClientRect(); if (r.height > 0 && r.bottom + sy > mx) mx = r.bottom + sy; });
+    ends = nbPdfBlockEnds(cv, sy);
     // [2026-12-19 18:10 | pdf-outline] changed: the whole page, from the top of the note to its end, is what is stretched to the screen: the end of the last page is the bottom of #cv-canvas (the measured copy ends at the bottom of its canvas too). It was stretched to the last block, which in Edit has extra space above it, so the last box ran past the page, was cut off at the bottom and then moved when the measure came in.
     var cvb = cv.getBoundingClientRect().bottom + sy;
     fh = pl.cuts[pl.cuts.length - 1];
     if (cvb > top && fh > pl.top) s = (cvb - top) / (fh - pl.top);
     live = { top: top, ends: ends, s: s };
+    nbPdfOut.live = live;
     // [2026-12-19 16:40 | pdf-outline] changed: the outline is as tall as the page (the bottom of .cv-page or of the last block) and is clipped on its own height (overflow-y:clip in the CSS), so it never changes how tall the document is. Reading scrollHeight after setting its height to 0 shrank the page for a moment, the browser moved the scroll position, and the boxes were drawn from the old scroll value, so they flipped between two places. The boxes are reused and only moved, so a redraw does not flicker or jump.
     el.style.height = Math.max(mx, cvb, pr.bottom + sy) + 'px';
     // [2026-12-19 17:05 | pdf-outline] the boxes start at the top of the note, below the toolbar, never in it: the first box is not drawn above the canvas, and the outline is cut off at the bottom edge of the toolbar wherever it is on screen (it is sticky, so it moves as the page scrolls).
     var tb = document.getElementById('cv-toolbar'), tr = tb ? tb.getBoundingClientRect() : null, cut = tr && tr.height > 0 ? tr.bottom + sy : 0;
     el.style.clipPath = cut > 0 ? 'inset(' + cut + 'px 0 0 0)' : 'none';
-    var boxes = [], d2, lab2, w2 = pr.width + 'px', l2 = (pr.left + sx) + 'px';
+    var boxes = [], d2, lab2, g2, w2 = pr.width + 'px', l2 = (pr.left + sx) + 'px';
     for (i = 0; i < n; i++) {
       a = Math.max(top, nbPdfMapY(pl, pl.cuts[i], live)); b = nbPdfMapY(pl, pl.cuts[i + 1], live);
       if (b - a < 4) continue;
@@ -33130,34 +33355,149 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     while (el.children.length > boxes.length) el.removeChild(el.lastChild);
     boxes.forEach(function(bx, k) {
       d2 = el.children[k];
-      if (!d2) { d2 = document.createElement('div'); d2.className = 'cv-pdf-pg'; lab2 = document.createElement('span'); d2.appendChild(lab2); el.appendChild(d2); }
+      if (!d2) { d2 = document.createElement('div'); d2.className = 'cv-pdf-pg'; lab2 = document.createElement('span'); lab2.setAttribute('aria-hidden', 'true'); d2.appendChild(lab2); g2 = document.createElement('i'); g2.className = 'cv-pdf-grab'; g2.setAttribute('role', 'slider'); g2.setAttribute('tabindex', '0'); g2.setAttribute('aria-orientation', 'vertical'); g2.setAttribute('aria-valuemin', '0'); g2.setAttribute('aria-valuemax', '100'); g2.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>'; d2.appendChild(g2); el.appendChild(d2); }
       lab2 = d2.firstChild;
       if (d2.style.left !== l2) d2.style.left = l2;
       if (d2.style.width !== w2) d2.style.width = w2;
       d2.style.top = bx.a + 'px'; d2.style.height = (bx.b - bx.a) + 'px';
       lab = 'Page ' + (bx.i + 1) + ' of ' + n;
       if (lab2.textContent !== lab) lab2.textContent = lab;
+      // [2026-12-19 17:37 | pdf-breaks] the round handle on the bottom edge of every page but the last: drag it to move where the page ends.
+      g2 = d2.lastChild;
+      g2.style.display = bx.i < n - 1 ? '' : 'none';
+      g2.setAttribute('data-i', String(bx.i + 1));
+      // [2026-12-19 18:12 | pdf-handle-a11y] name and value for readers: the break after this page, as how far down the note it is.
+      var pc = Math.round((pl.cuts[bx.i + 1] - pl.top) / Math.max(1, pl.cuts[pl.cuts.length - 1] - pl.top) * 100);
+      g2.setAttribute('aria-label', 'Move where page ' + (bx.i + 1) + ' ends');
+      g2.setAttribute('aria-valuenow', String(pc));
+      g2.setAttribute('aria-valuetext', 'Page ' + (bx.i + 1) + ' ends ' + pc + '% down the note');
     });
+    // [2026-12-19 17:47 | pdf-breaks] the red line where the break being dragged has snapped, across the page.
+    var gd = nbPdfOut.gd;
+    if (gd) {
+      var gy = nbPdfOut.snap === null || nbPdfOut.snap === undefined ? -1 : nbPdfMapY(pl, nbPdfOut.snap, live);
+      // [2026-12-19 17:57 | pdf-breaks] changed: the line is hidden while it is under the toolbar. It used to copy the outline's clip-path, which cuts the top of the element's own box and so removed the whole 2 px line whenever the toolbar was showing (Edit mode).
+      if (gy < 0 || gy < cut) { gd.style.display = 'none'; }
+      else {
+        gd.style.display = 'block';
+        gd.className = 'cv-pdf-guide' + (nbPdfOut.snapKind === 'content' ? ' cv-pdf-guide-content' : '');
+        gd.style.left = l2; gd.style.width = w2;
+        gd.style.top = (gy - 1) + 'px';
+      }
+    }
   }
 
+  // [2026-12-19 17:37 | pdf-breaks] dragging a page break. The handle sits on the line between two pages. The new place is found from where the finger is (the screen scale of the last draw), pulled to a nearby end of a block, and held between a little below the page before and one sheet's height from it. The breaks above it are kept as they are and the ones the person set below it are kept; the rest flow again.
+  // [2026-12-19 18:12 | pdf-handle-a11y] moves one break to a place in the note (y in the measured page's units). The drag and the arrow keys both use it. noSnap: the keys do not pull to block ends (a step would stick there). Returns false when nothing moved.
+  function nbPdfBreakMover(out, ci, noSnap) {
+    var pl = out.plan, key = nbPdfManKey(), old = (nbPdfMan[key] || []).slice(), mn = Math.max(30, pl.H * 0.1), n0 = pl.cuts.length - 1;
+    // [2026-12-19 17:47 | pdf-breaks] the break to try: the ones above it as they are, this one, then the ones set below it that still fit.
+    function plan1(y, withOld) {
+      var m = pl.cuts.slice(1, ci);
+      m.push(y);
+      if (withOld) old.forEach(function(v) { if (v > y + mn) m.push(v); });
+      return { man: m, cuts: nbPdfCutsFit(pl.total, pl.ends, pl.H, m) };
+    }
+    // The breaks set below this one are kept when the pages still fit; if they no longer do, they are let go and those pages flow again.
+    function plan(y) {
+      var r1 = plan1(y, true), r2;
+      if (r1.cuts.length - 1 === n0) return r1;
+      r2 = plan1(y, false);
+      return r2.cuts.length - 1 === n0 ? r2 : r1;
+    }
+    // [2026-12-19 18:38 | pdf-drag-steady] the place a break may go depends only on where it is, not on where the finger has been. lo and hi do not change during a drag (the pages above stay put). fit(y) is the plan for a break at y when the page count stays the same, or null. When the finger is on a place that does not fit, the break goes to the nearest place that does (found from samples across the range, then the edge is narrowed), so the same finger position always gives the same result, and the red line only shows on a real snap to a block end.
+    var prev = pl.cuts[ci - 1], lo = prev + mn, hi = Math.min(prev + pl.H, pl.total - mn), smp = null;
+    function fit(y) { var r = plan(y); return r.cuts.length - 1 === n0 ? r : null; }
+    function samples() {
+      var st, y;
+      if (smp) return smp;
+      smp = []; st = Math.max(1, (hi - lo) / 240);
+      for (y = lo; y <= hi + 0.01; y += st) if (fit(Math.min(y, hi))) smp.push(Math.min(y, hi));
+      return smp;
+    }
+    return function(y) {
+      var r, sn = null, snk = null, k, a2, b2, mid, near = 1e9, cands, i, sm;
+      if (hi < lo) return false;
+      y = Math.max(lo, Math.min(hi, y));
+      // [2026-12-19 17:47 | pdf-breaks] snaps (about 10 px) to the end of a block and to the longest the page may be, and a red line shows the line it snapped to, as when a block is dragged. Only a place that fits can be snapped to.
+      if (!noSnap && !nbPdfKeep.pend) {
+        cands = pl.ends.concat([prev + pl.H]).filter(function(en) { return en >= lo && en <= hi && Math.abs(en - y) < 10; }).sort(function(p1, p2) { return Math.abs(p1 - y) - Math.abs(p2 - y); });
+        for (i = 0; i < cands.length; i++) if (fit(cands[i])) { y = cands[i]; sn = y; snk = Math.abs(y - (prev + pl.H)) < 0.5 ? 'screen' : 'content'; break; } // [2026-12-19 | pdf-guide-kind] red when it snaps to the longest the page may be, blue (the block-drag content guide colour) when it snaps to a block end
+      }
+      r = fit(y);
+      if (!r) {
+        sn = null; sm = samples();
+        if (!sm.length) return false;
+        a2 = sm[0];
+        for (i = 0; i < sm.length; i++) if (Math.abs(sm[i] - y) < near) { near = Math.abs(sm[i] - y); a2 = sm[i]; }
+        b2 = y;
+        for (k = 0; k < 10; k++) { mid = (a2 + b2) / 2; if (fit(mid)) a2 = mid; else b2 = mid; }
+        y = a2; r = fit(y);
+        if (!r) return false;
+      }
+      out.snap = sn; out.snapKind = sn === null ? null : snk;
+      nbPdfMan[key] = r.man; nbPdfManSigs[key] = nbPdfManSigOf(pl); delete nbPdfManLoaded[key]; nbPdfManSave();
+      pl.cuts = r.cuts;
+      nbPdfOutlineDraw();
+      return true;
+    };
+  }
+  function nbPdfGrabStart(e) {
+    var gr = e.target && e.target.closest ? e.target.closest('.cv-pdf-grab') : null;
+    if (!gr || !nbPdfOut || !nbPdfOut.plan || !nbPdfOut.live || (e.button && e.button > 0)) return;
+    e.preventDefault();
+    var out = nbPdfOut, pl = out.plan, ci = +gr.getAttribute('data-i'), bx = gr.parentNode;
+    var off = e.pageY - (parseFloat(bx.style.top) + parseFloat(bx.style.height));
+    if (!(ci > 0 && ci < pl.cuts.length - 1)) return;
+    var mv = nbPdfBreakMover(out, ci, false);
+    function move(ev) {
+      if (nbPdfOut !== out || !out.live) { stop(); return; }
+      mv(pl.top + (ev.pageY - off - out.live.top) / out.live.s);
+    }
+    function stop() {
+      if (out) { out.snap = null; out.snapKind = null; if (nbPdfOut === out) nbPdfOutlineDraw(); }
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    }
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+  }
+  // [2026-12-19 18:12 | pdf-handle-a11y] the handle from the keyboard: Arrow keys move the break a small step (2 percent of a sheet), Page Up and Page Down five steps. The handle keeps focus while the boxes are drawn again.
+  function nbPdfGrabKey(e) {
+    var gr = e.target && e.target.closest ? e.target.closest('.cv-pdf-grab') : null;
+    if (!gr || !nbPdfOut || !nbPdfOut.plan || !nbPdfOut.live || e.altKey || e.ctrlKey || e.metaKey) return;
+    var out = nbPdfOut, pl = out.plan, ci = +gr.getAttribute('data-i'), k = e.key, d = 0;
+    if (!(ci > 0 && ci < pl.cuts.length - 1)) return;
+    if (k === 'ArrowUp' || k === 'ArrowLeft') d = -1; else if (k === 'ArrowDown' || k === 'ArrowRight') d = 1;
+    else if (k === 'PageUp') d = -5; else if (k === 'PageDown') d = 5; else return;
+    e.preventDefault();
+    nbPdfBreakMover(out, ci, true)(pl.cuts[ci] + d * Math.max(4, Math.round(pl.H / 50)));
+  }
   // [2026-12-19 16:05 | pdf-outline] changed: nbPdfOutlineOn(plan, keep). A kept outline (the Page outline setting) has no X, does not hide the buttons, does not take focus and shows no toast, so the note can still be edited under it; the boxes have no tint. A Preview takes its place while it is open and the kept boxes come back when it closes.
   function nbPdfOutlineOn(plan, keep) {
     nbPdfOutlineOff(false, true);
     var el = document.createElement('div'), x = document.getElementById('cv-pdf-x');
-    el.id = 'cv-pdf-outline'; el.setAttribute('data-noteinfra', '1'); el.setAttribute('aria-hidden', 'true');
+    el.id = 'cv-pdf-outline'; el.setAttribute('data-noteinfra', '1'); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Where pages end');
     if (keep) el.className = 'cv-pdf-keep';
     document.body.appendChild(el);
-    nbPdfOut = { plan: plan, el: el, keep: !!keep };
+    nbPdfOut = { plan: plan, el: el, keep: !!keep, live: null, snap: null, gd: document.createElement('div') };
+    nbPdfOut.gd.className = 'cv-pdf-guide'; nbPdfOut.gd.setAttribute('data-noteinfra', '1'); nbPdfOut.gd.setAttribute('aria-hidden', 'true'); nbPdfOut.gd.style.display = 'none';
+    document.body.appendChild(nbPdfOut.gd);
+    el.addEventListener('pointerdown', nbPdfGrabStart);
+    el.addEventListener('keydown', nbPdfGrabKey);
     if (!keep) {
       document.body.classList.add('cv-pdf-outlining');
       if (x) { x.hidden = false; try { x.focus(); } catch (e) {} }
     }
     nbPdfOutlineDraw();
-    if (!keep) nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + '. Escape closes it.');
+    if (!keep) nbEdToast('Page preview: ' + (plan.cuts.length - 1) + (plan.cuts.length - 1 === 1 ? ' page' : ' pages') + '. Drag a handle, or focus it and use the arrow keys, to move where a page ends. Escape closes it.');
   }
   function nbPdfOutlineOff(refocus, swap) {
     var x = document.getElementById('cv-pdf-x');
     if (nbPdfOut && nbPdfOut.el && nbPdfOut.el.parentNode) nbPdfOut.el.parentNode.removeChild(nbPdfOut.el);
+    if (nbPdfOut && nbPdfOut.gd && nbPdfOut.gd.parentNode) nbPdfOut.gd.parentNode.removeChild(nbPdfOut.gd);
     nbPdfOut = null;
     document.body.classList.remove('cv-pdf-outlining');
     if (x) x.hidden = true;
@@ -33165,7 +33505,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (!swap && nbPdfOpts.outline === 'on') nbPdfKeepSoon(0);
   }
   // [2026-12-19 16:05 | pdf-outline] the Page outline setting. While it is on, the boxes are measured again a moment after the note changes (typing, blocks added, moved or resized) and after the sheet closes with a different size, orientation or margin. The observer is off while a measure runs, so the measure's own changes do not start another one.
-  var nbPdfKeep = { tim: 0, busy: false, again: false, obs: null, mode: null, raf: 0, warned: false, sig: '' };
+  var nbPdfKeep = { tim: 0, busy: false, again: false, obs: null, mode: null, raf: 0, warned: false, sig: '', pend: false }; // [2026-12-19 | pdf-snap-stale] pend: the note changed and the boxes have not been measured again yet, so the block ends in the plan may be old; a dragged break does not snap to them until it clears
   // [2026-12-19 16:40 | pdf-outline] the boxes are moved at once, from the last measure and where the blocks are now, whenever the layout changes (a block moves or resizes, a picture loads, the toolbar goes away or comes back with Edit and Preview, and again as that settles). The slower measure that follows only corrects where a page really breaks.
   function nbPdfKeepNudge() {
     if (!nbPdfOut || nbPdfKeep.raf) return;
@@ -33177,7 +33517,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (!cv || !window.MutationObserver) return;
     var pgEl = document.querySelector('.cv-page');
     if (!nbPdfKeep.mode && pgEl) { nbPdfKeep.mode = new MutationObserver(function() { nbPdfKeepSettle(); }); nbPdfKeep.mode.observe(pgEl, { attributes: true, attributeFilter: ['class'] }); }
-    if (!nbPdfKeep.obs) nbPdfKeep.obs = new MutationObserver(function() { nbPdfKeepNudge(); nbPdfKeepSoon(1200); });
+    if (!nbPdfKeep.obs) nbPdfKeep.obs = new MutationObserver(function() { nbPdfKeep.pend = true; nbPdfKeepNudge(); nbPdfKeepSoon(1200); });
     nbPdfKeep.obs.disconnect();
     nbPdfKeep.obs.observe(cv, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'width', 'height'] });
   }
@@ -33201,10 +33541,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (nbPdfKeep.obs) nbPdfKeep.obs.disconnect();
     Promise.resolve().then(function() { return nbPdfPlan(nbPdfOpts); }).then(function(pl) {
       if (nbPdfOpts.outline !== 'on' || (nbPdfOut && !nbPdfOut.keep)) return;
-      nbPdfKeep.warned = false;
+      nbPdfKeep.warned = false; nbPdfKeep.pend = nbPdfKeep.again;
       if (nbPdfOut && nbPdfOut.keep) { nbPdfOut.plan = pl; nbPdfOutlineDraw(); } else nbPdfOutlineOn(pl, true);
     }).catch(function(err) {
-      nbPdfKeep.sig = '';
+      nbPdfKeep.sig = ''; nbPdfKeep.pend = false;
       if (nbPdfOut && nbPdfOut.keep) nbPdfOutlineOff(false, true);
       if (!nbPdfKeep.warned) { nbPdfKeep.warned = true; nbEdToast(err && err.message === 'too long' ? 'That page is too long to show the page boxes' : 'Could not show the page boxes here' + nbPdfWhy(err)); }
     }).then(function() {
@@ -33292,7 +33632,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       sec('Margins', chips('margin', NB_PDF_MARGINS, 4) + dzRange('pdfMargin', nbPdfOpts.margin, 0, 50, ' mm', 'Margin in millimetres') + '<div class=\"img-pick-hint\" data-pdf-marhint role=\"status\" aria-live=\"polite\" style=\"text-align:center\"></div>') +
       sec('Background', chips('bg', [['keep', 'Keep page colour'], ['white', 'White']], 2)) +
       sec('Paper colour', '<div data-pdf-fillhost></div><div class=\"img-pick-hint\" data-pdf-fillhint role=\"status\" aria-live=\"polite\" style=\"text-align:center\"></div>') +
-      sec('Page outline', chips('outline', [['off', 'Off'], ['on', 'Show on my note']], 2) + '<div class="img-pick-hint" data-pdf-outhint role="status" aria-live="polite" style="text-align:center"></div>') +
+      sec('Page outline', chips('outline', [['off', 'Off'], ['on', 'Show on my note']], 2) + '<div class="img-pick-hint" data-pdf-outhint role="status" aria-live="polite" style="text-align:center"></div><div class="dz-mq-add" style="justify-content:center"><button type="button" class="dz-action" data-pdf-resetbr disabled>Reset where pages end</button></div>') +
       '</div><div class="blk-variant-foot"><div class="nb-pdf-prog" data-pdf-prog role="status" aria-live="polite" aria-atomic="true" hidden><div class="nb-pdf-bar" aria-hidden="true"><i></i></div><div class="nb-pdf-stage" data-pdf-stage></div><div class="img-pick-hint nb-pdf-sub" data-pdf-sub hidden></div></div><div style="display:flex;gap:.5rem;margin-bottom:.5rem"><button type="button" class="img-pick-use" data-pdf-go aria-live="polite" style="width:auto;margin:0">Export PDF</button><button type="button" class="img-pick-cancel" data-pdf-prev aria-live="polite" style="width:auto;margin:0;color:#5b5bd6;border-color:#c9c9f5">Preview</button></div><button type="button" class="img-pick-cancel" data-pdf-cancel>Cancel</button></div>';
     variantSheet.insertAdjacentHTML('beforeend', html);
     var mh = variantSheet.querySelector('[data-pdf-marhint]'), mSl = variantSheet.querySelector('[data-k="pdfMargin"]');
@@ -33318,8 +33658,24 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     showCount();
     // [2026-12-19 16:05 | pdf-outline] says what the Page outline choice does, in words that follow it.
     var oh = variantSheet.querySelector('[data-pdf-outhint]');
-    function showOut() { if (oh) oh.textContent = o.outline === 'on' ? 'The dashed page boxes stay on your note, so you can place things page by page.' : 'Turn this on to keep the dashed page boxes on your note while you work.'; }
+    function showOut() { if (oh) oh.textContent = o.outline === 'on' ? 'The dashed page boxes stay on your note, so you can place things page by page. Drag the round handle between two pages, or focus it and use the arrow keys, to move where a page ends.' : 'Turn this on to keep the dashed page boxes on your note while you work.'; }
     showOut();
+    // [2026-12-19 17:37 | pdf-breaks] Reset page breaks: shown only while a break has been moved, and puts every page back to where it would fall by itself.
+    var rb = variantSheet.querySelector('[data-pdf-resetbr]');
+    // [2026-12-19 18:26 | pdf-reset] only this note's moved page ends count (saved ones from other notes stay). Reset clears this note's, says so in a toast, hides the button and puts focus back on the Page outline choice.
+    function hereKeys() { var k0 = nbPdfManKey(), pre = k0.slice(0, k0.lastIndexOf('|') + 1); return Object.keys(nbPdfMan).filter(function(k) { return k.indexOf(pre) === 0; }); }
+    function showRb() { if (rb) rb.disabled = !hereKeys().length; }
+    showRb();
+    if (rb) rb.addEventListener('click', function() {
+      if (busy) return;
+      hereKeys().forEach(function(k) { delete nbPdfMan[k]; delete nbPdfManSigs[k]; delete nbPdfManLoaded[k]; });
+      nbPdfManSave();
+      showRb();
+      var oh2 = variantSheet.querySelector('[data-pdf-outhint]'), ch2 = oh2 && oh2.previousElementSibling, fb2 = ch2 && (ch2.querySelector('[aria-pressed="true"]') || ch2.querySelector('button'));
+      if (fb2) { try { fb2.focus(); } catch (e) {} }
+      nbEdToast('Page ends reset');
+      if (nbPdfOpts.outline === 'on') nbPdfKeepSoon(0);
+    });
     // [2026-12-19 16:45 | pdf-fill] changed: Paper colour now uses the shared swatch row (dzSwatches: None, the colours, Custom with the colour wheel, Brightness) like the other sheets, instead of its own chips and colour input. None means Match page. Saved the same way (fill, fillHex); older saved White, Light grey and Black still work.
     var fHost = variantSheet.querySelector('[data-pdf-fillhost]'), fHint = variantSheet.querySelector('[data-pdf-fillhint]');
     function fillCur() { return o.fill === 'auto' ? '' : o.fill === 'white' ? '#ffffff' : o.fill === 'grey' ? '#f0f0ec' : o.fill === 'black' ? '#000000' : String(o.fillHex || '').toLowerCase(); }
@@ -33373,7 +33729,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var pct = 2, main = '', side = '', several = p.pgN > 1;
       if (p.stage === 'prepare') main = several ? 'Getting your ' + p.pgN + ' pages ready...' : 'Getting your page ready...';
       else if (p.stage === 'measure') { pct = 2 + 18 * (p.pg - 1) / p.pgN; main = several ? 'Checking page ' + p.pg + ' of ' + p.pgN + '...' : 'Checking your page...'; }
-      else if (p.stage === 'draw') { pct = 20 + 76 * (p.i - 1) / p.n; main = 'Drawing sheet ' + p.i + ' of ' + p.n + '...'; if (several) side = 'Page ' + p.pg + ' of ' + p.pgN + ' in your note'; }
+      else if (p.stage === 'draw') { pct = 20 + 76 * (p.i - 1) / p.n; main = 'Making PDF page ' + p.i + ' of ' + p.n + '...'; if (several) side = 'Note page ' + p.pg + ' of ' + p.pgN; }
       else if (p.stage === 'build') { pct = 97; main = 'Putting your PDF together...'; }
       else { pct = 99; main = 'Saving your PDF...'; }
       prog.hidden = false;
@@ -33401,7 +33757,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var prev = variantSheet.querySelector('[data-pdf-prev]');
     prev.addEventListener('click', function() {
       if (busy) return;
-      busy = true; prev.disabled = true; go.disabled = true; morph(prev, function() { prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Measuring...'; });
+      busy = true; prev.disabled = true; go.disabled = true; morph(prev, function() { prev.setAttribute('aria-busy', 'true'); prev.textContent = 'Checking...'; });
       nbPdfPlan(o).then(function(pl) {
         if (cancelled) return;
         closeVariantSheet('outline');
@@ -34436,7 +34792,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     // of actually toggling it, so it looks like it needs two taps.
     var previewing = page.classList.contains('cv-preview');
     fab.innerHTML = previewing ? PENCIL_ICON : EYE_ICON;
-    fab.setAttribute('aria-label', previewing ? 'Exit preview mode' : 'Toggle preview mode');
+    fab.setAttribute('aria-label', previewing ? 'Exit preview mode' : 'Switch between editing and preview');
     // The FAB icon above is synced to the detected state, but that's
     // display only — it doesn't touch the blocks themselves. A restored
     // note's contenteditable attributes were serialized as part of its
@@ -34467,7 +34823,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (sel) sel.removeAllRanges();
       }
       fab.innerHTML = previewing ? PENCIL_ICON : EYE_ICON;
-      fab.setAttribute('aria-label', previewing ? 'Exit preview mode' : 'Toggle preview mode');
+      fab.setAttribute('aria-label', previewing ? 'Exit preview mode' : 'Switch between editing and preview');
       pdfSync();   // [2026-12-17 | pdf-export] the PDF button shows in Preview only
       if (previewing) { try { if (window.nbEdBarClose) window.nbEdBarClose(); } catch (e) {} } // [2026-12-06 06:23 | editor-page-bar]
       revealFabs();
@@ -38526,7 +38882,7 @@ function _nbBrowserPlugin() {
 function nbCopyText(t) {
   function fb() {
     try {
-      var ta = document.createElement('textarea');
+      var ta = document.createElement('textarea'); ta.setAttribute('data-noteinfra', '1');
       ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
       document.body.appendChild(ta); ta.select();
       var ok = document.execCommand('copy'); ta.remove(); return ok;
@@ -44161,6 +44517,7 @@ window.nbSaveFile = async function (blob, fileName, mime, sub) {
     }
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = fileName;
+    a.setAttribute('data-noteinfra', '1');
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     showToast('PDF saved');
@@ -46618,7 +46975,7 @@ async function _nbTeamsConflict(note, res, retry) {
     return;
   }
   try { await _nbTeamsPullPublished(note, theirs); showToast('Updated to the published version'); if (_pubNoteId === note.id) closePublishSheet(); }
-  catch (e) { _nbLog('team take theirs', e); showToast('Couldn\u2019t fetch the published copy' + (_nbFailureReason(e) || '. Try again.')); }
+  catch (e) { _nbLog('team take theirs', e); showToast('Couldn\u2019t get the published copy' + (_nbFailureReason(e) || '. Try again.')); }
 }
 // The invitee's copy: rebuilt from the published page as a note of their own, holding their own edit token.
 async function _nbTeamsAddNote(info) {
@@ -60215,7 +60572,7 @@ function resetEditToOriginal() {
         showToast('Reset to published copy');
       } catch (e) {
         _nbLog('reset to published', e);
-        showToast('Couldn\u2019t fetch the published copy' + (_nbFailureReason(e) || '. Try again.'));
+        showToast('Couldn\u2019t get the published copy' + (_nbFailureReason(e) || '. Try again.'));
       }
       return;
     }
