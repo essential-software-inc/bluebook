@@ -32823,6 +32823,12 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     return b;
   }
+  // Centres the play button on the whole poster, not in the gap left by the title and bottom bar (they differ in height, which pushed it off centre). A very short poster keeps it in the gap so it does not cover the link.
+  function nbPdfMid(inner, mid, btn, H) {
+    if (H < 100) { mid.appendChild(btn); return; }
+    var o = nbPdfMk('div', 'position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none');
+    o.appendChild(btn); inner.appendChild(o);
+  }
   function nbPdfPosterVideo(d, inner, inf, W, H, u) {
     var yt = inf.k === 'yt', im, top, ti, who, mid, bar, pill, pad = Math.round(12 * u), row;
     d.style.setProperty('background', '#0f0f0f');
@@ -32833,7 +32839,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     who = nbPdfMk('div', 'margin-top:2px;font:400 ' + nbPdfPx(12 * u) + ' sans-serif;color:#e8e8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
     top.appendChild(ti); top.appendChild(who);
     mid = nbPdfMk('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center');
-    mid.appendChild(nbPdfPlayBtn(inf, u));
+    nbPdfMid(inner, mid, nbPdfPlayBtn(inf, u), H);
     if (yt) {
       bar = nbPdfMk('div', 'flex:none;padding:0 ' + nbPdfPx(pad) + ' ' + nbPdfPx(pad));
       pill = nbPdfMk('div', 'display:inline-block;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.72);padding:' + nbPdfPx(6 * u) + ' ' + nbPdfPx(10 * u) + ';border-radius:4px;font:500 ' + nbPdfPx(12 * u) + ' sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
@@ -32929,7 +32935,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (H >= 150) inner.appendChild(brand);
     mid = nbPdfMk('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center');
     c = nbPdfMk('div', 'display:flex;align-items:center;justify-content:center;width:' + nbPdfPx(cw) + ';height:' + nbPdfPx(cw) + ';border-radius:50%;background:rgba(255,255,255,.2)');
-    c.appendChild(nbPdfMk('div', 'margin-left:' + nbPdfPx(cw * .07))); c.firstChild.appendChild(nbPdfTri(cw * .36, '#fff')); mid.appendChild(c); inner.appendChild(mid);
+    c.appendChild(nbPdfMk('div', 'margin-left:' + nbPdfPx(cw * .07))); c.firstChild.appendChild(nbPdfTri(cw * .36, '#fff')); nbPdfMid(inner, mid, c, H); inner.appendChild(mid);
     bar = nbPdfMk('div', 'flex:none;display:flex;justify-content:center;padding:' + nbPdfPx(pad) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(pad * 1.4));
     pill = nbPdfMk('div', 'max-width:100%;box-sizing:border-box;background:#fe2c55;border-radius:' + nbPdfPx(20 * u) + ';padding:' + nbPdfPx(8 * u) + ' ' + nbPdfPx(18 * u) + ';font:700 ' + nbPdfPx(13 * u) + ' sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
     pill.appendChild(nbPdfLk(inf, 'color:#fff;text-decoration:none')); bar.appendChild(pill); inner.appendChild(bar);
