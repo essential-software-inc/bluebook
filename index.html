@@ -32753,7 +32753,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (h === 'tiktok.com') return { k: 'tt', n: 'TikTok video', id: p, verb: 'Watch on TikTok', url: u.href };
     return null;
   }
-  // Resolves { t, a, img }: the title, the maker and the picture as a data: address (any of them may be empty). Never rejects, and never takes longer than about 14 seconds.
+  // Resolves { t, a, img }: the title, the maker and the picture as a data: address (any of them may be empty). Never rejects, and never takes longer than about 28 seconds. The title and picture requests are each tried twice, and a poster that missed either one is not kept, so the next Preview or export asks again.
   function nbPdfPosterLoad(inf) {
     var key = inf.k + ':' + inf.id, res = { t: '', a: '', img: '' }, oe = '', pr;
     if (nbPdfPosterMemo[key]) return nbPdfPosterMemo[key];
@@ -32761,15 +32761,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (inf.k === 'yt') oe = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(inf.url);
     else if (inf.k === 'st') oe = 'https://api.streamable.com/oembed.json?url=' + encodeURIComponent(inf.url);
     else if (inf.k === 'sp') oe = 'https://open.spotify.com/oembed?url=' + encodeURIComponent(inf.url);
-    pr = (oe ? limit(fetch(oe).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }), 6000) : Promise.resolve(null)).then(function(j) {
+    function ask() { return limit(fetch(oe).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }), 6000); }
+    pr = (oe ? ask().then(function(j) { return j || ask(); }) : Promise.resolve(null)).then(function(j) {
       var th = '';
       if (j) { res.t = String(j.title || '').slice(0, 120); res.a = String(j.author_name || '').slice(0, 80); th = inf.video || inf.k === 'sp' ? (j.thumbnail_url || '') : ''; }
       if (!th && inf.k === 'yt') th = 'https://i.ytimg.com/vi/' + inf.id + '/hqdefault.jpg';
       if (!th) return res;
-      return limit(nbPdfData(th).catch(function() { return ''; }), 8000).then(function(d) { if (d && String(d).indexOf('data:image') === 0) res.img = d; return res; });
+      function pic() { return limit(nbPdfData(th).catch(function() { return ''; }), 8000); }
+      return pic().then(function(d) { return d && String(d).indexOf('data:image') === 0 ? d : pic(); }).then(function(d) { if (d && String(d).indexOf('data:image') === 0) res.img = d; return res; });
     }).catch(function() { return res; });
     nbPdfPosterMemo[key] = pr;
-    pr.then(function(r) { if (!r.t && !r.img) delete nbPdfPosterMemo[key]; });
+    pr.then(function(r) { if (oe && (!r.t || !r.img)) delete nbPdfPosterMemo[key]; });
     return pr;
   }
   // [2026-12-21 01:10 | pdf-embeds] How many px of el (top, bottom) a clipping parent hides on the screen, so the poster's title and link can sit in the part that shows. Zero when nothing clips it (the export turns the block-height clipping off while it copies, so only Keep as on screen has any) and zero when a parent is tilted, since a tilted box's rectangle is not its real edge.
