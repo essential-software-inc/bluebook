@@ -25473,7 +25473,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (!dzChipCtx) dzChipCtx = document.createElement('canvas').getContext('2d');
       var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, w = 0, avail, gap = rem * .4;
       dzChipCtx.font = '600 ' + (rem * .82) + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-      opts.forEach(function(o) { String(o[1]).replace(/<[^>]*>/g, '').split(/\s+/).forEach(function(s) { w = Math.max(w, dzChipCtx.measureText(s).width); }); });
+      opts.forEach(function(o) { String(o[1]).replace(/<[^>]*>/g, '').split(/\\s+/).forEach(function(s) { w = Math.max(w, dzChipCtx.measureText(s).width); }); });
       avail = Math.min(window.innerWidth || 360, 360) - rem * 2;
       while (cols > 1 && (avail - (cols - 1) * gap) / cols - .5 - rem * .5 - 2 < w + 1) cols--;
     } catch (e) {}
@@ -32649,8 +32649,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (NB_PDF_SIZES.some(function(s) { return s[0] === nbPdfSaved.size; })) nbPdfOpts.size = nbPdfSaved.size;
       // [2026-12-20 | pdf-custom-size] a custom paper size: width and height in mm, each 50 to 1000.
       if (nbPdfSaved.size === 'custom') nbPdfOpts.size = 'custom';
-      if (/^[0-9]{2,4}(\.[0-9])?$/.test(String(nbPdfSaved.cw)) && +nbPdfSaved.cw >= 50 && +nbPdfSaved.cw <= 1000) nbPdfOpts.cw = String(nbPdfSaved.cw);
-      if (/^[0-9]{2,4}(\.[0-9])?$/.test(String(nbPdfSaved.ch)) && +nbPdfSaved.ch >= 50 && +nbPdfSaved.ch <= 1000) nbPdfOpts.ch = String(nbPdfSaved.ch);
+      if (/^[0-9]{2,4}(\\.[0-9])?$/.test(String(nbPdfSaved.cw)) && +nbPdfSaved.cw >= 50 && +nbPdfSaved.cw <= 1000) nbPdfOpts.cw = String(nbPdfSaved.cw);
+      if (/^[0-9]{2,4}(\\.[0-9])?$/.test(String(nbPdfSaved.ch)) && +nbPdfSaved.ch >= 50 && +nbPdfSaved.ch <= 1000) nbPdfOpts.ch = String(nbPdfSaved.ch);
       if (nbPdfSaved.orient === 'landscape') nbPdfOpts.orient = 'landscape';
       if (/^[0-9]{1,2}$/.test(String(nbPdfSaved.margin)) && +nbPdfSaved.margin <= 50) nbPdfOpts.margin = String(+nbPdfSaved.margin);
       if (nbPdfSaved.bg === 'white') nbPdfOpts.bg = 'white';
@@ -32726,23 +32726,23 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfEmbedOf(src) {
     var u, h, p, m, id, t;
     try { u = new URL(src, location.href); } catch (e) { return null; }
-    h = u.hostname.replace(/^www\./, ''); p = u.pathname;
+    h = u.hostname.replace(/^www\\./, ''); p = u.pathname;
     if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
-      m = p.match(/^\/embed\/([A-Za-z0-9_-]{6,})/);
+      m = p.match(/^\\/embed\\/([A-Za-z0-9_-]{6,})/);
       if (!m) return null;
       t = parseInt(u.searchParams.get('start'), 10);
       return { k: 'yt', n: 'YouTube', id: m[1], video: true, verb: 'Watch on YouTube', url: 'https://www.youtube.com/watch?v=' + m[1] + (t > 0 ? '&t=' + t + 's' : '') };
     }
     if (h === 'streamable.com') {
-      m = p.match(/^\/e\/([A-Za-z0-9]+)/);
+      m = p.match(/^\\/e\\/([A-Za-z0-9]+)/);
       return m ? { k: 'st', n: 'Streamable', id: m[1], video: true, verb: 'Watch on Streamable', url: 'https://streamable.com/' + m[1] } : null;
     }
     if (h === 'open.spotify.com') {
-      m = p.match(/^\/embed\/([a-z]+)\/([A-Za-z0-9]+)/);
+      m = p.match(/^\\/embed\\/([a-z]+)\\/([A-Za-z0-9]+)/);
       return m ? { k: 'sp', n: 'Spotify', id: m[2], verb: 'Listen on Spotify', url: 'https://open.spotify.com/' + m[1] + '/' + m[2] } : null;
     }
     if (h === 'instagram.com') {
-      m = p.match(/^\/p\/([A-Za-z0-9_-]+)\/embed/);
+      m = p.match(/^\\/p\\/([A-Za-z0-9_-]+)\\/embed/);
       return m ? { k: 'ig', n: 'Instagram post', id: m[1], verb: 'View this post on Instagram', url: 'https://www.instagram.com/p/' + m[1] + '/' } : null;
     }
     if (h === 'platform.twitter.com') {
@@ -32777,7 +32777,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var r = el.getBoundingClientRect(), top = r.top, bot = r.bottom, k = r.height > 0 && el.offsetHeight > 0 ? el.offsetHeight / r.height : 1, p = el.parentElement, cs, pr, m, t, b;
     while (p && p !== document.body) {
       cs = getComputedStyle(p);
-      if (cs.transform && cs.transform !== 'none') { m = cs.transform.match(/matrix\(([^)]+)\)/); if (!m) return { t: 0, b: 0 }; m = m[1].split(',').map(parseFloat); if (Math.abs(m[1]) > 0.001 || Math.abs(m[2]) > 0.001) return { t: 0, b: 0 }; }
+      if (cs.transform && cs.transform !== 'none') { m = cs.transform.match(/matrix\\(([^)]+)\\)/); if (!m) return { t: 0, b: 0 }; m = m[1].split(',').map(parseFloat); if (Math.abs(m[1]) > 0.001 || Math.abs(m[2]) > 0.001) return { t: 0, b: 0 }; }
       if (/(hidden|clip|auto|scroll)/.test(cs.overflowY)) { pr = p.getBoundingClientRect(); top = Math.max(top, pr.top); bot = Math.min(bot, pr.bottom); }
       p = p.parentElement;
     }
@@ -33017,7 +33017,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         b.removeAttribute('srcset'); b.removeAttribute('loading');
         var s = b.getAttribute('src') || '';
         // [2026-12-21 00:50 | pdf-gif-link] a linked GIF that cannot be fetched (the site refuses, or what came back is not a picture) becomes a card with a link to it, the same look as an embed poster, instead of an empty gap. Uploaded GIFs are data: pictures and never reach this. Other pictures that fail are left out as before.
-        var gl = !!((a.closest && a.closest('[data-gif]')) || /\.gif([?#]|$)/i.test(s));
+        var gl = !!((a.closest && a.closest('[data-gif]')) || /\\.gif([?#]|$)/i.test(s));
         if (s && s.indexOf('data:') !== 0) jobs.push(nbPdfData(a.currentSrc || s).then(function(d) {
           if (gl && String(d).indexOf('data:image') !== 0) throw new Error('not a picture');
           b.setAttribute('src', d);
@@ -33397,7 +33397,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (!(r.height > 0)) return;
       ty = b.getAttribute('data-type');
       if (ty === 'text' || ty === 'heading' || ty === 'subheading' || ty === 'quote' || ty === 'code') {
-        txt = (b.textContent || '').replace(/[\s\u200b\ufeff]+/g, '');
+        txt = (b.textContent || '').replace(/[\\s\u200b\ufeff]+/g, '');
         if (!txt && !b.querySelector('img,video,canvas,svg,iframe,hr,table')) return;
       }
       rs.push({ a: r.top + sy, b: r.bottom + sy });
@@ -36891,9 +36891,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     // Warns (does not block) when a picked text colour is hard to read on what sits behind it. Skips backgrounds that are images or
     // gradients, which cannot be measured here.
     function nbRgb(v) {
-      var m = /rgba?\(([^)]+)\)/.exec(v || '');
+      var m = /rgba?\\(([^)]+)\\)/.exec(v || '');
       if (!m) return null;
-      var a = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);
+      var a = m[1].split(/[ ,\\/]+/).filter(Boolean).map(parseFloat);
       return { r: a[0], g: a[1], b: a[2], a: a.length > 3 && !isNaN(a[3]) ? a[3] : 1 };
     }
     function nbLum(c) {
@@ -37158,7 +37158,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       // starts in the neighbouring text, which used to make the tap pick the sentence there and move the effect to other text.
       var capEls = field.querySelectorAll('.cv-fmt-cap');
       for (var ci = 0; ci < capEls.length; ci++) {
-        if (!range.intersectsNode(capEls[ci]) || range.toString().replace(/\s/g, '').length > 2) continue;
+        if (!range.intersectsNode(capEls[ci]) || range.toString().replace(/\\s/g, '').length > 2) continue;
         var capText = capEls[ci].firstChild;
         for (var q = 0; q < map.length; q++) if (map[q] && map[q][0] === capText) { at = q; break; }
         break;
