@@ -20845,6 +20845,68 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      ===================================================================== */
 
   /* =====================================================================
+     SESSION 2026-12-21 [2026-12-21 02:10 | pdf-embeds-design] | topics: pdf-embeds, pdf-gif-link | AI: Claude (chat) | Each poster is laid out like its own embed and fits the size the person made it
+       Work done
+         Replaced the one poster with a layout per player: nbPdfPosterVideo (YouTube: title and maker on top, red play button, Watch on YouTube pill; Streamable: white play circle, progress line, 0:00 and link), nbPdfPosterMusic (Spotify: art, title, maker, green play button, progress line; Audiomack the same in orange; side by side when the box is short or wide, stacked when tall, art dropped under 190 px wide), nbPdfPosterInsta (header with ring avatar, picture area, three icons, View this post on Instagram), nbPdfPosterX (header, text lines, picture area when tall, footer with View post on X), nbPdfPosterTik (dark player, TikTok name, play circle, Watch on TikTok pill), nbPdfPosterCard (a GIF link, and anything else known). They are built from nbPdfDim(a), the size the player has on screen, inside the part nbPdfHidden says shows; one unit u scales text and shapes with the box, and parts drop out when there is no room (icons under 250 px, header under 150 px).
+         Spotify also asks the oEmbed address for its cover picture and title. Instagram, X and TikTok give no picture, name or text any more (Meta removed thumbnail and author from oEmbed on 3 Nov 2025; TikTok's current example has none), so those three show the embed's layout with plain placeholder shapes and say only what is known. The glyphs are simple drawings, not the sites' logos.
+       Important details
+         Checked in Chromium with the real functions: eleven blocks placed or changed on the screen (full width, rounded, narrowed, tilted, shrunk, framed, Short, Spotify, Audiomack, Instagram, X, TikTok, GIF) match their players within 0.5 px in all three modes, and a matrix drew every design at 3 to 6 sizes from 120 x 80 to 325 x 578. The pictures and player stand-ins in the test were made up. Link words follow the sites' own wording where known (View this post on Instagram, Watch on TikTok).
+       Untested
+         Not run in the app. Check on a phone: a real YouTube, Streamable and Spotify (is the picture fetched), Instagram, X and TikTok in Preview and in a saved PDF; a block made very small or very tall; links open from the saved PDF.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-21 [2026-12-21 01:30 | pdf-embeds-light] | topics: pdf-embeds, pdf-gif-link | AI: Claude (chat) | Posts, songs and GIF cards are pale, not black
+       Work done
+         In nbPdfPosterFill a video (YouTube, Streamable) keeps the dark poster, since it stands in for a picture. Everything else (Instagram, X, TikTok, Spotify, Audiomack, a GIF link that could not be fetched) is now a pale card with a thin edge, dark words and a blue link, so a tall post is no longer a big black block. The words bar keeps 1 px inside the edge so the edge shows all round. The GIF card takes the GIF's rounded corners (getComputedStyle(a).borderRadius).
+       Important details
+         Checked again in Chromium with the real code and this file's stylesheet: sizes and places still match the players within 0.5 px in all nine cases, in the three modes (picture found, nothing fetched, Keep as on screen). In the test screenshots the red dashes are drawn on the player itself, so they tilt and clip with it; they are test marks only.
+       Untested
+         Not run in the app. Spotify's pale card loses the border at its two top corners (the frame clips them); left as it is.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-21 [2026-12-21 01:10 | pdf-embeds-size] | topics: pdf-embeds, pdf-gif-link | AI: Claude (chat) | Posters checked in a real browser for size and place; the text now stays in the part of a clipped block that shows
+       Work done
+         Ran the real nbPdfClone and poster code in Chromium against this file's own stylesheet with nine blocks placed or changed the way a person would: full width with rounded corners, narrowed and moved right and tilted, height shrunk, a portrait Short, framed half width, Spotify, Instagram, TikTok, a GIF link. In every case, with the picture found and with nothing fetched, the poster has the same size and place as the player it stands for, within 0.5 px (0.2 px on TikTok). New nbPdfHidden(el) measures how much a clipping parent hides on screen; nbPdfPosterFill(d, inf, vis) moves the play button, name, title and link into the part that shows. The export turns the block-height clipping off while it copies, so there it changes nothing; it matters with Keep as on screen, where a shrunk block stays clipped and the link would have been cut off.
+       Important details
+         The pictures in the test were made up, and the player stand-ins were plain grey pages, so how a real YouTube picture looks and whether YouTube lets the fetch through are still unchecked. A parent that is tilted gives no offset (its rectangle is not its real edge).
+       Untested
+         Not run in the app. Check on a phone: Keep as on screen with a shrunk YouTube block (the link shows), a tilted block, the saved PDF's links.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-21 [2026-12-21 00:50 | pdf-gif-link] | topics: pdf-gif-link, pdf-embeds | AI: Claude (chat) | A linked GIF that cannot be fetched shows a card with a link in the PDF
+       Work done
+         In nbPdfClone, the picture branch: a GIF (inside a data-gif block, or a link ending .gif) that is added by link is fetched as before. If the fetch fails, or what came back is not a picture (an error page), the picture is replaced by the grey box turned into a card by nbPdfPosterFill: a dark card with GIF and a link, Open the GIF. Before, the picture was dropped and the block was an empty gap. A box too small to read (a broken picture) gets a 4 to 3 shape at full width.
+       Important details
+         Uploaded GIFs are data: pictures and are drawn as they are, as a still of the first frame (a PDF cannot move). Other pictures that fail to fetch are left out as before; only GIFs got the card. Words follow WORK LOG GUIDE 4B.
+       Untested
+         Not run in the app and no DOM here; syntax checked in Node only. Check on a phone: a GIF link that works, a GIF link from a site that refuses (or aeroplane mode), a broken GIF link, an uploaded GIF; the page breaks stay put; the link opens from the saved PDF.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-21 [2026-12-21 00:30 | pdf-embeds] | topics: pdf-embeds | AI: Claude (chat) | Embedded players show as posters in Preview and the PDF
+       Work done
+         Before, nbPdfClone turned every iframe into a grey box saying Embedded content. A frame from another site cannot be drawn into the page picture, so the real player cannot be shown. Now a known player becomes a poster (nbPdfEmbedOf, nbPdfPosterLoad, nbPdfPosterFill, nbPdfPosterSet): YouTube and Streamable show the video's own picture with a play button, the title and a link (Watch on YouTube, Watch on Streamable). Spotify, Instagram, X, Audiomack and TikTok get a dark card with the site's name and a link (Listen on Spotify, Open on Instagram, Open on X). An unknown frame keeps the grey box. The link is a real link in the PDF.
+       Important details
+         The picture and title come from the site's oEmbed address (YouTube, Streamable, Spotify) and from i.ytimg.com for YouTube, fetched once per video and kept for the session (nbPdfPosterMemo), each with a time limit of 6 to 8 s. If the site refuses the fetch or the phone is offline, the poster is the dark card with the play button and the site's name, never a broken box. All the poster parts sit on top of the box, so the page height measured for the page breaks does not change when the picture arrives. Words in the poster follow WORK LOG GUIDE 4B.
+         Privacy and Terms were not changed: the export asks the same sites the embed and the Media panel already ask. Check 4A before release if you want that said in the Privacy text.
+       Untested
+         Not run in the app and no DOM here: the link parser and the syntax were checked in Node only. Check on a phone: a YouTube Short and a normal YouTube video in Preview and in a saved PDF (picture, title, link opens); offline; a Streamable; a Spotify; Instagram; X; Light, Night and Pink; the page breaks do not move when Preview is opened twice.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-20 [2026-12-20 23:40 | pdf-break-merge] | topics: pdf-break-merge | AI: Claude (chat) | A page end can go down when the last page joins the one before it
+       Work done
+         Found in Preview: Page 3 of 5 ended at the end of the Shorts video and its handle would not go down. The pages below were nearly one sheet, so any step down let pages 4 and 5 fit together, the last page was merged (pdf-tail-merge), the page count fell from 5 to 4 and the drag refused it. In nbPdfBreakMover, fit(y) now also accepts a place that costs exactly one page, as long as the moved break is still in the plan (ci < n0 - 1 and the cut is at y). The pages above and the 5 page case are unchanged.
+       Important details
+         The handle now goes down until the page is one sheet long (prev + H). Dragging back up brings page 5 back. The last break (4 of 5) keeps 5 pages as before. Checked by running the real nbPdfCuts, nbPdfCutsFit and nbPdfBreakMover with this note's numbers; the page count went 5, 4, 5 as the handle went down and up.
+       Untested
+         Not run in the app. Check on a phone: drag the Page 3 handle down and watch Page 5 go; drag it back up; the arrow keys on the handle; Reset page breaks; the PDF export has the same pages as Preview.
+     ===================================================================== */
+
+  /* =====================================================================
      SESSION 2026-12-20 [2026-12-20 23:11 | full-messages] | topics: full-messages | AI: Claude (chat) | Reworded the Show messages in full line
        Work done
          The Settings line under Show messages in full now reads: Little messages that pop up at the bottom of the screen say more and stay a bit longer. Turn off to keep them short. It follows WORK LOG GUIDE 4B and the shape of the Eye care and Glass mode lines. No example message in it.
@@ -32659,6 +32721,250 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     return out;
   }
+  // [2026-12-21 00:30 | pdf-embeds] An embedded player cannot be drawn into the PDF: the browser does not let a page copy what another site's frame shows. So a known player is replaced by a poster that looks like the player at rest: the video's own picture, a play button, its title, and a link that opens the real one. A video with no picture to fetch gets a dark card with the same play button. Music and posts get a dark card with the site's name and the link. Anything that is not a known player keeps the grey box. A picture and title are looked up once per video and kept for the session; a look-up that found nothing is tried again next time.
+  var nbPdfPosterMemo = {};
+  function nbPdfEmbedOf(src) {
+    var u, h, p, m, id, t;
+    try { u = new URL(src, location.href); } catch (e) { return null; }
+    h = u.hostname.replace(/^www\./, ''); p = u.pathname;
+    if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+      m = p.match(/^\/embed\/([A-Za-z0-9_-]{6,})/);
+      if (!m) return null;
+      t = parseInt(u.searchParams.get('start'), 10);
+      return { k: 'yt', n: 'YouTube', id: m[1], video: true, verb: 'Watch on YouTube', url: 'https://www.youtube.com/watch?v=' + m[1] + (t > 0 ? '&t=' + t + 's' : '') };
+    }
+    if (h === 'streamable.com') {
+      m = p.match(/^\/e\/([A-Za-z0-9]+)/);
+      return m ? { k: 'st', n: 'Streamable', id: m[1], video: true, verb: 'Watch on Streamable', url: 'https://streamable.com/' + m[1] } : null;
+    }
+    if (h === 'open.spotify.com') {
+      m = p.match(/^\/embed\/([a-z]+)\/([A-Za-z0-9]+)/);
+      return m ? { k: 'sp', n: 'Spotify', id: m[2], verb: 'Listen on Spotify', url: 'https://open.spotify.com/' + m[1] + '/' + m[2] } : null;
+    }
+    if (h === 'instagram.com') {
+      m = p.match(/^\/p\/([A-Za-z0-9_-]+)\/embed/);
+      return m ? { k: 'ig', n: 'Instagram post', id: m[1], verb: 'View this post on Instagram', url: 'https://www.instagram.com/p/' + m[1] + '/' } : null;
+    }
+    if (h === 'platform.twitter.com') {
+      id = u.searchParams.get('id');
+      return id && /^[0-9]+$/.test(id) ? { k: 'x', n: 'X post', id: id, verb: 'View post on X', url: 'https://x.com/i/status/' + id } : null;
+    }
+    if (h === 'audiomack.com') return { k: 'am', n: 'Audiomack', id: p, verb: 'Listen on Audiomack', url: u.href };
+    if (h === 'tiktok.com') return { k: 'tt', n: 'TikTok video', id: p, verb: 'Watch on TikTok', url: u.href };
+    return null;
+  }
+  // Resolves { t, a, img }: the title, the maker and the picture as a data: address (any of them may be empty). Never rejects, and never takes longer than about 14 seconds.
+  function nbPdfPosterLoad(inf) {
+    var key = inf.k + ':' + inf.id, res = { t: '', a: '', img: '' }, oe = '', pr;
+    if (nbPdfPosterMemo[key]) return nbPdfPosterMemo[key];
+    function limit(x, ms) { return Promise.race([x, new Promise(function(r) { setTimeout(function() { r(null); }, ms); })]); }
+    if (inf.k === 'yt') oe = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(inf.url);
+    else if (inf.k === 'st') oe = 'https://api.streamable.com/oembed.json?url=' + encodeURIComponent(inf.url);
+    else if (inf.k === 'sp') oe = 'https://open.spotify.com/oembed?url=' + encodeURIComponent(inf.url);
+    pr = (oe ? limit(fetch(oe).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }), 6000) : Promise.resolve(null)).then(function(j) {
+      var th = '';
+      if (j) { res.t = String(j.title || '').slice(0, 120); res.a = String(j.author_name || '').slice(0, 80); th = inf.video || inf.k === 'sp' ? (j.thumbnail_url || '') : ''; }
+      if (!th && inf.k === 'yt') th = 'https://i.ytimg.com/vi/' + inf.id + '/hqdefault.jpg';
+      if (!th) return res;
+      return limit(nbPdfData(th).catch(function() { return ''; }), 8000).then(function(d) { if (d && String(d).indexOf('data:image') === 0) res.img = d; return res; });
+    }).catch(function() { return res; });
+    nbPdfPosterMemo[key] = pr;
+    pr.then(function(r) { if (!r.t && !r.img) delete nbPdfPosterMemo[key]; });
+    return pr;
+  }
+  // [2026-12-21 01:10 | pdf-embeds] How many px of el (top, bottom) a clipping parent hides on the screen, so the poster's title and link can sit in the part that shows. Zero when nothing clips it (the export turns the block-height clipping off while it copies, so only Keep as on screen has any) and zero when a parent is tilted, since a tilted box's rectangle is not its real edge.
+  function nbPdfHidden(el) {
+    var r = el.getBoundingClientRect(), top = r.top, bot = r.bottom, k = r.height > 0 && el.offsetHeight > 0 ? el.offsetHeight / r.height : 1, p = el.parentElement, cs, pr, m, t, b;
+    while (p && p !== document.body) {
+      cs = getComputedStyle(p);
+      if (cs.transform && cs.transform !== 'none') { m = cs.transform.match(/matrix\(([^)]+)\)/); if (!m) return { t: 0, b: 0 }; m = m[1].split(',').map(parseFloat); if (Math.abs(m[1]) > 0.001 || Math.abs(m[2]) > 0.001) return { t: 0, b: 0 }; }
+      if (/(hidden|clip|auto|scroll)/.test(cs.overflowY)) { pr = p.getBoundingClientRect(); top = Math.max(top, pr.top); bot = Math.min(bot, pr.bottom); }
+      p = p.parentElement;
+    }
+    t = Math.max(0, Math.round((top - r.top) * k)); b = Math.max(0, Math.round((r.bottom - bot) * k));
+    return t + b >= r.height * k - 40 ? { t: 0, b: 0 } : { t: t, b: b };
+  }
+  // [2026-12-21 02:10 | pdf-embeds-design] Each known player gets a poster laid out like its own embed (a video with its title on top and the red play button, a Spotify card with art, title and green play button, an Instagram post with header, picture area, icons and link, an X post, a TikTok player), built from the measured size of the player on screen, so a block the person made smaller, taller, narrower or shorter gets a layout that fits it. Only what is really known is written: the picture, title and maker where the site gives them; the rest are plain placeholder shapes. The glyphs are simple drawings, not the sites' logos. Anything unknown keeps the grey box.
+  function nbPdfDim(el) { var r = el.getBoundingClientRect(); return { w: Math.round(el.offsetWidth || r.width) || 320, h: Math.round(el.offsetHeight || r.height) || 180 }; }
+  function nbPdfMk(tag, css, txt) { var e = document.createElement(tag); if (css) e.setAttribute('style', css); if (txt != null) e.textContent = txt; return e; }
+  function nbPdfPx(n) { return Math.round(n) + 'px'; }
+  var NB_PDF_GL = {
+    heart: '<path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.4c0 6.2-8.5 11.3-8.5 11.3z"/>',
+    comment: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.5-4.4A8.5 8.5 0 1 1 20.5 11.5z"/>',
+    send: '<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3z"/>',
+    camera: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/>',
+    note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    cross: '<path d="M5 4l14 16M19 4 5 20"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/>'
+  };
+  function nbPdfGl(name, size, color, sw) {
+    var e = nbPdfMk('span', 'display:block;flex:none;line-height:0;color:' + color + ';width:' + nbPdfPx(size) + ';height:' + nbPdfPx(size));
+    e.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + Math.round(size) + '" height="' + Math.round(size) + '" fill="none" stroke="' + color + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + NB_PDF_GL[name] + '</svg>';
+    return e;
+  }
+  function nbPdfSpGl(size) {
+    var e = nbPdfMk('span', 'display:block;flex:none;line-height:0;width:' + nbPdfPx(size) + ';height:' + nbPdfPx(size));
+    e.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + Math.round(size) + '" height="' + Math.round(size) + '"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M5.5 9.2c4.2-1.2 9.3-.8 13 1.4M6.2 12.5c3.6-1 7.7-.6 10.7 1.2M7 15.6c3-.8 6.2-.5 8.6 1" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    return e;
+  }
+  function nbPdfTri(h, color) { return nbPdfMk('div', 'flex:none;width:0;height:0;border-top:' + nbPdfPx(h * .5) + ' solid transparent;border-bottom:' + nbPdfPx(h * .5) + ' solid transparent;border-left:' + nbPdfPx(h * .86) + ' solid ' + color); }
+  function nbPdfLk(inf, css) { var a = nbPdfMk('a', css, inf.verb); a.setAttribute('href', inf.url); return a; }
+  function nbPdfLine(w, h, col) { return nbPdfMk('div', 'height:' + nbPdfPx(h) + ';width:' + w + ';border-radius:' + nbPdfPx(h / 2) + ';background:' + col); }
+  function nbPdfPlayBtn(inf, u) {
+    var bw, bh, b;
+    if (inf.k === 'yt') {
+      bw = Math.max(38, Math.min(78, Math.round(70 * u))); bh = Math.round(bw * .7);
+      b = nbPdfMk('div', 'flex:none;display:flex;align-items:center;justify-content:center;width:' + nbPdfPx(bw) + ';height:' + nbPdfPx(bh) + ';border-radius:' + nbPdfPx(bh * .3) + ';background:#f00;opacity:.93');
+      b.appendChild(nbPdfMk('div', 'margin-left:' + nbPdfPx(bh * .06))); b.firstChild.appendChild(nbPdfTri(bh * .42, '#fff'));
+    } else {
+      bw = Math.max(40, Math.min(70, Math.round(62 * u)));
+      b = nbPdfMk('div', 'flex:none;display:flex;align-items:center;justify-content:center;width:' + nbPdfPx(bw) + ';height:' + nbPdfPx(bw) + ';border-radius:50%;background:rgba(255,255,255,.92)');
+      b.appendChild(nbPdfMk('div', 'margin-left:' + nbPdfPx(bw * .07))); b.firstChild.appendChild(nbPdfTri(bw * .36, '#1c1c1a'));
+    }
+    return b;
+  }
+  function nbPdfPosterVideo(d, inner, inf, W, H, u) {
+    var yt = inf.k === 'yt', im, top, ti, who, mid, bar, pill, pad = Math.round(12 * u), row;
+    d.style.setProperty('background', '#0f0f0f');
+    im = nbPdfMk('div', 'position:absolute;top:0;left:0;right:0;bottom:0;background-size:cover;background-position:center;background-repeat:no-repeat');
+    d.insertBefore(im, inner);
+    top = nbPdfMk('div', 'display:none;flex:none;padding:' + nbPdfPx(10 * u) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(28 * u) + ';background:linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,0))');
+    ti = nbPdfMk('div', 'font:500 ' + nbPdfPx(16 * u) + ' sans-serif;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+    who = nbPdfMk('div', 'margin-top:2px;font:400 ' + nbPdfPx(12 * u) + ' sans-serif;color:#e8e8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+    top.appendChild(ti); top.appendChild(who);
+    mid = nbPdfMk('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center');
+    mid.appendChild(nbPdfPlayBtn(inf, u));
+    if (yt) {
+      bar = nbPdfMk('div', 'flex:none;padding:0 ' + nbPdfPx(pad) + ' ' + nbPdfPx(pad));
+      pill = nbPdfMk('div', 'display:inline-block;max-width:100%;box-sizing:border-box;background:rgba(0,0,0,.72);padding:' + nbPdfPx(6 * u) + ' ' + nbPdfPx(10 * u) + ';border-radius:4px;font:500 ' + nbPdfPx(12 * u) + ' sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+      pill.appendChild(nbPdfLk(inf, 'color:#fff;text-decoration:none')); bar.appendChild(pill);
+    } else {
+      bar = nbPdfMk('div', 'flex:none;padding:' + nbPdfPx(26 * u) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(8 * u) + ';background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0))');
+      bar.appendChild(nbPdfLine('100%', Math.max(2, 3 * u), 'rgba(255,255,255,.4)'));
+      row = nbPdfMk('div', 'display:flex;justify-content:space-between;align-items:center;margin-top:' + nbPdfPx(6 * u) + ';font:500 ' + nbPdfPx(12 * u) + ' sans-serif;color:#fff');
+      row.appendChild(nbPdfMk('span', 'color:#fff', '0:00')); row.appendChild(nbPdfLk(inf, 'color:#fff;text-decoration:underline')); bar.appendChild(row);
+    }
+    if (H >= 120) inner.appendChild(top);
+    inner.appendChild(mid); inner.appendChild(bar);
+    return { img: im, ti: ti, who: who, top: H >= 120 ? top : null };
+  }
+  function nbPdfPosterMusic(d, inner, inf, W, H, u) {
+    var sp = inf.k === 'sp', ac = sp ? '#1ed760' : '#ffa200', row = W / H >= 1.7 || H < 215, noArt = row && W < 190, pad = Math.round(12 * u), side, art, im, col, ti, who, lk, prog, play, rt, brow;
+    d.style.setProperty('background', sp ? '#121212' : '#1b1b1b');
+    inner.style.setProperty('flex-direction', row ? 'row' : 'column'); inner.style.setProperty('padding', nbPdfPx(pad)); inner.style.setProperty('gap', nbPdfPx(pad));
+    side = row ? Math.max(36, Math.min(H - 2 * pad, Math.round(W * .36))) : Math.max(40, Math.min(W - 2 * pad, Math.round(H * .56)));
+    art = nbPdfMk('div', 'position:relative;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;width:' + nbPdfPx(side) + ';height:' + nbPdfPx(side) + ';border-radius:' + nbPdfPx(6 * u) + ';background:#2a2a2a;' + (row ? '' : 'align-self:center'));
+    art.appendChild(nbPdfGl('note', side * .4, '#7d7d7d', 1.6));
+    im = nbPdfMk('div', 'position:absolute;top:0;left:0;right:0;bottom:0;background-size:cover;background-position:center'); art.appendChild(im);
+    col = nbPdfMk('div', 'flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between');
+    ti = nbPdfMk('div', 'font:700 ' + nbPdfPx(16 * u) + ' sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', inf.n);
+    who = nbPdfMk('div', 'margin-top:2px;font:400 ' + nbPdfPx(13 * u) + ' sans-serif;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+    var head = nbPdfMk('div', 'min-width:0'); head.appendChild(ti); head.appendChild(who);
+    prog = nbPdfLine('100%', Math.max(2, 4 * u), '#535353');
+    lk = nbPdfLk(inf, 'color:' + ac + ';text-decoration:underline;font:600 ' + nbPdfPx(12 * u) + ' sans-serif');
+    play = nbPdfMk('div', 'flex:none;display:flex;align-items:center;justify-content:center;width:' + nbPdfPx(Math.max(30, 42 * u)) + ';height:' + nbPdfPx(Math.max(30, 42 * u)) + ';border-radius:50%;background:' + ac);
+    play.appendChild(nbPdfMk('div', 'margin-left:' + nbPdfPx(2 * u))); play.firstChild.appendChild(nbPdfTri(Math.max(12, 16 * u), '#000'));
+    col.appendChild(head);
+    if (row) {
+      var lkw = nbPdfMk('div', 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:' + nbPdfPx(6 * u)); lkw.appendChild(lk);
+      var low = nbPdfMk('div', 'min-width:0'); low.appendChild(prog); low.appendChild(lkw); col.appendChild(low);
+      rt = nbPdfMk('div', 'flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between');
+      rt.appendChild(sp && !noArt ? nbPdfSpGl(22 * u) : nbPdfMk('div')); rt.appendChild(play);
+      if (!noArt) inner.appendChild(art);
+      inner.appendChild(col); inner.appendChild(rt);
+    } else {
+      brow = nbPdfMk('div', 'display:flex;align-items:center;justify-content:space-between;gap:' + nbPdfPx(pad) + ';margin-top:' + nbPdfPx(8 * u));
+      var lkw2 = nbPdfMk('div', 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'); lkw2.appendChild(lk);
+      brow.appendChild(lkw2); brow.appendChild(play);
+      var low2 = nbPdfMk('div', 'min-width:0'); low2.appendChild(prog); low2.appendChild(brow); col.appendChild(low2);
+      inner.appendChild(art); inner.appendChild(col);
+    }
+    return { img: im, ti: ti, who: who, top: null };
+  }
+  function nbPdfPosterInsta(d, inner, inf, W, H, u) {
+    var pad = Math.round(12 * u), hd, av, tx, md, ft, ic, lw, big = H >= 300, mid = H >= 250, mh;
+    d.style.setProperty('background', '#fff'); d.style.setProperty('box-shadow', 'inset 0 0 0 1px #dbdbdb');
+    if (H >= 150) {
+      hd = nbPdfMk('div', 'flex:none;display:flex;align-items:center;gap:' + nbPdfPx(10 * u) + ';padding:' + nbPdfPx(pad));
+      av = nbPdfMk('div', 'flex:none;box-sizing:border-box;width:' + nbPdfPx(40 * u) + ';height:' + nbPdfPx(40 * u) + ';border-radius:50%;padding:' + nbPdfPx(2 * u) + ';background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)');
+      av.appendChild(nbPdfMk('div', 'width:100%;height:100%;border-radius:50%;box-sizing:border-box;border:' + nbPdfPx(2 * u) + ' solid #fff;background:#dbdbdb'));
+      tx = nbPdfMk('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:' + nbPdfPx(6 * u));
+      tx.appendChild(nbPdfLine('42%', 9 * u, '#dbdbdb')); tx.appendChild(nbPdfLine('26%', 9 * u, '#efefef'));
+      hd.appendChild(av); hd.appendChild(tx); inner.appendChild(hd);
+    }
+    md = nbPdfMk('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#efefef');
+    mh = H - (H >= 150 ? 64 * u : 0) - (mid ? 44 * u : 0) - 40 * u;
+    if (mh >= 34) md.appendChild(nbPdfGl('camera', Math.max(18, Math.min(64, W * .17, mh * .6)), '#b5b5b5', 1.4));
+    inner.appendChild(md);
+    if (mid) {
+      ic = nbPdfMk('div', 'flex:none;display:flex;gap:' + nbPdfPx(14 * u) + ';padding:' + nbPdfPx(pad) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(4 * u));
+      ic.appendChild(nbPdfGl('heart', 24 * u, '#262626')); ic.appendChild(nbPdfGl('comment', 24 * u, '#262626')); ic.appendChild(nbPdfGl('send', 24 * u, '#262626')); inner.appendChild(ic);
+    }
+    lw = nbPdfMk('div', 'flex:none;padding:' + nbPdfPx(big || mid ? 6 * u : 10 * u) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(pad) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+    lw.appendChild(nbPdfLk(inf, 'color:#0095f6;font:600 ' + nbPdfPx(14 * u) + ' sans-serif;text-decoration:none')); inner.appendChild(lw);
+    return { img: nbPdfMk('div'), ti: nbPdfMk('div'), who: nbPdfMk('div'), top: null };
+  }
+  function nbPdfPosterX(d, inner, inf, W, H, u) {
+    var pad = Math.round(14 * u), hd, av, tx, body, md, ft, tall = H >= 330;
+    d.style.setProperty('background', '#fff'); d.style.setProperty('box-shadow', 'inset 0 0 0 1px #cfd9de');
+    hd = nbPdfMk('div', 'flex:none;display:flex;align-items:center;gap:' + nbPdfPx(10 * u) + ';padding:' + nbPdfPx(pad) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(8 * u));
+    av = nbPdfMk('div', 'flex:none;width:' + nbPdfPx(40 * u) + ';height:' + nbPdfPx(40 * u) + ';border-radius:50%;background:#cfd9de');
+    tx = nbPdfMk('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:' + nbPdfPx(6 * u));
+    tx.appendChild(nbPdfLine('40%', 10 * u, '#cfd9de')); tx.appendChild(nbPdfLine('24%', 9 * u, '#e7e9ea'));
+    hd.appendChild(av); hd.appendChild(tx); hd.appendChild(nbPdfGl('cross', 20 * u, '#0f1419', 2.2)); inner.appendChild(hd);
+    body = nbPdfMk('div', 'flex:none;display:flex;flex-direction:column;gap:' + nbPdfPx(8 * u) + ';padding:0 ' + nbPdfPx(pad));
+    body.appendChild(nbPdfLine('96%', 11 * u, '#e7e9ea')); body.appendChild(nbPdfLine('88%', 11 * u, '#e7e9ea')); body.appendChild(nbPdfLine('54%', 11 * u, '#e7e9ea')); inner.appendChild(body);
+    md = nbPdfMk('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:' + nbPdfPx(10 * u) + ' ' + nbPdfPx(pad) + ';border-radius:' + nbPdfPx(14 * u) + ';background:' + (tall ? '#eff3f4' : 'none'));
+    if (tall) md.appendChild(nbPdfGl('image', Math.max(26, Math.min(60, W * .15)), '#aab8c2', 1.4)); inner.appendChild(md);
+    ft = nbPdfMk('div', 'flex:none;display:flex;align-items:center;justify-content:space-between;gap:' + nbPdfPx(8 * u) + ';padding:' + nbPdfPx(10 * u) + ' ' + nbPdfPx(pad) + ';border-top:1px solid #eff3f4;font:400 ' + nbPdfPx(13 * u) + ' sans-serif;color:#536471');
+    ft.appendChild(nbPdfMk('span', 'color:#536471;white-space:nowrap', inf.n)); ft.appendChild(nbPdfLk(inf, 'color:#1d9bf0;font:700 ' + nbPdfPx(13 * u) + ' sans-serif;text-decoration:none;white-space:nowrap')); inner.appendChild(ft);
+    return { img: nbPdfMk('div'), ti: nbPdfMk('div'), who: nbPdfMk('div'), top: null };
+  }
+  function nbPdfPosterTik(d, inner, inf, W, H, u) {
+    var pad = Math.round(14 * u), mid, brand, pill, bar, cw = Math.max(40, Math.min(66, Math.round(62 * u))), c;
+    d.style.setProperty('background', 'linear-gradient(160deg,#1f1f2b,#0b0b10)');
+    brand = nbPdfMk('div', 'flex:none;display:flex;align-items:center;gap:' + nbPdfPx(6 * u) + ';padding:' + nbPdfPx(pad) + ';font:700 ' + nbPdfPx(15 * u) + ' sans-serif;color:#fff');
+    c = nbPdfMk('span', 'display:block;flex:none;line-height:0;filter:drop-shadow(' + nbPdfPx(1.5 * u) + ' ' + nbPdfPx(1.5 * u) + ' 0 #fe2c55) drop-shadow(' + nbPdfPx(-1.5 * u) + ' ' + nbPdfPx(-1.5 * u) + ' 0 #25f4ee)');
+    c.appendChild(nbPdfGl('note', 22 * u, '#fff', 2)); brand.appendChild(c); brand.appendChild(nbPdfMk('span', 'color:#fff', 'TikTok'));
+    if (H >= 150) inner.appendChild(brand);
+    mid = nbPdfMk('div', 'flex:1;min-height:0;display:flex;align-items:center;justify-content:center');
+    c = nbPdfMk('div', 'display:flex;align-items:center;justify-content:center;width:' + nbPdfPx(cw) + ';height:' + nbPdfPx(cw) + ';border-radius:50%;background:rgba(255,255,255,.2)');
+    c.appendChild(nbPdfMk('div', 'margin-left:' + nbPdfPx(cw * .07))); c.firstChild.appendChild(nbPdfTri(cw * .36, '#fff')); mid.appendChild(c); inner.appendChild(mid);
+    bar = nbPdfMk('div', 'flex:none;display:flex;justify-content:center;padding:' + nbPdfPx(pad) + ' ' + nbPdfPx(pad) + ' ' + nbPdfPx(pad * 1.4));
+    pill = nbPdfMk('div', 'max-width:100%;box-sizing:border-box;background:#fe2c55;border-radius:' + nbPdfPx(20 * u) + ';padding:' + nbPdfPx(8 * u) + ' ' + nbPdfPx(18 * u) + ';font:700 ' + nbPdfPx(13 * u) + ' sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+    pill.appendChild(nbPdfLk(inf, 'color:#fff;text-decoration:none')); bar.appendChild(pill); inner.appendChild(bar);
+    return { img: nbPdfMk('div'), ti: nbPdfMk('div'), who: nbPdfMk('div'), top: null };
+  }
+  function nbPdfPosterCard(d, inner, inf, W, H, u) {
+    var mid, badge, row;
+    d.style.setProperty('background', '#f4f4f0'); d.style.setProperty('box-shadow', 'inset 0 0 0 1px #d6d6cf');
+    mid = nbPdfMk('div', 'flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + nbPdfPx(10 * u));
+    badge = nbPdfMk('div', 'background:#1c1c1a;color:#fff;border-radius:' + nbPdfPx(8 * u) + ';padding:' + nbPdfPx(5 * u) + ' ' + nbPdfPx(14 * u) + ';font:800 ' + nbPdfPx(18 * u) + ' sans-serif;letter-spacing:1px', inf.n);
+    row = nbPdfMk('div', 'max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
+    row.appendChild(nbPdfLk(inf, 'color:#2f3fb8;text-decoration:underline;font:600 ' + nbPdfPx(13 * u) + ' sans-serif'));
+    mid.appendChild(badge); mid.appendChild(row); inner.appendChild(mid);
+    return { img: nbPdfMk('div'), ti: nbPdfMk('div'), who: nbPdfMk('div'), top: null };
+  }
+  // Builds the poster inside the grey box d (the box keeps its size; the poster is laid out from dim, the measured size of the player on screen, inside the part of it that shows). Returns the parts nbPdfPosterSet fills in later.
+  function nbPdfPosterFill(d, inf, vis, dim) {
+    var W, H, u, inner, fn;
+    vis = vis || { t: 0, b: 0 }; dim = dim || { w: 320, h: 180 };
+    W = dim.w; H = Math.max(40, dim.h - vis.t - vis.b);
+    u = Math.max(.58, Math.min(1.15, W / 364, H / 170));
+    d.textContent = '';
+    if (d.style.position !== 'absolute') d.style.setProperty('position', 'relative');
+    d.style.setProperty('overflow', 'hidden');
+    inner = nbPdfMk('div', 'position:absolute;left:0;right:0;top:' + vis.t + 'px;bottom:' + vis.b + 'px;display:flex;flex-direction:column;overflow:hidden;text-align:left;font-family:sans-serif');
+    d.appendChild(inner);
+    fn = { yt: nbPdfPosterVideo, st: nbPdfPosterVideo, sp: nbPdfPosterMusic, am: nbPdfPosterMusic, ig: nbPdfPosterInsta, x: nbPdfPosterX, tt: nbPdfPosterTik }[inf.k] || nbPdfPosterCard;
+    return fn(d, inner, inf, W, H, u);
+  }
+  function nbPdfPosterSet(pp, r) {
+    if (!pp || !r) return;
+    if (r.img) pp.img.style.backgroundImage = 'url("' + r.img + '")';
+    if (r.t) { pp.ti.textContent = r.t; if (pp.top) pp.top.style.setProperty('display', 'block'); }
+    if (r.a) pp.who.textContent = r.a;
+  }
   // A copy of the page on screen, with what a copy loses put back (typed values, canvases, images that live at blob: addresses) and what can't be drawn
   // (embedded frames, video, scripts) replaced or removed. Resolves with the copy.
   // [2026-12-17 19:23 | pdf-fix] changed: a frame placed by a rule on the iframe tag (media block) keeps its place as the grey box, so the box covers the block and no longer adds a second block under it.
@@ -32703,11 +33009,29 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       } else if (tag === 'VIDEO') {
         b.parentNode.replaceChild(box(a, 'Video'), b);
       } else if (tag === 'IFRAME') {
-        b.parentNode.replaceChild(box(a, 'Embedded content'), b);
+        // [2026-12-21 00:30 | pdf-embeds] a known player becomes a poster (see nbPdfEmbedOf); anything else keeps the grey box
+        var pbx = box(a, 'Embedded content'), pin = nbPdfEmbedOf(a.getAttribute('src') || ''), ppp = null;
+        b.parentNode.replaceChild(pbx, b);
+        if (pin) { ppp = nbPdfPosterFill(pbx, pin, nbPdfHidden(a), nbPdfDim(a)); jobs.push(nbPdfPosterLoad(pin).then(function(r) { nbPdfPosterSet(ppp, r); })); }
       } else if (tag === 'IMG') {
         b.removeAttribute('srcset'); b.removeAttribute('loading');
         var s = b.getAttribute('src') || '';
-        if (s && s.indexOf('data:') !== 0) jobs.push(nbPdfData(a.currentSrc || s).then(function(d) { b.setAttribute('src', d); }).catch(function() { b.removeAttribute('src'); }));
+        // [2026-12-21 00:50 | pdf-gif-link] a linked GIF that cannot be fetched (the site refuses, or what came back is not a picture) becomes a card with a link to it, the same look as an embed poster, instead of an empty gap. Uploaded GIFs are data: pictures and never reach this. Other pictures that fail are left out as before.
+        var gl = !!((a.closest && a.closest('[data-gif]')) || /\.gif([?#]|$)/i.test(s));
+        if (s && s.indexOf('data:') !== 0) jobs.push(nbPdfData(a.currentSrc || s).then(function(d) {
+          if (gl && String(d).indexOf('data:image') !== 0) throw new Error('not a picture');
+          b.setAttribute('src', d);
+        }).catch(function() {
+          var gs = a.currentSrc || s, gbx, gr;
+          if (gl && b.parentNode && /^https?:/i.test(gs)) {
+            gr = a.getBoundingClientRect();
+            gbx = box(a, 'GIF');
+            if (!(gr.width >= 80 && gr.height >= 60)) { gbx.style.setProperty('aspect-ratio', '4 / 3'); gbx.style.setProperty('width', '100%'); }
+            b.parentNode.replaceChild(gbx, b);
+            gbx.style.setProperty('border-radius', getComputedStyle(a).borderRadius);
+            nbPdfPosterFill(gbx, { k: 'gif', n: 'GIF', verb: 'Open the GIF', url: gs }, nbPdfHidden(a), nbPdfDim(a));
+          } else b.removeAttribute('src');
+        }));
       }
     })(L[i], C[i]);
     // [2026-12-17 ??:?? | pdf-fix] carousel captions above or below the picture live in their own strips: put each one beside its slide before the slides are stacked.
@@ -33640,7 +33964,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     // [2026-12-19 18:38 | pdf-drag-steady] the place a break may go depends only on where it is, not on where the finger has been. lo and hi do not change during a drag (the pages above stay put). fit(y) is the plan for a break at y when the page count stays the same, or null. When the finger is on a place that does not fit, the break goes to the nearest place that does, so the same finger position always gives the same result, and the red line only shows on a real snap to a block end. Dragging never adds or removes a page; pages are added as the note grows.
     var lastOk = null, prev = pl.cuts[ci - 1], lo = prev + mn, hi = Math.min(prev + pl.H, pl.total - mn), smp = null;
-    function fit(y) { var r = plan(y); return r.cuts.length - 1 === n0 ? r : null; }
+    // [2026-12-20 23:40 | pdf-break-merge] changed: a place also fits when moving this break makes the last page join the one before it (the page count drops by one) and this break is still there. Before, any place that cost a page was refused, so a break whose pages below were nearly one sheet could not go down at all.
+    function fit(y) { var r = plan(y), n = r.cuts.length - 1; return n === n0 || (n === n0 - 1 && ci < n0 - 1 && Math.abs(r.cuts[ci] - y) < 1) ? r : null; }
     function samples() {
       var st, y;
       if (smp) return smp;
