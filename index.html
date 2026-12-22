@@ -2928,7 +2928,7 @@ body.pink #logout-following-count { color: #875068 }
 }
 
 #privacy-dialog, #cterms-dialog,
-#about-dialog, #einfo-dialog {
+#about-dialog, #einfo-dialog, #tlog-dialog {
   background: #fff;
   border-radius: 18px;
   width: min(480px, 96vw);
@@ -2941,7 +2941,7 @@ body.pink #logout-following-count { color: #875068 }
 }
 
 #privacy-dhdr, #cterms-dhdr,
-#about-dhdr, #einfo-dhdr {
+#about-dhdr, #einfo-dhdr, #tlog-dhdr {
   background: #fff;
   border-bottom: 1px solid #f0f5ff;
   padding: .65rem .9rem;
@@ -2951,7 +2951,7 @@ body.pink #logout-following-count { color: #875068 }
 }
 
 #privacy-dhdr-title, #cterms-dhdr-title,
-#about-dhdr-title, #einfo-dhdr-title {
+#about-dhdr-title, #einfo-dhdr-title, #tlog-dhdr-title {
   font-size: .9rem;
   font-weight: bold;
   color: #202122;
@@ -2959,7 +2959,7 @@ body.pink #logout-following-count { color: #875068 }
 }
 
 #privacy-closebtn, #cterms-closebtn,
-#about-closebtn, #einfo-closebtn {
+#about-closebtn, #einfo-closebtn, #tlog-closebtn {
   background: #f0f5ff;
   border: none;
   cursor: pointer;
@@ -2975,7 +2975,7 @@ body.pink #logout-following-count { color: #875068 }
 }
 
 #privacy-body, #cterms-body,
-#about-body, #einfo-body {
+#about-body, #einfo-body, #tlog-body {
   overflow-y: auto;
   padding: .8rem 1rem;
   font-size: .82rem;
@@ -3025,31 +3025,31 @@ body.night #ml-dialog .rdlg-body a {
 }
 
 body.night #privacy-dialog, body.night #cterms-dialog,
-body.night #about-dialog, body.night #einfo-dialog {
+body.night #about-dialog, body.night #einfo-dialog, body.night #tlog-dialog {
   background: #111111;
   border: 1px solid #282828;
   border-radius: 18px
 }
 
 body.night #privacy-dhdr, body.night #cterms-dhdr,
-body.night #about-dhdr, body.night #einfo-dhdr {
+body.night #about-dhdr, body.night #einfo-dhdr, body.night #tlog-dhdr {
   background: #111111;
   border-color: #282828
 }
 
 body.night #privacy-dhdr-title, body.night #cterms-dhdr-title,
-body.night #about-dhdr-title, body.night #einfo-dhdr-title {
+body.night #about-dhdr-title, body.night #einfo-dhdr-title, body.night #tlog-dhdr-title {
   color: #e8e8e8
 }
 
 body.night #privacy-closebtn, body.night #cterms-closebtn,
-body.night #about-closebtn, body.night #einfo-closebtn {
+body.night #about-closebtn, body.night #einfo-closebtn, body.night #tlog-closebtn {
   background: #1c1c1c;
   color: #999999
 }
 
 body.night #privacy-body, body.night #cterms-body,
-body.night #about-body, body.night #einfo-body {
+body.night #about-body, body.night #einfo-body, body.night #tlog-body {
   color: #e8e8e8
 }
 
@@ -3073,29 +3073,29 @@ body.pink #ml-dialog .rdlg-body a {
 }
 
 body.pink #privacy-dialog, body.pink #cterms-dialog,
-body.pink #about-dialog, body.pink #einfo-dialog {
+body.pink #about-dialog, body.pink #einfo-dialog, body.pink #tlog-dialog {
   background: #fff2f7
 }
 
 body.pink #privacy-dhdr, body.pink #cterms-dhdr,
-body.pink #about-dhdr, body.pink #einfo-dhdr {
+body.pink #about-dhdr, body.pink #einfo-dhdr, body.pink #tlog-dhdr {
   background: #fff2f7;
   border-color: #f6d9e4
 }
 
 body.pink #privacy-dhdr-title, body.pink #cterms-dhdr-title,
-body.pink #about-dhdr-title, body.pink #einfo-dhdr-title {
+body.pink #about-dhdr-title, body.pink #einfo-dhdr-title, body.pink #tlog-dhdr-title {
   color: #5c2f42
 }
 
 body.pink #privacy-closebtn, body.pink #cterms-closebtn,
-body.pink #about-closebtn, body.pink #einfo-closebtn {
+body.pink #about-closebtn, body.pink #einfo-closebtn, body.pink #tlog-closebtn {
   background: #f6d9e4;
   color: #875068
 }
 
 body.pink #privacy-body, body.pink #cterms-body,
-body.pink #about-body, body.pink #einfo-body {
+body.pink #about-body, body.pink #einfo-body, body.pink #tlog-body {
   color: #5c2f42
 }
 
@@ -3107,6 +3107,97 @@ body.pink #about-body h3, body.pink #about-body h2, body.pink #einfo-body h3 {
 body.pink #privacy-body a, body.pink #cterms-body a,
 body.pink #about-body a, body.pink #einfo-body a {
   color: #c8365e
+}
+
+/* [2026-12-22 00:07 | toast-log] Recent messages dialog (Settings, Accessibility). The dialog, header, title, close button and body share the About rules above. The overlay has its own rule because it sits at z-index 600, under the confirm dialog (720), so Clear all can ask first. */
+#tlog-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  z-index: 600;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem
+}
+
+#tlog-overlay.open {
+  display: flex
+}
+
+.tlog-row {
+  padding: .6rem 0;
+  border-bottom: 1px solid #f0f5ff
+}
+
+.tlog-row:last-child {
+  border-bottom: 0
+}
+
+.tlog-msg {
+  font-size: .86rem;
+  line-height: 1.45;
+  color: #202122;
+  overflow-wrap: break-word
+}
+
+.tlog-time {
+  font-size: .72rem;
+  color: #54595d;
+  margin-top: .15rem
+}
+
+.tlog-empty {
+  text-align: center;
+  color: #54595d;
+  padding: 1.6rem .5rem
+}
+
+#tlog-foot {
+  flex-shrink: 0;
+  padding: .65rem .9rem;
+  background: #fff;
+  border-top: 1px solid #f0f5ff
+}
+
+#tlog-foot .rdlg-ok {
+  display: block;
+  width: 100%;
+  padding: .65rem 1rem
+}
+
+body.night .tlog-row {
+  border-bottom-color: #282828
+}
+
+body.night .tlog-msg {
+  color: #e8e8e8
+}
+
+body.night .tlog-time, body.night .tlog-empty {
+  color: #8f98a3
+}
+
+body.night #tlog-foot {
+  background: #111111;
+  border-top-color: #282828
+}
+
+body.pink .tlog-row {
+  border-bottom-color: #f6d9e4
+}
+
+body.pink .tlog-msg {
+  color: #5c2f42
+}
+
+body.pink .tlog-time, body.pink .tlog-empty {
+  color: #875068
+}
+
+body.pink #tlog-foot {
+  background: #fff2f7;
+  border-top-color: #f6d9e4
 }
 
 :root {
@@ -7739,7 +7830,8 @@ body.nb-reduce-motion #backup-body .bkp-panel>.bkp-btn,body.nb-reduce-motion .rd
 #privacy-overlay,
 #cterms-overlay,
 #about-overlay,
-#einfo-overlay {--sh-bg:rgba(255,255,255,.7);--sh-fg:#202122;--sh-sub:#54595d;--sh-div:rgba(20,30,50,.1);--sh-shadow:rgba(0,0,0,.25);--sh-scrim:rgba(10,10,12,.5);--sh-secbg:rgba(246,248,252,.6);--sh-secf:#3366cc;--sh-secb:rgba(20,30,50,.12);--sh-field:var(--nb-fill);--sh-fieldsh:inset 0 1px 3px var(--nb-in-sh),0 0 0 1px var(--nb-card-ring);--sh-fieldf:var(--nb-fill-hi);--sh-fieldfsh:inset 0 1px 2px var(--nb-in-sh),0 0 0 3px var(--nb-focus)}
+#einfo-overlay,
+#tlog-overlay {--sh-bg:rgba(255,255,255,.7);--sh-fg:#202122;--sh-sub:#54595d;--sh-div:rgba(20,30,50,.1);--sh-shadow:rgba(0,0,0,.25);--sh-scrim:rgba(10,10,12,.5);--sh-secbg:rgba(246,248,252,.6);--sh-secf:#3366cc;--sh-secb:rgba(20,30,50,.12);--sh-field:var(--nb-fill);--sh-fieldsh:inset 0 1px 3px var(--nb-in-sh),0 0 0 1px var(--nb-card-ring);--sh-fieldf:var(--nb-fill-hi);--sh-fieldfsh:inset 0 1px 2px var(--nb-in-sh),0 0 0 3px var(--nb-focus)}
 body.night #edit-overlay,
 body.night #publish-overlay,
 body.night #backup-overlay,
@@ -7751,7 +7843,8 @@ body.night #restore-overlay,
 body.night #privacy-overlay,
 body.night #cterms-overlay,
 body.night #about-overlay,
-body.night #einfo-overlay {--sh-bg:rgba(17,17,17,.72);--sh-fg:#e8e8e8;--sh-sub:#8f98a3;--sh-div:rgba(255,255,255,.07);--sh-shadow:rgba(0,0,0,.6);--sh-scrim:rgba(10,10,12,.5);--sh-secbg:rgba(28,28,28,.6);--sh-secf:#b0b0b0;--sh-secb:#383838;--sh-field:var(--nb-fill);--sh-fieldsh:inset 0 1px 3px var(--nb-in-sh),0 0 0 1px var(--nb-card-ring);--sh-fieldf:var(--nb-fill-hi);--sh-fieldfsh:inset 0 1px 2px var(--nb-in-sh),0 0 0 3px var(--nb-focus)}
+body.night #einfo-overlay,
+body.night #tlog-overlay {--sh-bg:rgba(17,17,17,.72);--sh-fg:#e8e8e8;--sh-sub:#8f98a3;--sh-div:rgba(255,255,255,.07);--sh-shadow:rgba(0,0,0,.6);--sh-scrim:rgba(10,10,12,.5);--sh-secbg:rgba(28,28,28,.6);--sh-secf:#b0b0b0;--sh-secb:#383838;--sh-field:var(--nb-fill);--sh-fieldsh:inset 0 1px 3px var(--nb-in-sh),0 0 0 1px var(--nb-card-ring);--sh-fieldf:var(--nb-fill-hi);--sh-fieldfsh:inset 0 1px 2px var(--nb-in-sh),0 0 0 3px var(--nb-focus)}
 body.pink #edit-overlay,
 body.pink #publish-overlay,
 body.pink #backup-overlay,
@@ -7763,7 +7856,8 @@ body.pink #restore-overlay,
 body.pink #privacy-overlay,
 body.pink #cterms-overlay,
 body.pink #about-overlay,
-body.pink #einfo-overlay {--sh-bg:rgba(255,248,251,.72);--sh-fg:#1a0a12;--sh-sub:#875068;--sh-div:rgba(200,54,94,.16);--sh-shadow:rgba(200,54,94,.2);--sh-scrim:rgba(70,12,32,.45);--sh-secbg:rgba(255,224,236,.6);--sh-secf:#c8365e;--sh-secb:rgba(200,54,94,.2);--sh-field:var(--nb-fill);--sh-fieldsh:inset 0 1px 3px var(--nb-in-sh),0 0 0 1px var(--nb-card-ring);--sh-fieldf:var(--nb-fill-hi);--sh-fieldfsh:inset 0 1px 2px var(--nb-in-sh),0 0 0 3px var(--nb-focus)}
+body.pink #einfo-overlay,
+body.pink #tlog-overlay {--sh-bg:rgba(255,248,251,.72);--sh-fg:#1a0a12;--sh-sub:#875068;--sh-div:rgba(200,54,94,.16);--sh-shadow:rgba(200,54,94,.2);--sh-scrim:rgba(70,12,32,.45);--sh-secbg:rgba(255,224,236,.6);--sh-secf:#c8365e;--sh-secb:rgba(200,54,94,.2);--sh-field:var(--nb-fill);--sh-fieldsh:inset 0 1px 3px var(--nb-in-sh),0 0 0 1px var(--nb-card-ring);--sh-fieldf:var(--nb-fill-hi);--sh-fieldfsh:inset 0 1px 2px var(--nb-in-sh),0 0 0 3px var(--nb-focus)}
 #edit-overlay,
 #publish-overlay,
 #backup-overlay,
@@ -7775,7 +7869,8 @@ body.pink #einfo-overlay {--sh-bg:rgba(255,248,251,.72);--sh-fg:#1a0a12;--sh-sub
 #privacy-overlay,
 #cterms-overlay,
 #about-overlay,
-#einfo-overlay {background:var(--sh-scrim);animation:sh-fade .2s}
+#einfo-overlay,
+#tlog-overlay {background:var(--sh-scrim);animation:sh-fade .2s}
 /* [2026-11-03 01:32 | legal-find] Find box under the title of the Privacy and Terms sheets, built like the team chat search bar (magnifier and rounded field) with the sheet field colours, so Light, Night and Pink follow. Matches use the accent (Night has no blue). */
 /* [2026-11-03 01:36 | legal-find] changed: the About, Write and Share sheets use the same .lg-find box. */
 .lg-find{display:flex;align-items:center;gap:.4rem;flex:none;padding:.5rem .8rem .5rem 1.2rem;border-bottom:1px solid var(--sh-div)}
@@ -8015,63 +8110,63 @@ body.pink #restore-dialog .rdlg-body {color:#875068}
 #privacy-dialog,
 #cterms-dialog,
 #about-dialog,
-#einfo-dialog {background:var(--sh-bg) !important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:none;border-radius:20px;box-shadow:0 8px 24px rgba(20,30,50,.18);animation:dlg-rise .24s cubic-bezier(.4,0,.2,1)}
+#einfo-dialog, #tlog-dialog {background:var(--sh-bg) !important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:none;border-radius:20px;box-shadow:0 8px 24px rgba(20,30,50,.18);animation:dlg-rise .24s cubic-bezier(.4,0,.2,1)}
 #privacy-dhdr,
 #cterms-dhdr,
 #about-dhdr,
-#einfo-dhdr {background:transparent;border-bottom:1px solid var(--sh-div);padding:1.1rem .8rem .7rem 1.2rem;gap:.5rem}
+#einfo-dhdr, #tlog-dhdr {background:transparent;border-bottom:1px solid var(--sh-div);padding:1.1rem .8rem .7rem 1.2rem;gap:.5rem}
 #privacy-dhdr-title,
 #cterms-dhdr-title,
 #about-dhdr-title,
-#einfo-dhdr-title {color:var(--sh-fg);font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+#einfo-dhdr-title, #tlog-dhdr-title {color:var(--sh-fg);font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 #privacy-closebtn,
 #cterms-closebtn,
 #about-closebtn,
-#einfo-closebtn {background:rgba(127,127,127,.14);color:var(--sh-sub);width:34px;height:34px}
+#einfo-closebtn, #tlog-closebtn {background:rgba(127,127,127,.14);color:var(--sh-sub);width:34px;height:34px}
 #privacy-body,
 #cterms-body,
 #about-body,
-#einfo-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:.88rem;line-height:1.6}
+#einfo-body, #tlog-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:.88rem;line-height:1.6}
 body.night #privacy-dialog,
 body.night #cterms-dialog,
 body.night #about-dialog,
-body.night #einfo-dialog {background:var(--sh-bg) !important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.07);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:dlg-rise .24s cubic-bezier(.4,0,.2,1)}
+body.night #einfo-dialog, body.night #tlog-dialog {background:var(--sh-bg) !important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.07);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:dlg-rise .24s cubic-bezier(.4,0,.2,1)}
 body.night #privacy-dhdr,
 body.night #cterms-dhdr,
 body.night #about-dhdr,
-body.night #einfo-dhdr {background:transparent;border-bottom:1px solid var(--sh-div);padding:1.1rem .8rem .7rem 1.2rem;gap:.5rem}
+body.night #einfo-dhdr, body.night #tlog-dhdr {background:transparent;border-bottom:1px solid var(--sh-div);padding:1.1rem .8rem .7rem 1.2rem;gap:.5rem}
 body.night #privacy-dhdr-title,
 body.night #cterms-dhdr-title,
 body.night #about-dhdr-title,
-body.night #einfo-dhdr-title {color:var(--sh-fg);font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+body.night #einfo-dhdr-title, body.night #tlog-dhdr-title {color:var(--sh-fg);font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 body.night #privacy-closebtn,
 body.night #cterms-closebtn,
 body.night #about-closebtn,
-body.night #einfo-closebtn {background:rgba(127,127,127,.14);color:var(--sh-sub);width:34px;height:34px}
+body.night #einfo-closebtn, body.night #tlog-closebtn {background:rgba(127,127,127,.14);color:var(--sh-sub);width:34px;height:34px}
 body.night #privacy-body,
 body.night #cterms-body,
 body.night #about-body,
-body.night #einfo-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:.88rem;line-height:1.6}
+body.night #einfo-body, body.night #tlog-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:.88rem;line-height:1.6}
 body.pink #privacy-dialog,
 body.pink #cterms-dialog,
 body.pink #about-dialog,
-body.pink #einfo-dialog {background:var(--sh-bg) !important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:none;border-radius:20px;box-shadow:0 8px 24px rgba(200,54,94,.22);animation:dlg-rise .24s cubic-bezier(.4,0,.2,1)}
+body.pink #einfo-dialog, body.pink #tlog-dialog {background:var(--sh-bg) !important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:none;border-radius:20px;box-shadow:0 8px 24px rgba(200,54,94,.22);animation:dlg-rise .24s cubic-bezier(.4,0,.2,1)}
 body.pink #privacy-dhdr,
 body.pink #cterms-dhdr,
 body.pink #about-dhdr,
-body.pink #einfo-dhdr {background:transparent;border-bottom:1px solid var(--sh-div);padding:1.1rem .8rem .7rem 1.2rem;gap:.5rem}
+body.pink #einfo-dhdr, body.pink #tlog-dhdr {background:transparent;border-bottom:1px solid var(--sh-div);padding:1.1rem .8rem .7rem 1.2rem;gap:.5rem}
 body.pink #privacy-dhdr-title,
 body.pink #cterms-dhdr-title,
 body.pink #about-dhdr-title,
-body.pink #einfo-dhdr-title {color:var(--sh-fg);font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+body.pink #einfo-dhdr-title, body.pink #tlog-dhdr-title {color:var(--sh-fg);font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 body.pink #privacy-closebtn,
 body.pink #cterms-closebtn,
 body.pink #about-closebtn,
-body.pink #einfo-closebtn {background:rgba(127,127,127,.14);color:var(--sh-sub);width:34px;height:34px}
+body.pink #einfo-closebtn, body.pink #tlog-closebtn {background:rgba(127,127,127,.14);color:var(--sh-sub);width:34px;height:34px}
 body.pink #privacy-body,
 body.pink #cterms-body,
 body.pink #about-body,
-body.pink #einfo-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:.88rem;line-height:1.6}
+body.pink #einfo-body, body.pink #tlog-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:.88rem;line-height:1.6}
 #privacy-body h3,
 #cterms-body h3,
 #about-body h3, #about-body h2,
@@ -8080,6 +8175,12 @@ body.pink #einfo-body {color:var(--sh-fg);padding:.6rem 1.2rem 1.3rem;font-size:
 #cterms-body h3:first-child,
 #about-body h3:first-child, #about-body h2:first-child,
 #einfo-body h3:first-child {margin-top:0}
+/* [2026-12-22 00:07 | toast-log] Recent messages dialog in Glass mode: the divider, text and footer take the sheet colours (--sh-*), so Light, Night and Pink follow. The theme selectors are listed so these beat the classic Night and Pink rules. */
+.tlog-row, body.night .tlog-row, body.pink .tlog-row {border-bottom:1px solid var(--sh-div)}
+.tlog-row:last-child, body.night .tlog-row:last-child, body.pink .tlog-row:last-child {border-bottom:0}
+.tlog-msg, body.night .tlog-msg, body.pink .tlog-msg {color:var(--sh-fg);font-size:.9rem}
+.tlog-time, .tlog-empty, body.night .tlog-time, body.night .tlog-empty, body.pink .tlog-time, body.pink .tlog-empty {color:var(--sh-sub)}
+#tlog-foot, body.night #tlog-foot, body.pink #tlog-foot {background:transparent;border-top:1px solid var(--sh-div);padding:.8rem 1.2rem 1rem}
 #about-body h1 {font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:0 0 .6rem;color:var(--sh-fg)}
 #about-body h2:first-child {margin-top:0}
 #about-body blockquote {margin:.5rem -1.2rem .5rem 0;padding:.05rem 1.2rem .05rem .9rem;border-left:3px solid color-mix(in srgb,var(--sh-fg) 28%,transparent)}
@@ -8119,6 +8220,7 @@ body.pink #_wptoast .toast-ok {background:rgba(255,224,236,.6);color:#c8365e;bor
 #cterms-overlay,
 #about-overlay,
 #einfo-overlay,
+#tlog-overlay,
 #edit-dialog,
 #publish-sheet,
 #terms-dialog,
@@ -8128,7 +8230,7 @@ body.pink #_wptoast .toast-ok {background:rgba(255,224,236,.6);color:#c8365e;bor
 #privacy-dialog,
 #cterms-dialog,
 #about-dialog,
-#einfo-dialog {animation:none}
+#einfo-dialog, #tlog-dialog {animation:none}
 }
 body.nb-reduce-motion #edit-overlay,
 body.nb-reduce-motion #publish-overlay,
@@ -8141,6 +8243,7 @@ body.nb-reduce-motion #privacy-overlay,
 body.nb-reduce-motion #cterms-overlay,
 #about-overlay,
 body.nb-reduce-motion #einfo-overlay,
+#tlog-overlay,
 body.nb-reduce-motion #edit-dialog,
 body.nb-reduce-motion #publish-sheet,
 body.nb-reduce-motion #terms-dialog,
@@ -8149,7 +8252,7 @@ body.nb-reduce-motion #restore-dialog,
 body.nb-reduce-motion #privacy-dialog,
 body.nb-reduce-motion #cterms-dialog,
 #about-dialog,
-body.nb-reduce-motion #einfo-dialog {animation:none}
+body.nb-reduce-motion #einfo-dialog, #tlog-dialog {animation:none}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('nb_settings_v1')||'{}').glassMode!==false)document.currentScript.previousElementSibling.media='all'}catch(e){}</script>
 <div id="md-screen" aria-hidden="true" role="dialog" aria-label="Media">
@@ -8768,6 +8871,17 @@ body.pink #lb-hdr .md-ib:active{background:var(--md-press)}
 </div>
 
 <!-- [2026-11-03 01:39 | guide-text] About: the Layout line now names the scroll to top button, so the block list matches the add bar. -->
+<!-- [2026-12-22 00:07 | toast-log] Recent messages: the little messages that popped up this time the app was open, newest first. Opened from Settings, Accessibility. Built like About, with a footer that stays put. -->
+<div id="tlog-overlay" onclick="if(event.target===this)nbToastLogClose()">
+  <div id="tlog-dialog" role="dialog" aria-modal="true" aria-labelledby="tlog-dhdr-title">
+    <div id="tlog-dhdr">
+      <span id="tlog-dhdr-title">Recent messages</span>
+      <button id="tlog-closebtn" onclick="nbToastLogClose()" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg></button>
+    </div>
+    <div id="tlog-body"></div>
+    <div id="tlog-foot"><button type="button" class="rdlg-ok" id="tlog-clear" onclick="nbToastLogClear()">Clear all</button></div>
+  </div>
+</div>
 <div id="about-overlay" onclick="if(event.target===this)closeAbout()">
   <div id="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-dhdr-title">
     <div id="about-dhdr">
@@ -9532,7 +9646,7 @@ const _NB_NOTE_UI_STATE_SCRIPT = `<script data-noteinfra="1">(function(){
   // mutation batch that's made up entirely of changes inside those two
   // buttons; report as usual the moment anything else changes too.
   // [2026-12-19 18:09 | change-watch] everything the editor puts on the page that is not the note: the same things the snapshot leaves out (marked data-noteinfra, helpers, drafts, dialogs) plus the ones that are recognised by name: the idle-fade buttons and page bar, the sheets, the drag drop slot and guides, the resize badge, the toast, the page outline and its red line. A change inside any of them, or adding or removing one, is not an edit.
-  var _nbNonContent = '[data-noteinfra],[data-wyd-helper],[data-st-draft],[role="dialog"],[role="alertdialog"],[aria-modal="true"],#cv-fab,#cv-bg-fab,#cv-pdf-fab,#cv-pdf-x,#cv-pdf-i,#cv-pdf-live,#cv-pdf-outline,.cv-pdf-guide,#cv-pbar,#cv-pfind,#nb-tt-ghosts,#_wptoast,.img-pick-overlay,.blk-resize-badge,.cv-classic-drop-slot,.cv-classic-guide,.blk-aud-live,.blk-nv-sres,.nb-dlg.nb-live';
+  var _nbNonContent = '[data-noteinfra],[data-wyd-helper],[data-st-draft],[role="dialog"],[role="alertdialog"],[aria-modal="true"],#cv-fab,#cv-bg-fab,#cv-share-fab,#cv-pdf-fab,#cv-pdf-x,#cv-pdf-i,#cv-pdf-live,#cv-pdf-outline,.cv-pdf-guide,#cv-pbar,#cv-pfind,#nb-tt-ghosts,#_wptoast,.img-pick-overlay,.blk-resize-badge,.cv-classic-drop-slot,.cv-classic-guide,.blk-aud-live,.blk-nv-sres,.nb-dlg.nb-live';
   new MutationObserver(function(muts){
     for (var i = 0; i < muts.length; i++) {
       var t = muts[i].target;
@@ -10893,7 +11007,7 @@ function nbPollKit() {
     var el = document.getElementById('nb-fb-toast'), st;
     if (!document.getElementById('nb-fb-css')) {
       st = document.createElement('style'); st.id = 'nb-fb-css';
-      st.textContent = '#nb-fb-toast{position:fixed;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:9px 14px;border-radius:10px;background:#202122;color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(20,20,40,.3);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:2147483000}#nb-fb-toast.show{opacity:1;transform:translate(-50%,0)}#nb-fb-toast.err{background:#e0245e}';
+      st.textContent = '#nb-fb-toast{position:fixed;left:50%;bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + .5rem);transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:9px 14px;border-radius:10px;background:#202122;color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(20,20,40,.3);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:2147483000}#nb-fb-toast.show{opacity:1;transform:translate(-50%,0)}#nb-fb-toast.err{background:#e0245e}';
       (document.head || document.documentElement).appendChild(st);
     }
     if (!el) { el = ce('div'); el.id = 'nb-fb-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
@@ -11116,7 +11230,7 @@ function nbTextboxKit() {
     var el = document.getElementById('nb-fb-toast'), st;
     if (!document.getElementById('nb-fb-css')) {
       st = document.createElement('style'); st.id = 'nb-fb-css';
-      st.textContent = '#nb-fb-toast{position:fixed;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:9px 14px;border-radius:10px;background:#202122;color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(20,20,40,.3);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:2147483000}#nb-fb-toast.show{opacity:1;transform:translate(-50%,0)}#nb-fb-toast.err{background:#e0245e}';
+      st.textContent = '#nb-fb-toast{position:fixed;left:50%;bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + .5rem);transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:9px 14px;border-radius:10px;background:#202122;color:#fff;font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(20,20,40,.3);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:2147483000}#nb-fb-toast.show{opacity:1;transform:translate(-50%,0)}#nb-fb-toast.err{background:#e0245e}';
       (document.head || document.documentElement).appendChild(st);
     }
     if (!el) { el = ce('div'); el.id = 'nb-fb-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
@@ -11825,8 +11939,8 @@ body{margin:0}
 /* Editor chrome (add and format toolbars, page strip, block controls, table tools, pickers, find bar) is UI, not content, so its labels
    must not be selectable. Typed-into fields (and anything inside contenteditable) stay selectable. :where() keeps specificity at zero,
    so a specific class can still opt back in. These classes never appear in exported or published pages. */
-:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-pdf-fab,.cv-pdf-x,.cv-pdf-i,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind):where(:not(input,textarea,select,[contenteditable],[contenteditable] *)),:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-pdf-fab,.cv-pdf-x,.cv-pdf-i,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(*:not(input,textarea,select,[contenteditable],[contenteditable] *)){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-pdf-fab,.cv-pdf-x,.cv-pdf-i,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(input,textarea,select,[contenteditable],[contenteditable] *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-share-fab,.cv-pdf-fab,.cv-pdf-x,.cv-pdf-i,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind):where(:not(input,textarea,select,[contenteditable],[contenteditable] *)),:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-share-fab,.cv-pdf-fab,.cv-pdf-x,.cv-pdf-i,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(*:not(input,textarea,select,[contenteditable],[contenteditable] *)){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:where(.cv-toolbar,.cv-pagestrip,.cv-fab,.cv-bg-fab,.cv-share-fab,.cv-pdf-fab,.cv-pdf-x,.cv-pdf-i,.blk-ctrl,.blk-ctrl-left,.blk-cap-ctrl,.blk-check-del,.blk-table-tools,.blk-table-colctrl,.blk-table-rowhead,.blk-resize-badge,.blk-h-grip,.blk-sp-grip,.blk-car-ui,.blk-aud-redo,.blk-design,.img-pick-overlay,.nb-find,.cv-pbar,.cv-pfind) :where(input,textarea,select,[contenteditable],[contenteditable] *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .cv-page{max-width:640px;margin:0 auto;background:#f7f7f5;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1c1c1a}
 
 .cv-toolbar{position:sticky;top:0;z-index:20;display:flex;background:rgba(247,247,245,.92);backdrop-filter:blur(6px);border-bottom:1px solid #e4e4e0}
@@ -12462,6 +12576,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus
 .blk[data-img-style="framed"] .blk-img img{border-radius:0;max-height:324px}
 .blk[data-img-style="square"] .blk-img{border-radius:0}
 .blk[data-img-style="square"] .blk-img img{border-radius:0}
+/* [2026-12-22 00:33 | image-shapes] more picture shapes. Oval, Arch and Leaf are corner radii, so the usual border follows them. The others are SVG masks: their border is a ring stroked along the same path (--shr, set by shapeRingApply). A carousel masks its track, so arrows and dots stay whole. */
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"],[data-img-style="oval"],[data-img-style="arch"],[data-img-style="leaf"]) .blk-img{aspect-ratio:1/1;max-height:none;min-height:0}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"],[data-img-style="oval"],[data-img-style="arch"],[data-img-style="leaf"]) .blk-img img{height:100%;max-height:none;object-fit:cover;border-radius:inherit}
+.blk:is([data-img-style="oval"],[data-img-style="arch"]) .blk-img{aspect-ratio:4/5}
+.blk[data-img-style="oval"] .blk-img{border-radius:50%}
+.blk[data-img-style="arch"] .blk-img{border-radius:999px 999px 12px 12px}
+.blk[data-img-style="leaf"] .blk-img{border-radius:50% 0 50% 0}
+.blk[data-img-style="squircle"]{--shm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0C90 0 100 10 100 50S90 100 50 100 0 90 0 50 10 0 50 0Z'/%3E%3C/svg%3E")}
+.blk[data-img-style="diamond"]{--shm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0L100 50 50 100 0 50Z'/%3E%3C/svg%3E")}
+.blk[data-img-style="hexagon"]{--shm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M25 0H75L100 50 75 100H25L0 50Z'/%3E%3C/svg%3E")}
+.blk[data-img-style="star"]{--shm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0L63 34 100 36 71 60 81 97 50 76 19 97 29 60 0 36 37 34Z'/%3E%3C/svg%3E")}
+.blk[data-img-style="heart"]{--shm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 100C20 78 0 58 0 32 0 13 13 2 28 2 38 2 46 8 50 17 54 8 62 2 72 2 87 2 100 13 100 32 100 58 80 78 50 100Z'/%3E%3C/svg%3E")}
+.blk[data-img-style="blob"]{--shm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M55 1C77 3 99 18 99 42S92 74 76 89 38 104 21 90 0 66 2 44 8 17 23 8 40 0 55 1Z'/%3E%3C/svg%3E")}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-img{border-radius:0}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-img:not(.blk-car),.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-car-track,.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"])[data-bd-w] .blk-car::before{-webkit-mask:var(--shm) center/100% 100% no-repeat;mask:var(--shm) center/100% 100% no-repeat}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-car{background:transparent}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-img:not(.blk-car) img,.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-car-slide{-webkit-mask:var(--shm) center/100% 100% no-repeat;mask:var(--shm) center/100% 100% no-repeat}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"])[data-bd-w] .blk-img{outline:none!important}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"])[data-bd-w] .blk-img::after{display:none!important}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"])[data-bd-w] .blk-img::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--blk-bd,#1c1c1a);-webkit-mask:var(--shr) center/100% 100% no-repeat;mask:var(--shr) center/100% 100% no-repeat}
+.blk:is([data-img-style="squircle"],[data-img-style="diamond"],[data-img-style="hexagon"],[data-img-style="star"],[data-img-style="heart"],[data-img-style="blob"]) .blk-img .blk-caption[data-cap-in]{z-index:2}
 /* Focus (Image / Carousel design sheet): which part of a cropped photo stays in view. Only matters where the photo is cropped (Circular, Rounded, Framed, Square, carousel slides); Default and Edge to edge show the whole photo. */
 .blk[data-img-focus="top"] :is(.blk-img,.blk-car) img{object-position:50% 0%}
 .blk[data-img-focus="bottom"] :is(.blk-img,.blk-car) img{object-position:50% 100%}
@@ -13036,10 +13171,10 @@ html[data-nb-theme="night"] .cv-pdf-grab:focus-visible{outline-color:#fff;box-sh
    .cv-page itself via data-page-bg instead of a single block. Unlike
    .cv-fab, this is pure edit chrome — no reason to see it while
    previewing — so it's included in the preview-mode hide rule below. */
-.cv-bg-fab{position:fixed;left:.9rem;bottom:1.1rem;width:44px;height:44px;border-radius:50%;border:1px solid #e0e0db;background:#fff;color:#4a4a46;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(20,20,20,.12),0 8px 20px rgba(20,20,20,.08);cursor:pointer;z-index:30;opacity:1;transition:opacity .6s ease,transform .6s ease,color .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
-.cv-bg-fab:hover,.cv-bg-fab:active{color:#5b5bd6;border-color:#c9c9f5}
-.cv-bg-fab svg{width:16px;height:16px}
-.cv-bg-fab.cv-fab-hidden{opacity:0;transform:scale(.85);pointer-events:none}
+.cv-bg-fab,.cv-share-fab{position:fixed;left:.9rem;bottom:1.1rem;width:44px;height:44px;border-radius:50%;border:1px solid #e0e0db;background:#fff;color:#4a4a46;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(20,20,20,.12),0 8px 20px rgba(20,20,20,.08);cursor:pointer;z-index:30;opacity:1;transition:opacity .6s ease,transform .6s ease,color .12s,border-color .12s;-webkit-tap-highlight-color:transparent}
+.cv-bg-fab:hover,.cv-bg-fab:active,.cv-share-fab:hover,.cv-share-fab:active{color:#5b5bd6;border-color:#c9c9f5}
+.cv-bg-fab svg,.cv-share-fab svg{width:16px;height:16px}
+.cv-bg-fab.cv-fab-hidden,.cv-share-fab.cv-fab-hidden{opacity:0;transform:scale(.85);pointer-events:none}
 /* [2026-12-06 06:23 | editor-page-bar] Editor page bar: a see-through glass pill at the bottom centre with Statistics, Search and Find and replace, like the viewer's floating page bar. It fades with the two round buttons (revealFabs) and is hidden in preview mode and by the Editor page bar setting. */
 .cv-pbar{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);height:46px;box-sizing:border-box;display:flex;align-items:center;gap:.1rem;padding:0 .35rem;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 8px 22px -10px rgba(0,0,0,.45);color:#4a4a46;z-index:30;opacity:1;transition:opacity .6s ease,transform .6s ease}
 .cv-pbar[hidden],.cv-pfind[hidden]{display:none}
@@ -13075,6 +13210,18 @@ html[data-nb-theme="pink"] .cv-pbar-b:hover,html[data-nb-theme="pink"] .cv-pbar-
 html[data-nb-theme="pink"] .cv-pbar-b.cv-pbar-on{background:rgba(189,40,86,.14);color:#bd2856}
 html[data-nb-theme="pink"] .cv-pf-in:focus{border-color:#bd2856}
 html[data-nb-theme="pink"] .cv-pf-n[data-none]{color:#a86b85}
+/* [2026-12-22 00:52 | share-image] the Save as an image button takes the canvas colour button's place in Preview; its box and buttons. */
+.cv-bg-fab[hidden],.cv-share-fab[hidden]{display:none}
+body.cv-sharing .cv-fab,body.cv-sharing .cv-pdf-fab,body.cv-sharing .cv-share-fab{display:none!important}
+#cv-share-box{position:fixed;z-index:40;box-sizing:border-box;border:2px dashed #fff;outline:2px solid #5b5bd6;box-shadow:0 0 0 200vmax rgba(0,0,0,.45);touch-action:none;cursor:move}
+#cv-share-box span{position:absolute;right:-14px;bottom:-14px;width:36px;height:36px;border-radius:50%;background:#5b5bd6;border:3px solid #fff;box-sizing:border-box;cursor:nwse-resize}
+#cv-share-bar{position:fixed;z-index:41;right:.9rem;bottom:calc(1.1rem + env(safe-area-inset-bottom,0px));display:flex;gap:.55rem}
+#cv-share-bar button{position:static}
+#cv-share-bar button:disabled{opacity:.45}
+html[data-nb-theme="night"] #cv-share-box{outline-color:#e8e8e8}
+html[data-nb-theme="night"] #cv-share-box span{background:#e8e8e8;border-color:#e8e8e8;color:#1c1c1e}
+html[data-nb-theme="pink"] #cv-share-box{outline-color:#bd2856}
+html[data-nb-theme="pink"] #cv-share-box span{background:#bd2856;border-color:#bd2856;color:#fff}
 /* Canvas (page-level) background color, set via #cv-bg-fab. Same
    pastel palette and hex values as the per-block .blk[data-bg="..."]
    rules above (plus White/Black/Grey's own treatment), just applied
@@ -15400,6 +15547,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   <button class="cv-pdf-x" id="cv-pdf-x" type="button" aria-label="Close page preview" title="Close page preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="cv-sr" id="cv-pdf-live" role="status" aria-live="polite" aria-atomic="true" data-noteinfra="1"></div>
   <button class="cv-pdf-i" id="cv-pdf-i" type="button" aria-label="About page preview" title="About page preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>
+  <button class="cv-share-fab" id="cv-share-fab" type="button" aria-label="Save as an image" title="Save as an image" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
   <button class="cv-bg-fab" id="cv-bg-fab" type="button" aria-label="Canvas background colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11c0 3.87-3.13 8-7 8s-7-2.13-7-8a7 7 0 0 1 14 0Z"/><circle cx="12" cy="11" r="3"/></svg></button>
   <div class="cv-pbar" id="cv-pbar" role="toolbar" aria-label="Page tools">
     <button class="cv-pbar-b" type="button" data-pb="stats" aria-label="Statistics" title="Statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8"/><path d="M12 20V5"/><path d="M19 20v-5"/></svg></button>
@@ -15686,7 +15834,17 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     { label: 'Rounded', desc: 'Softly rounded corners.', imgStyle: 'rounded' },
     { label: 'Framed', desc: 'White border, soft shadow.', imgStyle: 'framed' },
     { label: 'Square', desc: 'Sharp, unrounded corners.', imgStyle: 'square' },
-    { label: 'Edge to edge', desc: 'Full width, no side margin.', imgStyle: 'edge' }
+    { label: 'Edge to edge', desc: 'Full width, no side margin.', imgStyle: 'edge' },
+    // [2026-12-22 00:33 | image-shapes] nine more shapes for images, GIFs and carousels
+    { label: 'Oval', desc: 'Tall and round, like a portrait.', imgStyle: 'oval' },
+    { label: 'Arch', desc: 'Rounded top, like a doorway.', imgStyle: 'arch' },
+    { label: 'Leaf', desc: 'Two round corners, two sharp.', imgStyle: 'leaf' },
+    { label: 'Squircle', desc: 'Between a square and a circle.', imgStyle: 'squircle' },
+    { label: 'Diamond', desc: 'A square stood on its point.', imgStyle: 'diamond' },
+    { label: 'Hexagon', desc: 'Six straight sides.', imgStyle: 'hexagon' },
+    { label: 'Star', desc: 'A five-point star.', imgStyle: 'star' },
+    { label: 'Heart', desc: 'For the ones you love.', imgStyle: 'heart' },
+    { label: 'Blob', desc: 'A soft, uneven shape.', imgStyle: 'blob' }
   ];
   // Same idea for media, minus Circular — a 16:9 frame doesn't have a
   // sensible circular treatment, so it isn't offered here.
@@ -18833,6 +18991,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // Carousel: the Image component as swipeable slides. The viewport is the .blk-img, so the caption, the Design sheet's
   // image styles and borders, and every .blk-img img check (ads, backup) treat each slide as an ordinary image.
   function wireCarousel(block) {
+    if (block.dataset.bdW) shapeRingApply(block); // [2026-12-22 00:36 | image-shapes]
     if (block.dataset.type !== 'carousel') return;
     var CAR_MAX = 10;
     var wrap = block.querySelector('.blk-img.blk-car');
@@ -18941,7 +19100,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (hadIn) cap.dataset.capIn = hadIn; else delete cap.dataset.capIn;
         cap.style.visibility = '';
       }
-      if (block.dataset.imgStyle === 'circular') return (ih >= ch + 2 * pad && ch <= ih * 0.4) ? ['top', 'in-center', 'bottom'] : base;
+      if (/^(circular|oval|arch|leaf|squircle|diamond|hexagon|star|heart|blob)$/.test(block.dataset.imgStyle || '')) return (ih >= ch + 2 * pad && ch <= ih * 0.4) ? ['top', 'in-center', 'bottom'] : base;
       var n = ih >= 3 * ch + 4 * pad ? 3 : ih >= 2 * ch + 3 * pad ? 2 : (ih >= ch + 2 * pad && ch <= ih * 0.6) ? 1 : 0;
       var inner = n === 3 ? ['in-top', 'in-center', 'in-bottom'] : n === 2 ? ['in-top', 'in-bottom'] : n === 1 ? ['in-bottom'] : [];
       return ['top'].concat(inner, ['bottom']);
@@ -19115,6 +19274,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   }
 
   function wireImage(block) {
+    if (block.dataset.bdW) shapeRingApply(block); // [2026-12-22 00:36 | image-shapes]
     if (block.dataset.type === 'carousel') return; // slides are wired by wireCarousel
     var img = block.querySelector('.blk-img img');
     if (!img) return;
@@ -19422,7 +19582,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         if (hadIn) capWrap.dataset.capIn = hadIn; else delete capWrap.dataset.capIn;
         capWrap.style.visibility = '';
       }
-      if (block.dataset.imgStyle === 'circular') return (ih >= ch + 2 * pad && ch <= ih * 0.4) ? ['top', 'in-center', 'bottom'] : base;
+      if (/^(circular|oval|arch|leaf|squircle|diamond|hexagon|star|heart|blob)$/.test(block.dataset.imgStyle || '')) return (ih >= ch + 2 * pad && ch <= ih * 0.4) ? ['top', 'in-center', 'bottom'] : base;
       var n = ih >= 3 * ch + 4 * pad ? 3 : ih >= 2 * ch + 3 * pad ? 2 : (ih >= ch + 2 * pad && ch <= ih * 0.6) ? 1 : 0;
       var inner = n === 3 ? ['in-top', 'in-center', 'in-bottom'] : n === 2 ? ['in-top', 'in-bottom'] : n === 1 ? ['in-bottom'] : [];
       return ['top'].concat(inner, ['bottom']);
@@ -20842,6 +21002,38 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      4. WHEN IT DOES NOT WORK
         DEVELOPER_ERROR: the Android client's package or SHA-1. Sign-in works on the phone but the Worker refuses it: the Web client id is missing from
         GOOGLE_CLIENT_IDS, or the app and capacitor.config.pro.json hold different ids.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-22 [2026-12-22 00:52 | share-image] | topics: share-image | AI: Claude (chat) | Save part of a note as a square picture
+       Work done
+         New button in Preview, in the canvas colour button's place (Settings > Writing > Image button). A 4:3 box, moved and resized over the note; Save draws it with the PDF export's copy and draw steps and adds a strip with title, description, link and a QR code (nbQr, decoded at ten sizes in a test). 1440 x 1440 PNG, Downloads/Bluebook/Images, with a Share button on the message. An unpublished note opens the Publish sheet first.
+       Depends on
+         NbFiles in the Android workflow must keep image/png, or the file is saved as .json.
+       Untested
+         Syntax-checked only apart from the QR code. Check on a phone: the crop matches the box, publish then carry on, Share, carousels (drawn from the first slide) and embeds (drawn as posters).
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-22 [2026-12-22 00:33 | image-shapes] | topics: image-shapes | AI: Claude (chat) | Nine more picture shapes
+       Work done
+         Oval, Arch, Leaf, Squircle, Diamond, Hexagon, Star, Heart and Blob added to IMAGE_STYLE_OPTIONS. CSS only, so publishing and restore carry them through data-img-style. On-image captions treat them like Circular.
+       Important details
+         Video is left out: cutting a player into a shape would hide its controls.
+         [2026-12-22 00:36 | image-shapes] borders redone: the first version showed the rim between the shape and a shrunken copy of the photo, so it was thin wherever an edge ran near the centre (star about a third, diamond about 0.7 of the width). Now a non-scaling stroke of the same path, set as --shr by shapeRingApply.
+       Untested
+         Not run in the app. Check borders, carousel swiping, captions, PDF export and a published page on a phone.
+     ===================================================================== */
+
+  /* =====================================================================
+     SESSION 2026-12-22 [2026-12-22 00:28 | anim-reveal] | topics: anim-reveal | AI: Claude (chat) | Sheets scroll to show new animation settings
+       Start state
+         Choosing an animation after None added Animation speed (and Plays) below the chips, where they could be out of view.
+       Work done
+         New dzRevealNew, used by dzSheet (Animation, Starters Numbers animation, nav bar Open and Close animation) and by variantAnimWire (image, media and text choosers). Scrolls only if something new is below the fold, and only when the old choice was None.
+         [2026-12-22 00:30 | anim-reveal] extended to any choice that adds settings (chips, swatches, slider release) in dzSheet and the border and box rows, and to Custom paper size on the PDF sheet. New helper dzWatch.
+       Untested
+         Syntax-checked only. Check on a phone in each kind of sheet.
      ===================================================================== */
 
   /* =====================================================================
@@ -22755,6 +22947,9 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
      SESSION LOG   [search: SESSION LOG]   Newest first. Times are WAT (Africa/Lagos, UTC+1).
 
      TOPICS
+        share-image  Save as an image in Preview: a 4:3 crop with title, description, link and QR code, square (this app; the Android workflow must keep the png type)
+        image-shapes  extra picture shapes in the Image, GIF and Carousel design sheets
+        anim-reveal  a sheet scrolls to show the settings that a choice adds below (this app only)
         full-messages  the Show messages in full switch in Settings (this app only)
         toast-info  a short toast with an Info button that opens the full explanation (this app only; the button was removed 2026-12-20, see toasts-full)
         toasts-full  every short toast has a fuller wording shown when Show messages in full is on (this app only)
@@ -25156,11 +25351,13 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         askColorWheel(t.getAttribute('data-hex') || t.getAttribute('data-cur') || ccwGetLastColor('dz') || '#5b5bd6').then(function(hex) {
           if (!hex) return;
           ccwSetLastColor('dz', hex);
-          if (act(key, dzBrWheel(body, key, hex), false) !== false) draw();
+          var rv = dzWatch(body, body.querySelector('[data-k="' + key + '"]') || body); // [2026-12-22 00:30 | anim-reveal]
+          if (act(key, dzBrWheel(body, key, hex), false) !== false) { draw(); rv(); }
         });
         return;
       }
-      if (act(key, dzBrPick(t), false) !== false) draw();
+      var reveal = key === 'dzSub' ? null : dzWatch(body, t); // [2026-12-22 00:30 | anim-reveal]
+      if (act(key, dzBrPick(t), false) !== false) { draw(); if (reveal) reveal(); }
     });
     body.addEventListener('input', function(e) {
       var t = e.target;
@@ -25172,7 +25369,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     body.addEventListener('change', function(e) {
       var t = e.target;
       if (!t || t.tagName !== 'INPUT' || !t.getAttribute('data-k')) return;
-      if (act(t.getAttribute('data-k'), t.value, false) !== false) draw();
+      var reveal = dzWatch(body, t); // [2026-12-22 00:30 | anim-reveal] a slider leaving 0 can add a colour row
+      if (act(t.getAttribute('data-k'), t.value, false) !== false) { draw(); reveal(); }
     });
     dzBrWire(body, function(k, c, live) { act(k, c, live); });
     body.addEventListener('input', function(e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-q')) { sq = t.value; dzSearchApply(body, sq); } });
@@ -25281,6 +25479,31 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     if (dzAnimRepeats(block.dataset.blkAnim)) h += dzSec('Plays', dzChips('animR', DZ_ANIM_PLAYS, block.dataset.blkAnimR || ''));
     return h;
   }
+  // [2026-12-22 00:28 | anim-reveal] A choice can add settings below the fold. Scrolls the sheet just far enough to show them, never past the first new one.
+  // [2026-12-22 00:30 | anim-reveal] changed: any choice, not only animation. Call dzWatch before the change and the function it returns after the redraw.
+  function dzRevealNew(secs) {
+    if (!secs.length) return;
+    var sc = secs[0].parentNode;
+    while (sc && variantSheet.contains(sc) && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentNode;
+    if (!sc || !variantSheet.contains(sc)) return;
+    var box = sc.getBoundingClientRect(), sub = sc.querySelector('.blk-variant-substick'), rs = secs.map(function(e) { return e.getBoundingClientRect(); });
+    var by = Math.min(Math.max.apply(null, rs.map(function(r) { return r.bottom; })) - box.bottom + 8, Math.min.apply(null, rs.map(function(r) { return r.top; })) - box.top - (sub ? 46 : 8));
+    if (by <= 0) return;
+    var still = document.body.classList.contains('nb-reduce-motion') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    sc.scrollBy({ top: by, behavior: still ? 'auto' : 'smooth' });
+  }
+  function dzWatch(root, t) {
+    function shown() { return Array.prototype.filter.call(root.querySelectorAll('.dz-lab, [data-k], [data-ak], [data-brk]'), function(e) { return e.getClientRects().length > 0; }); }
+    function mark(e) { return e.classList.contains('dz-lab') ? 'L:' + e.textContent : 'K:' + (e.getAttribute('data-k') || e.getAttribute('data-ak') || e.getAttribute('data-brk')); }
+    var seen = {}, y = t.getBoundingClientRect().top, key = t.getAttribute('data-k') || t.getAttribute('data-ak') || t.getAttribute('data-brk');
+    shown().forEach(function(e) { seen[mark(e)] = 1; });
+    return function() {
+      dzRevealNew(shown().filter(function(e) { return !seen[mark(e)] && e.getBoundingClientRect().top > y; }).map(function(e) {
+        var sec = e.closest('.dz-sec'); // the whole section, hint included, unless it is the one that was tapped
+        return sec && !sec.querySelector('[data-k="' + key + '"]') ? sec : e;
+      }));
+    };
+  }
   function variantAnimRow(edit) {
     if (!(edit && edit.anim)) return '';
     function chips(k, opts, cur) {
@@ -25297,12 +25520,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     variantSheet.querySelectorAll('[data-ak]').forEach(function(btn) {
       btn.addEventListener('click', function() {
         var k = btn.getAttribute('data-ak'), v = btn.getAttribute('data-av');
+        var reveal = dzWatch(variantSheet, btn); // [2026-12-22 00:30 | anim-reveal]
         btn.parentNode.querySelectorAll('[data-ak]').forEach(function(b) { b.classList.toggle('dz-on', b === btn); });
         if (k === 'anim') {
           var sp = variantSheet.querySelector('.dz-anim-speed'); if (sp) sp.style.display = v ? '' : 'none';
           var pl = variantSheet.querySelector('.dz-anim-play'); if (pl) pl.style.display = dzAnimRepeats(v) ? '' : 'none';
         }
         edit.anim.onChange(k, v);
+        reveal();
       });
     });
   }
@@ -25324,6 +25549,22 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var w = parseFloat(bw) || 0;
     if (w > 0) { block.dataset.bdW = String(w); block.style.setProperty('--blk-bw', w + 'px'); block.style.setProperty('--blk-bd', bc || '#1c1c1a'); if (/gradient[(]/.test(bc || '')) block.dataset.bdG = '1'; else delete block.dataset.bdG; }
     else { delete block.dataset.bdW; delete block.dataset.bdG; block.style.removeProperty('--blk-bw'); block.style.removeProperty('--blk-bd'); }
+    shapeRingApply(block);
+  }
+  // [2026-12-22 00:36 | image-shapes] the border of a masked shape: its own path stroked at a fixed pixel width and clipped to the inside, so it is even all round.
+  var SHAPE_PATHS = {
+    squircle: 'M50 0C90 0 100 10 100 50S90 100 50 100 0 90 0 50 10 0 50 0Z',
+    diamond: 'M50 0L100 50 50 100 0 50Z',
+    hexagon: 'M25 0H75L100 50 75 100H25L0 50Z',
+    star: 'M50 0L63 34 100 36 71 60 81 97 50 76 19 97 29 60 0 36 37 34Z',
+    heart: 'M50 100C20 78 0 58 0 32 0 13 13 2 28 2 38 2 46 8 50 17 54 8 62 2 72 2 87 2 100 13 100 32 100 58 80 78 50 100Z',
+    blob: 'M55 1C77 3 99 18 99 42S92 74 76 89 38 104 21 90 0 66 2 44 8 17 23 8 40 0 55 1Z'
+  };
+  function shapeRingApply(block) {
+    var d = SHAPE_PATHS[block.dataset.imgStyle], w = parseFloat(block.dataset.bdW) || 0;
+    if (!d || !(w > 0)) { block.style.removeProperty('--shr'); return; }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><clipPath id="c"><path d="' + d + '"/></clipPath><path d="' + d + '" fill="none" stroke="black" stroke-width="' + (w * 2) + '" stroke-miterlimit="20" vector-effect="non-scaling-stroke" clip-path="url(#c)"/></svg>';
+    block.style.setProperty('--shr', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
   }
   function blockBorderGet(block) {
     var w = parseFloat(block.dataset.bdW) || 0;
@@ -25350,7 +25591,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var l = t.parentNode.querySelector('.dz-slider-val'); if (l) l.textContent = t.value + 'px';
       b.bw = t.value; b.onChange(b.bw, b.bc);
     });
-    row.addEventListener('change', function(e) { if (e.target && e.target.type === 'range' && !e.target.hasAttribute('data-brk')) redraw(); });
+    row.addEventListener('change', function(e) { if (e.target && e.target.type === 'range' && !e.target.hasAttribute('data-brk')) { var rv = dzWatch(row, e.target); redraw(); rv(); } }); // [2026-12-22 00:30 | anim-reveal]
     dzBrWire(row, function(k, c) { b.bc = c; b.onChange(b.bw, b.bc); });
     row.addEventListener('click', function(e) {
       var t = e.target.closest ? e.target.closest('[data-k="bc"]') : null;
@@ -25443,7 +25684,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       var l = t.parentNode.querySelector('.dz-slider-val'); if (l) l.textContent = t.value + (t.getAttribute('data-unit') || '%');
       set(t.getAttribute('data-k'), t.value);
     });
-    row.addEventListener('change', function(e) { if (e.target && e.target.type === 'range' && !e.target.hasAttribute('data-brk')) redraw(); });
+    row.addEventListener('change', function(e) { if (e.target && e.target.type === 'range' && !e.target.hasAttribute('data-brk')) { var rv = dzWatch(row, e.target); redraw(); rv(); } }); // [2026-12-22 00:30 | anim-reveal]
     dzBrWire(row, function(k, c) { set(k, c); });
     row.addEventListener('click', function(e) {
       var t = e.target.closest ? e.target.closest('[data-k]') : null;
@@ -25458,8 +25699,10 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         });
         return;
       }
+      var reveal = dzWatch(row, t); // [2026-12-22 00:30 | anim-reveal]
       set(k, dzBrPick(t));
       redraw();
+      reveal();
     });
   }
   function dzSec(label, inner) { return '<div class="dz-sec"><div class="dz-lab">' + label + '</div>' + inner + '</div>'; }
@@ -27249,7 +27492,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // mode: 'quiet' (the load when the sheet opens: errors only show inline) or 'loud' (a button the author tapped: spinner, toast on success and on failure)
   function plLoadOwner(op, poll, mode) {
     var t0 = Date.now(), my = ++plOwner.rseq, quiet = mode === 'quiet';
-    plOwner.act = { reopen: 'plCloseNow', close: 'plCloseNow', reset: 'plReset' }[op] || 'plLoad';
+    plOwner.act = { reopen: 'plCloseNow', close: 'plCloseNow', reset: 'plResetVotes' }[op] || 'plLoad';
     plOwner.loading = true; plOwner.err = ''; plRefreshSheet();
     return plOwnerReq(op, poll).then(function(d) { return owWait(t0, !quiet).then(function() {
       if (my !== plOwner.rseq) return;
@@ -27391,7 +27634,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         h += dzSec('Totals', '<div class="dz-hint">' + p.voters + (p.voters === 1 ? ' voter' : ' voters') + (p.avg != null ? ' &middot; average ' + p.avg : '') + (p.closed ? ' &middot; closed' : '') + '</div>' + rows);
         if (ids.length > 1) h += dzSec('Sort results', dzChips('plSort', [['order', 'Poll order'], ['most', 'Most votes'], ['least', 'Fewest votes']].concat(p.t === 'rating' ? [] : [['az', 'A to Z']]), sm));
         h += dzSec('Poll status', '<div class="dz-mq-add">' + owBtn(plOwner.loading && plOwner.act === 'plCloseNow', 'plCloseNow', '1', p.closedByOwner ? 'Reopen poll' : 'Close poll') +
-          owBtn(plOwner.loading && plOwner.act === 'plReset', 'plReset', '1', 'Reset votes') + '</div>' +
+          owBtn(plOwner.loading && plOwner.act === 'plResetVotes', 'plResetVotes', '1', 'Reset votes') + '</div>' +
           '<div class="dz-mq-add">' + owBtn(plOwner.loading && plOwner.act === 'plLoad', 'plLoad', '1', 'Refresh') + '</div>');
       }
       return h;
@@ -27477,7 +27720,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       }
       else if (k === 'plLoad') { if (plOwner.loading) return false; plLoadOwner('list', '', 'loud'); return false; }
       else if (k === 'plCloseNow') { if (plOwner.loading) return false; var pp = owner(); plLoadOwner(pp && pp.closedByOwner ? 'reopen' : 'close', block.getAttribute('data-pl-id'), 'loud'); return false; }
-      else if (k === 'plReset') {
+      else if (k === 'plResetVotes') {
         if (plOwner.loading) return false;
         plAskConfirm('Delete all votes?', 'This clears every vote on this poll. It cannot be undone.', 'Delete votes').then(function(ok) { if (ok) plLoadOwner('reset', block.getAttribute('data-pl-id'), 'loud'); });
         return false;
@@ -29809,7 +30052,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     var type = block.dataset.type, label = block.getAttribute('data-gif') === '1' ? 'GIF' : type.charAt(0).toUpperCase() + type.slice(1), before = hcBeginBlock(block); // [2026-12-15 21:39 | gif-block] a GIF block names its sheet GIF
     var flat = (type === 'image' || type === 'carousel') ? IMAGE_STYLE_OPTIONS : type === 'media' ? MEDIA_STYLE_OPTIONS : null;
     if (flat) {
-      askVariant(label, flat, { field: 'imgStyle', current: block.dataset.imgStyle || '', captions: type === 'carousel' ? { value: block.dataset.carCap === 'slide' ? 'slide' : 'shared', onChange: function(v) { if (v === 'slide') block.dataset.carCap = 'slide'; else delete block.dataset.carCap; if (block._carCapSync) block._carCapSync(v); try { layoutClassicCanvas(); } catch (e) {} } } : null, onStyle: function(o) { if (o.imgStyle) block.dataset.imgStyle = o.imgStyle; else delete block.dataset.imgStyle; if (block._imgSync) block._imgSync(); try { layoutClassicCanvas(); } catch (e) {} }, focus: (type === 'image' || type === 'carousel') ? (function() {
+      askVariant(label, flat, { field: 'imgStyle', current: block.dataset.imgStyle || '', captions: type === 'carousel' ? { value: block.dataset.carCap === 'slide' ? 'slide' : 'shared', onChange: function(v) { if (v === 'slide') block.dataset.carCap = 'slide'; else delete block.dataset.carCap; if (block._carCapSync) block._carCapSync(v); try { layoutClassicCanvas(); } catch (e) {} } } : null, onStyle: function(o) { if (o.imgStyle) block.dataset.imgStyle = o.imgStyle; else delete block.dataset.imgStyle; shapeRingApply(block); if (block._imgSync) block._imgSync(); try { layoutClassicCanvas(); } catch (e) {} }, focus: (type === 'image' || type === 'carousel') ? (function() {
         function slides() { return Array.prototype.slice.call(block.querySelectorAll('.blk-car-track .blk-car-slide')); }
         function curSlide() { var tr = block.querySelector('.blk-car-track'), a = slides(); return a[Math.max(0, Math.min(a.length - 1, Math.round(tr ? tr.scrollLeft / (tr.clientWidth || 1) : 0)))]; }
         var all = function() { return block.dataset.imgFocus || 'center'; };
@@ -32689,7 +32932,8 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   function nbPdfGeom(o) {
     var sz = o.size === 'custom' ? ['custom', 'Custom', nbPdfDim(o.cw, 210), nbPdfDim(o.ch, 297)] : (NB_PDF_SIZES.filter(function(s) { return s[0] === o.size; })[0] || NB_PDF_SIZES[2]);
     var w = sz[2], h = sz[3], t, m = +o.margin || 0, lim;
-    if (o.orient === 'landscape') { t = w; w = h; h = t; }
+    // [2026-12-21 | pdf-custom-orient] Custom is the width and height as typed. The Orientation buttons turn the two boxes around instead (see fitCust in askPdfExport), so the page is never swapped a second time here.
+    if (o.orient === 'landscape' && o.size !== 'custom') { t = w; w = h; h = t; }
     // [2026-12-19 16:45 | pdf-margin] a margin can be any 0 to 50 mm, but never more than a quarter of the short side, so a small sheet still has room for the note.
     lim = Math.floor(Math.min(w, h) / 4);
     if (m > lim) m = lim;
@@ -32787,7 +33031,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     return t + b >= r.height * k - 40 ? { t: 0, b: 0 } : { t: t, b: b };
   }
   // [2026-12-21 02:10 | pdf-embeds-design] Each known player gets a poster laid out like its own embed (a video with its title on top and the red play button, a Spotify card with art, title and green play button, an Instagram post with header, picture area, icons and link, an X post, a TikTok player), built from the measured size of the player on screen, so a block the person made smaller, taller, narrower or shorter gets a layout that fits it. Only what is really known is written: the picture, title and maker where the site gives them; the rest are plain placeholder shapes. The glyphs are simple drawings, not the sites' logos. Anything unknown keeps the grey box.
-  function nbPdfDim(el) { var r = el.getBoundingClientRect(); return { w: Math.round(el.offsetWidth || r.width) || 320, h: Math.round(el.offsetHeight || r.height) || 180 }; }
+  function nbPdfElDim(el) { var r = el.getBoundingClientRect(); return { w: Math.round(el.offsetWidth || r.width) || 320, h: Math.round(el.offsetHeight || r.height) || 180 }; }
   function nbPdfMk(tag, css, txt) { var e = document.createElement(tag); if (css) e.setAttribute('style', css); if (txt != null) e.textContent = txt; return e; }
   function nbPdfPx(n) { return Math.round(n) + 'px'; }
   var NB_PDF_GL = {
@@ -33020,7 +33264,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
         // [2026-12-21 00:30 | pdf-embeds] a known player becomes a poster (see nbPdfEmbedOf); anything else keeps the grey box
         var pbx = box(a, 'Embedded content'), pin = nbPdfEmbedOf(a.getAttribute('src') || ''), ppp = null;
         b.parentNode.replaceChild(pbx, b);
-        if (pin) { ppp = nbPdfPosterFill(pbx, pin, nbPdfHidden(a), nbPdfDim(a)); jobs.push(nbPdfPosterLoad(pin).then(function(r) { nbPdfPosterSet(ppp, r); })); }
+        if (pin) { ppp = nbPdfPosterFill(pbx, pin, nbPdfHidden(a), nbPdfElDim(a)); jobs.push(nbPdfPosterLoad(pin).then(function(r) { nbPdfPosterSet(ppp, r); })); }
       } else if (tag === 'IMG') {
         b.removeAttribute('srcset'); b.removeAttribute('loading');
         var s = b.getAttribute('src') || '';
@@ -33037,7 +33281,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
             if (!(gr.width >= 80 && gr.height >= 60)) { gbx.style.setProperty('aspect-ratio', '4 / 3'); gbx.style.setProperty('width', '100%'); }
             b.parentNode.replaceChild(gbx, b);
             gbx.style.setProperty('border-radius', getComputedStyle(a).borderRadius);
-            nbPdfPosterFill(gbx, { k: 'gif', n: 'GIF', verb: 'Open the GIF', url: gs }, nbPdfHidden(a), nbPdfDim(a));
+            nbPdfPosterFill(gbx, { k: 'gif', n: 'GIF', verb: 'Open the GIF', url: gs }, nbPdfHidden(a), nbPdfElDim(a));
           } else b.removeAttribute('src');
         }));
       }
@@ -33068,6 +33312,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   // The styles the copy needs. Fonts are the heavy part (each one is a data: address), so only the families the page really uses go in.
   // [2026-12-17 23:58 | pdf-fonts] changed: the font families are gathered by nbPdfFams while each page is on screen and passed in, so a font used only on another page of the note is kept in the copy.
   function nbPdfFams(live, fams) {
+    fams = fams || {}; // [2026-12-22 | image-save] Save as an image passes no list
     Array.prototype.forEach.call(live.querySelectorAll('*'), function(el) {
       var f = getComputedStyle(el).fontFamily || '';
       f.split(',').forEach(function(n) { fams[n.split('"').join('').split("'").join('').trim().toLowerCase()] = 1; });
@@ -33446,7 +33691,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
               nums = String(bg).match(/[0-9.]+/g) || [];
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) { bg = win.getComputedStyle(doc.documentElement).backgroundColor; nums = String(bg).match(/[0-9.]+/g) || []; }
               if (nums.length < 3 || (nums.length > 3 && +nums[3] === 0)) nums = [255, 255, 255];
-              finish(resolve, { layer: nbPdfLayer(doc, null), total: Math.max(1, Math.ceil(br.bottom)), ends: ends, rgb: [+nums[0], +nums[1], +nums[2]], top: cv ? cv.getBoundingClientRect().top : 0 });
+              finish(resolve, { layer: nbPdfLayer(doc, null), total: Math.max(1, Math.ceil(br.bottom)), ends: ends, rgb: [+nums[0], +nums[1], +nums[2]], top: cv ? cv.getBoundingClientRect().top : 0, left: cv ? cv.getBoundingClientRect().left : 0 });
             } catch (e) { finish(reject, e); }
           }, 150);
         });
@@ -33841,6 +34086,215 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     });
   }
   // [2026-12-17 06:59 | pdf-outline] Preview on the PDF sheet: works out where each page would stop (the same cuts the export uses) and draws every page as a dashed box over the note. Cuts that land on the end of a block follow that block on screen; the others are scaled. The X button (cv-pdf-x) closes it.
+  // [2026-12-22 00:52 | share-image]
+  // Share image: a 4:3 box held over the previewed note. Save cuts what is inside it and adds a strip with the title, description, link and QR code, giving a square picture.
+  var nbShare = null, nbShareWait = null;
+  function nbShareInfo() { try { return window.parent.nbShareCardInfo(); } catch (e) { return null; } }
+  function nbShareStart() {
+    if (nbShare) return;
+    clearInterval(nbShareWait);
+    var info = nbShareInfo();
+    if (!info) { nbEdToast('Images can only be made inside the app'); return; }
+    if (info.url) { nbShareOpen(); return; }
+    var opened = false;
+    try { opened = window.parent.nbShareCardPublish(); } catch (e) {}
+    if (!opened) { nbEdToast('Save this note first, then publish it to make an image'); return; }
+    nbEdToast('Publish your note first, so the image can carry its link');
+    nbShareWait = setInterval(function() {
+      var open = false;
+      try { open = window.parent.nbShareCardSheetOpen(); } catch (e) {}
+      if (open) return;
+      clearInterval(nbShareWait);
+      var now = nbShareInfo(), pg = document.querySelector('.cv-page');
+      if (now && now.url && pg && pg.classList.contains('cv-preview')) nbShareOpen();
+    }, 800);
+  }
+  function nbShareOpen() {
+    var cv = document.getElementById('cv-canvas'), box = document.createElement('div'), bar = document.createElement('div'), busy = false, drag = null;
+    box.id = 'cv-share-box'; bar.id = 'cv-share-bar';
+    box.setAttribute('data-noteinfra', '1'); bar.setAttribute('data-noteinfra', '1');
+    box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Picture area. Drag it, or use the arrow keys.');
+    box.innerHTML = '<span></span>';
+    var ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="';
+    bar.innerHTML = '<button type="button" class="cv-pdf-x" data-a="x" aria-label="Cancel" title="Cancel">' + ic + 'M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="cv-pdf-i" data-a="ok" aria-label="Save image" title="Save image">' + ic + 'M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>';
+    var cr = cv.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var lo = Math.max(0, cr.left), hi = Math.min(vw, cr.right), w = Math.min(hi - lo, (vh - 120) * 4 / 3), x = lo + (hi - lo - w) / 2, y = Math.max(8, (vh - w * .75) / 2 - 30);
+    function place() {
+      w = Math.max(Math.min(180, hi - lo), Math.min(w, hi - lo, (vh - 90) * 4 / 3));
+      x = Math.max(lo, Math.min(x, hi - w)); y = Math.max(0, Math.min(y, vh - w * .75 - 74));
+      box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.width = w + 'px'; box.style.height = (w * .75) + 'px';
+    }
+    function close() {
+      box.remove(); bar.remove(); nbShare = null; document.body.classList.remove('cv-sharing');
+      window.removeEventListener('resize', close); document.removeEventListener('keydown', key);
+      if (window.nbPdfRevealFabs) window.nbPdfRevealFabs();
+    }
+    function key(e) {
+      if (e.key === 'Escape') { close(); return; }
+      var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+      if (d && document.activeElement === box) { e.preventDefault(); x += d[0]; y += d[1]; place(); }
+    }
+    box.addEventListener('pointerdown', function(e) {
+      drag = { x: e.clientX, y: e.clientY, bx: x, by: y, bw: w, size: e.target.tagName === 'SPAN' };
+      box.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    box.addEventListener('pointermove', function(e) {
+      if (!drag) return;
+      if (drag.size) w = Math.min(drag.bw + e.clientX - drag.x, hi - drag.bx);
+      else { x = drag.bx + e.clientX - drag.x; y = drag.by + e.clientY - drag.y; }
+      place();
+    });
+    box.addEventListener('pointerup', function() { drag = null; });
+    box.addEventListener('pointercancel', function() { drag = null; });
+    bar.addEventListener('click', function(e) {
+      var btn = e.target.closest('button'), a = btn && btn.getAttribute('data-a');
+      if (a === 'x') { close(); return; }
+      if (a !== 'ok' || busy) return;
+      busy = true; btn.disabled = true;
+      nbShareSave(box.getBoundingClientRect()).then(function() { if (nbShare) close(); }, function(err) {
+        busy = false; btn.disabled = false;
+        nbEdToast('Could not make the image' + nbPdfWhy(err));
+      });
+    });
+    document.body.appendChild(box); document.body.appendChild(bar);
+    document.body.classList.add('cv-sharing');
+    window.addEventListener('resize', close); document.addEventListener('keydown', key);
+    nbShare = { close: close };
+    place(); box.focus({ preventScroll: true });
+  }
+  // Text for the strip: wraps to the width given, at most max lines, the last one ending in three dots when there is more.
+  function nbShareLines(cx, text, width, max) {
+    var words = String(text || '').split(String.fromCharCode(10)).join(' ').split(' ').filter(Boolean), lines = [], cur = '', more = false, i;
+    for (i = 0; i < words.length; i++) {
+      var next = cur ? cur + ' ' + words[i] : words[i];
+      if (cx.measureText(next).width <= width) { cur = next; continue; }
+      if (cur) { lines.push(cur); cur = ''; i--; }
+      else { cur = words[i]; while (cur.length > 1 && cx.measureText(cur + String.fromCharCode(8230)).width > width) cur = cur.slice(0, -1); more = true; break; }
+      if (lines.length === max) { more = true; break; }
+    }
+    if (cur && lines.length < max) lines.push(cur);
+    if (more && lines.length) {
+      var last = lines[lines.length - 1];
+      while (last.length > 1 && cx.measureText(last + String.fromCharCode(8230)).width > width) last = last.slice(0, -1);
+      lines[lines.length - 1] = last + String.fromCharCode(8230);
+    }
+    return lines;
+  }
+  function nbShareSave(r) {
+    var live = document.getElementById('cv-canvas'), info = nbShareInfo(), lr = live.getBoundingClientRect(), z = lr.width / (live.offsetWidth || lr.width) || 1;
+    var rx = (r.left - lr.left) / z, ry = (r.top - lr.top) / z, w = r.width / z, h = r.height / z, colW = nbPdfColW(), vh = Math.max(Math.ceil(h), window.innerHeight);
+    if (!info || !info.url) return Promise.reject(new Error('link'));
+    var fams = nbPdfFams(live), o = { wrap: 'off', bg: 'keep' };
+    return nbPdfClone().then(function(c) {
+      var d = nbPdfDoc(c, o, colW, nbPdfCss(c.live, fams));
+      return nbPdfMeasure(d, colW, vh).then(function(m) {
+        var k = 1440 / w, pxW = Math.round(colW * k), y0 = m.top + ry;
+        return nbPdfPage(nbPdfXml(d), d, colW, m.total, y0, h, pxW, 1080, m.rgb, vh).then(function(jpeg) {
+          return new Promise(function(resolve, reject) {
+            var url = URL.createObjectURL(new Blob([jpeg], { type: 'image/jpeg' })), img = new Image();
+            img.onerror = function() { URL.revokeObjectURL(url); reject(new Error('draw')); };
+            img.onload = function() {
+              var cn = document.createElement('canvas'), cx = cn.getContext('2d'), font = 'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif';
+              cn.width = 1440; cn.height = 1440;
+              cx.fillStyle = 'rgb(' + m.rgb.join(',') + ')'; cx.fillRect(0, 0, 1440, 1080);
+              cx.drawImage(img, -Math.round((m.left + rx) * k), 0);
+              URL.revokeObjectURL(url);
+              cx.fillStyle = '#fff'; cx.fillRect(0, 1080, 1440, 360);
+              cx.fillStyle = '#e0e0db'; cx.fillRect(0, 1080, 1440, 2);
+              var qr = nbQr(info.url), tw = 1344, n, s, i, j;
+              if (qr) {
+                n = qr.length; s = Math.floor(264 / n); tw = 1344 - n * s - 56; cx.fillStyle = '#000';
+                for (i = 0; i < n; i++) for (j = 0; j < n; j++) if (qr[i][j]) cx.fillRect(1392 - n * s + j * s, 1080 + Math.round((360 - n * s) / 2) + i * s, s, s);
+              }
+              var rows = [['BLUEBOOK', '700 30', '#3366cc', 48]]; // [2026-12-22 | image-brand] app name above the title
+              cx.font = '700 52' + font; nbShareLines(cx, info.title, tw, 2).forEach(function(t) { rows.push([t, '700 52', '#1c1c1a', 64]); });
+              cx.font = '400 34' + font; nbShareLines(cx, info.desc, tw, 2).forEach(function(t) { rows.push([t, '400 34', '#5c5c57', 46]); });
+              cx.font = '600 32' + font; nbShareLines(cx, info.url.split('://').pop(), tw, 1).forEach(function(t) { rows.push([t, '600 32', '#4444c4', 56]); });
+              var ty = 1080 + (360 - rows.reduce(function(a, b) { return a + b[3]; }, 0)) / 2;
+              cx.textBaseline = 'middle';
+              rows.forEach(function(q) { cx.font = q[1] + font; cx.fillStyle = q[2]; cx.fillText(q[0], 48, ty + q[3] / 2); ty += q[3]; });
+              cn.toBlob(function(b) {
+                if (!b) { reject(new Error('png')); return; }
+                var name = nbPdfName().slice(0, -4) + '.png';
+                var save = null;
+                try { save = window.parent.nbSaveFile; } catch (e) {}
+                if (!save) { reject(new Error('save')); return; }
+                Promise.resolve(window.parent.nbSaveFile(b, name, 'image/png', 'Images')).then(resolve, reject);
+              }, 'image/png');
+            };
+            img.src = url;
+          });
+        });
+      });
+    });
+  }
+  // [2026-12-22 00:52 | share-image]
+  // A small QR code maker: byte mode, medium error correction, versions 1 to 10 (up to 213 bytes). Returns rows of true / false, or null if the text is too long.
+  function nbQr(text) {
+    var bytes = Array.prototype.slice.call(new TextEncoder().encode(text));
+    var T = [[10,1,16,0],[16,1,28,0],[26,1,44,0],[18,2,32,0],[24,2,43,0],[16,4,27,0],[18,4,31,0],[22,2,38,2],[22,3,36,2],[26,4,43,1]];
+    var AL = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+    var v, t, total, i, j, k;
+    for (v = 1; v <= 10; v++) { t = T[v - 1]; total = t[1] * t[2] + t[3] * (t[2] + 1); if (bytes.length + (v > 9 ? 3 : 2) <= total) break; }
+    if (v > 10) return null;
+    var bits = [];
+    function put(val, n) { for (var b = n - 1; b >= 0; b--) bits.push((val >>> b) & 1); }
+    put(4, 4); put(bytes.length, v > 9 ? 16 : 8); bytes.forEach(function(b) { put(b, 8); });
+    put(0, Math.min(4, total * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+    var data = [];
+    for (i = 0; i < bits.length; i += 8) { k = 0; for (j = 0; j < 8; j++) k = k * 2 + bits[i + j]; data.push(k); }
+    for (i = 0; data.length < total; i++) data.push(i % 2 ? 17 : 236);
+    var EXP = [], LOG = [], x = 1;
+    for (i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x = x * 2; if (x > 255) x ^= 285; }
+    function mul(a, b) { return a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0; }
+    var gen = [1];
+    for (i = 0; i < t[0]; i++) { var ng = gen.concat([0]); for (j = 0; j < gen.length; j++) ng[j + 1] ^= mul(gen[j], EXP[i]); gen = ng; }
+    var blocks = [], ecs = [], at = 0;
+    for (i = 0; i < t[1] + t[3]; i++) {
+      var len = t[2] + (i >= t[1] ? 1 : 0), blk = data.slice(at, at + len), rem = blk.concat(new Array(t[0]).fill(0)); at += len;
+      for (j = 0; j < len; j++) { var f = rem[j]; if (f) for (k = 0; k < gen.length; k++) rem[j + k] ^= mul(gen[k], f); }
+      blocks.push(blk); ecs.push(rem.slice(len));
+    }
+    var out = [];
+    for (i = 0; i <= t[2]; i++) blocks.forEach(function(b) { if (i < b.length) out.push(b[i]); });
+    for (i = 0; i < t[0]; i++) ecs.forEach(function(e) { out.push(e[i]); });
+    var n = 17 + 4 * v, m = [], fn = [];
+    for (i = 0; i < n; i++) { m.push(new Array(n).fill(false)); fn.push(new Array(n).fill(false)); }
+    function set(r, c, on) { if (r >= 0 && c >= 0 && r < n && c < n) { m[r][c] = !!on; fn[r][c] = true; } }
+    function finder(r, c) { for (var y = -4; y <= 4; y++) for (var z = -4; z <= 4; z++) { var d = Math.max(Math.abs(y), Math.abs(z)); set(r + y, c + z, d !== 2 && d !== 4); } }
+    for (i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    finder(3, 3); finder(3, n - 4); finder(n - 4, 3);
+    AL[v - 1].forEach(function(r) { AL[v - 1].forEach(function(c) {
+      if ((r === 6 && c === 6) || (r === 6 && c === n - 7) || (r === n - 7 && c === 6)) return;
+      for (var y = -2; y <= 2; y++) for (var z = -2; z <= 2; z++) set(r + y, c + z, Math.max(Math.abs(y), Math.abs(z)) !== 1);
+    }); });
+    var fr = 0; // format bits: medium error correction (00), mask 0
+    for (i = 0; i < 10; i++) fr = (fr << 1) ^ ((fr >>> 9) * 1335);
+    var fmt = fr ^ 21522;
+    function fb(b) { return (fmt >>> b) & 1; }
+    for (i = 0; i <= 5; i++) set(i, 8, fb(i));
+    set(7, 8, fb(6)); set(8, 8, fb(7)); set(8, 7, fb(8));
+    for (i = 9; i < 15; i++) set(8, 14 - i, fb(i));
+    for (i = 0; i < 8; i++) set(8, n - 1 - i, fb(i));
+    for (i = 8; i < 15; i++) set(n - 15 + i, 8, fb(i));
+    set(n - 8, 8, 1);
+    if (v >= 7) {
+      var vr = v; for (i = 0; i < 12; i++) vr = (vr << 1) ^ ((vr >>> 11) * 7973);
+      var vb = (v << 12) | vr;
+      for (i = 0; i < 18; i++) { var bit = (vb >>> i) & 1, a = n - 11 + i % 3, b2 = Math.floor(i / 3); set(b2, a, bit); set(a, b2, bit); }
+    }
+    var p = 0;
+    for (var right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var s = 0; s < n; s++) for (j = 0; j < 2; j++) {
+        var col = right - j, row = ((right + 1) & 2) === 0 ? n - 1 - s : s;
+        if (fn[row][col]) continue;
+        var on = p < out.length * 8 && ((out[p >> 3] >>> (7 - (p & 7))) & 1); p++;
+        m[row][col] = !!on !== ((row + col) % 2 === 0);
+      }
+    }
+    return m;
+  }
   var nbPdfOut = null;
   function nbPdfPlan(o) {
     nbPdfLen = 0;
@@ -34304,21 +34758,36 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     showDim();
     // [2026-12-20 | pdf-custom-size] the width and height boxes show while Custom is chosen; each keeps a value from 50 to 1000 mm.
     var cu = variantSheet.querySelector('[data-pdf-cust]');
-    function showCust() { if (cu) cu.style.display = o.size === 'custom' ? 'flex' : 'none'; }
+    // [2026-12-22 00:30 | anim-reveal] choosing Custom scrolls to the boxes; opening the sheet does not.
+    var cuReady = false;
+    function showCust() { if (!cu) return; var was = cu.style.display; cu.style.display = o.size === 'custom' ? 'flex' : 'none'; if (cuReady && was === 'none' && o.size === 'custom') dzRevealNew([cu]); }
     showCust();
+    cuReady = true;
+    // [2026-12-21 | pdf-custom-orient] for Custom, Landscape puts the longer side across and Portrait the shorter, by swapping the two boxes; typing a wider or taller page sets the Orientation buttons to match.
+    function paintOrient() { Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="orient"]'), function(x) { x.classList.toggle('dz-on', x.getAttribute('data-v') === o.orient); }); }
+    function putCust() { var a = variantSheet.querySelector('[data-pdf-cw]'), b = variantSheet.querySelector('[data-pdf-ch]'); if (a) a.value = o.cw; if (b) b.value = o.ch; }
+    function fitCust() {
+      var w = nbPdfDim(o.cw, 210), h = nbPdfDim(o.ch, 297);
+      if (w !== h && (o.orient === 'landscape') !== (w > h)) { o.cw = String(h); o.ch = String(w); putCust(); }
+    }
+    function orientFromShape() {
+      var w = nbPdfDim(o.cw, 210), h = nbPdfDim(o.ch, 297);
+      if (w !== h) { o.orient = w > h ? 'landscape' : 'portrait'; paintOrient(); }
+    }
+    if (o.size === 'custom') orientFromShape();
     ['cw', 'ch'].forEach(function(key) {
       var inp = variantSheet.querySelector('[data-pdf-' + key + ']');
       if (!inp) return;
       inp.addEventListener('input', function() {
         if (busy) return;
         var v = parseFloat(inp.value);
-        if (isFinite(v) && v >= 50 && v <= 1000) { o[key] = String(Math.round(v * 10) / 10); showDim(); try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {} }
+        if (isFinite(v) && v >= 50 && v <= 1000) { o[key] = String(Math.round(v * 10) / 10); orientFromShape(); showDim(); try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {} }
         else dim.textContent = 'Sizes go from 50 to 1000 mm.';
       });
       inp.addEventListener('change', function() {
         if (busy) return;
         o[key] = String(Math.round(nbPdfDim(inp.value, key === 'cw' ? 210 : 297) * 10) / 10);
-        inp.value = o[key]; showDim();
+        inp.value = o[key]; orientFromShape(); showDim();
         try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
       });
     });
@@ -34390,6 +34859,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (busy) { say('Please wait. Options are locked while your PDF is made.'); return; }
       var key = b.getAttribute('data-pdf-k'), was = o[key];
       o[key] = b.getAttribute('data-v');
+      if (o.size === 'custom' && (key === 'orient' || key === 'size')) fitCust();
       Array.prototype.forEach.call(variantSheet.querySelectorAll('[data-pdf-k="' + key + '"]'), function(x) { x.classList.toggle('dz-on', x === b); });
       syncMar(); showDim(); showCust(); showCount(); showOut(); showFill(); showWrap();
       try { localStorage.setItem('nbPdfOpts', JSON.stringify(o)); } catch (er) {}
@@ -35466,6 +35936,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
   var fab = document.getElementById('cv-fab');
   var bgFab = document.getElementById('cv-bg-fab');
   var pdfFab = document.getElementById('cv-pdf-fab');   // [2026-12-17 | pdf-export]
+  var shareFab = document.getElementById('cv-share-fab'); // [2026-12-22 00:52 | share-image]
   var pbar = document.getElementById('cv-pbar'), pf = document.getElementById('cv-pfind'); // [2026-12-06 06:23 | editor-page-bar]
   var EYE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   var PENCIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -35514,6 +35985,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       fab.innerHTML = previewing ? PENCIL_ICON : EYE_ICON;
       fab.setAttribute('aria-label', previewing ? 'Exit preview mode' : 'Switch between editing and preview');
       pdfSync();   // [2026-12-17 | pdf-export] the PDF button shows in Preview only
+      shareSync(); // [2026-12-22 00:52 | share-image]
       if (previewing) { try { if (window.nbEdBarClose) window.nbEdBarClose(); } catch (e) {} } // [2026-12-06 06:23 | editor-page-bar]
       revealFabs();
       // Re-measure as the toolbar/page manager/animations settle after the mode switch, so a bottom bar is never left off screen until the next scroll.
@@ -35541,6 +36013,19 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
     }
     window.nbEdPdfSync = pdfSync;
     pdfSync();
+    // [2026-12-22 00:52 | share-image] Settings > Writing > Image button (edShareBtn, on by default). In Preview it takes the canvas colour button's place.
+    function shareSync() {
+      var on = true;
+      if (typeof window.nbEdShareOn === 'boolean') on = window.nbEdShareOn;
+      else { try { on = !(window.parent && window.parent._nbSt && window.parent._nbSt('edShareBtn') === false); } catch (e) {} }
+      var show = on && previewing;
+      if (shareFab) shareFab.hidden = !show;
+      if (bgFab) bgFab.hidden = show;
+      if (!previewing && nbShare) nbShare.close();
+    }
+    window.nbEdShareSync = shareSync;
+    shareSync();
+    if (shareFab) shareFab.addEventListener('click', function() { nbShareStart(); revealFabs(); });
     if (pdfFab) pdfFab.addEventListener('click', function() { askPdfExport(); revealFabs(); });
     // [2026-12-17 06:59 | pdf-outline] the X closes the page preview and brings the preview and PDF buttons back
     var pdfX = document.getElementById('cv-pdf-x');
@@ -35561,12 +36046,14 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       fab.classList.remove('cv-fab-hidden');
       if (bgFab) bgFab.classList.remove('cv-fab-hidden');
       if (pdfFab) pdfFab.classList.remove('cv-fab-hidden');
+      if (shareFab) shareFab.classList.remove('cv-fab-hidden');
       if (pbar) pbar.classList.remove('cv-fab-hidden');
       clearTimeout(fabFadeTimer);
       fabFadeTimer = setTimeout(function() {
         fab.classList.add('cv-fab-hidden');
         if (bgFab) bgFab.classList.add('cv-fab-hidden');
         if (pdfFab) pdfFab.classList.add('cv-fab-hidden');
+        if (shareFab) shareFab.classList.add('cv-fab-hidden');
         if (pbar && !(pf && !pf.hidden)) pbar.classList.add('cv-fab-hidden'); // [2026-12-06 06:23 | editor-page-bar] stays while the search box is open
       }, 1800);
     }
@@ -36389,6 +36876,7 @@ img.blk-nv-img[data-is="square"]{border-radius:0}
       if (e.source !== window.parent || !e.data || e.data.type !== 'nb-tb') return;
       pushed = { add: e.data.add === 'menu' ? 'menu' : 'scroll', fmt: e.data.fmt === 'menu' ? 'menu' : 'scroll' };
       if (typeof e.data.bar === 'boolean') { window.nbEdBarOn = e.data.bar; if (window.nbEdBarSync) window.nbEdBarSync(); }
+      if (typeof e.data.share === 'boolean') { window.nbEdShareOn = e.data.share; if (window.nbEdShareSync) window.nbEdShareSync(); }   // [2026-12-22 00:52 | share-image]
       if (typeof e.data.pdf === 'boolean') { window.nbEdPdfOn = e.data.pdf; if (window.nbEdPdfSync) window.nbEdPdfSync(); }   // [2026-12-17 | pdf-export]
       sync();
     });
@@ -38060,7 +38548,7 @@ function _nbToastEl() {
   if (!t) {
     t = document.createElement('div');
     t.id = '_wptoast';
-    t.style.cssText = 'position:fixed;bottom:1.3rem;left:50%;transform:translateX(-50%) translateY(1.2rem);background:#202122;color:#fff;font-family:inherit;font-size:.82rem;line-height:1.4;padding:.5rem 1.1rem;border-radius:12px;opacity:0;transition:opacity .18s,transform .18s;z-index:1000000;pointer-events:none;width:max-content;max-width:88vw;box-sizing:border-box;overflow-wrap:break-word;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12)';
+    t.style.cssText = 'position:fixed;bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + .5rem);left:50%;transform:translateX(-50%) translateY(1.2rem);background:#202122;color:#fff;font-family:inherit;font-size:.82rem;line-height:1.4;padding:.5rem 1.1rem;border-radius:12px;opacity:0;transition:opacity .18s,transform .18s;z-index:1000000;pointer-events:none;width:max-content;max-width:88vw;box-sizing:border-box;overflow-wrap:break-word;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12)';
     t.setAttribute('role', 'status');
     t.setAttribute('aria-live', 'polite');
     t.setAttribute('aria-atomic', 'true');
@@ -38252,6 +38740,7 @@ function showToast(msg, opts) {
       else { const f = _nbFullWording(msg); if (f) { msg = f; _full = true; } } // every short line: 'Purchase failed: no connection', 'Page ends reset', 'Liked' and the like
     }
   } catch (e) {}
+  _nbToastLogAdd(msg); // [2026-12-22 00:07 | toast-log] what is shown is what is listed in Recent messages
   const t = _nbToastEl();
   clearTimeout(t._timer);
   t._msg = msg;
@@ -38264,7 +38753,15 @@ function showToast(msg, opts) {
     ab.className = 'toast-ok';
     ab.onclick = () => { _nbHideToastEl(t); try { opts.action.onClick(); } catch (e) {} };
     const row = document.createElement('span'); row.className = 'toast-row toast-stack';
-    row.appendChild(txt); row.appendChild(ab); t.appendChild(row);
+    row.appendChild(txt);
+    if (opts.action2) {
+      // [2026-12-22 | image-open] two buttons side by side (saved image or PDF: Open, Share)
+      const bb = document.createElement('button'); bb.type = 'button'; bb.textContent = opts.action2.label; bb.className = 'toast-ok';
+      bb.onclick = () => { _nbHideToastEl(t); try { opts.action2.onClick(); } catch (e) {} };
+      const pair = document.createElement('span'); pair.style.cssText = 'display:flex;gap:.5rem;justify-content:center';
+      pair.appendChild(ab); pair.appendChild(bb); row.appendChild(pair);
+    } else row.appendChild(ab);
+    t.appendChild(row);
   } else if (t._sticky) {
     // Sticky toasts carry a tiny OK so the person can dismiss them (the toast itself ignores taps).
     t.textContent = '';
@@ -38287,7 +38784,7 @@ function showToast(msg, opts) {
   t._until = Date.now() + dur; // when this toast fades — lets the syncing notice wait its turn
   t._timer = setTimeout(() => {
     t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(1.2rem)';
-    if (_act) setTimeout(() => { if (!t._sticky && t.style.opacity === '0') { const b = t.querySelector('button'); if (b) b.remove(); } }, 250); // an invisible button must not catch taps
+    if (_act) setTimeout(() => { if (!t._sticky && t.style.opacity === '0') { t.querySelectorAll('button').forEach(b => b.remove()); } }, 250); // an invisible button must not catch taps
   }, dur);
 }
 
@@ -38295,12 +38792,68 @@ function showToast(msg, opts) {
 function _nbHideToastEl(t) {
   t._sticky = false;
   t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(1.2rem)';
-  setTimeout(() => { if (!t._sticky && t.style.opacity === '0') { const b = t.querySelector('button'); if (b) b.remove(); } }, 250);
+  setTimeout(() => { if (!t._sticky && t.style.opacity === '0') { t.querySelectorAll('button').forEach(b => b.remove()); } }, 250);
 }
 function hideStickyToast(msg) {
   const t = document.getElementById('_wptoast');
   if (!t || !t._sticky || t._msg !== msg) return; // a newer toast took over — leave it alone
   _nbHideToastEl(t);
+}
+
+// [2026-12-22 00:07 | toast-log] The list behind Settings, Accessibility, Recent messages. Every toast that is shown is added here, newest first, so one that faded too fast can still be read. Kept in memory only (never saved to the phone or sent anywhere) and gone when the app closes. The newest 50 stay.
+const NB_TOAST_LOG_MAX = 50;
+window._nbToastLog = [];
+function _nbToastLogAdd(msg) {
+  const L = window._nbToastLog, now = Date.now();
+  if (typeof msg !== 'string' || !msg) return;
+  if (L.length && L[0].m === msg && now - L[0].t < 4000) return; // the same message shown again straight away is one line
+  L.unshift({ t: now, m: msg });
+  if (L.length > NB_TOAST_LOG_MAX) L.length = NB_TOAST_LOG_MAX;
+  try { if (document.getElementById('tlog-overlay').classList.contains('open')) _nbToastLogRender(); } catch (e) {}
+}
+function _nbToastLogWhen(ts) {
+  const d = Date.now() - ts, nb = '\u00a0';
+  if (d < 60000) return 'Just now';
+  if (d < 3600000) return Math.floor(d / 60000) + nb + 'min ago';
+  const dt = new Date(ts), clock = dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return dt.toDateString() === new Date().toDateString() ? clock : dt.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + clock;
+}
+function _nbToastLogRender() {
+  const body = document.getElementById('tlog-body'), L = window._nbToastLog;
+  body.textContent = '';
+  if (!L.length) {
+    const e = document.createElement('div'); e.className = 'tlog-empty'; e.textContent = 'Nothing here yet. Little messages that pop up will show here.';
+    body.appendChild(e);
+  } else {
+    L.forEach(x => {
+      const row = document.createElement('div'); row.className = 'tlog-row';
+      const m = document.createElement('div'); m.className = 'tlog-msg'; m.textContent = x.m;
+      const w = document.createElement('div'); w.className = 'tlog-time'; w.textContent = _nbToastLogWhen(x.t);
+      row.appendChild(m); row.appendChild(w); body.appendChild(row);
+    });
+  }
+  document.getElementById('tlog-clear').disabled = !L.length;
+}
+function nbToastLogOpen() {
+  const ov = document.getElementById('tlog-overlay');
+  if (ov.classList.contains('open')) return;
+  _nbToastLogRender();
+  document.getElementById('tlog-body').scrollTop = 0;
+  ov.classList.add('open');
+  lockScroll();
+}
+function nbToastLogClose() {
+  const ov = document.getElementById('tlog-overlay');
+  if (!ov.classList.contains('open')) return;
+  ov.classList.remove('open');
+  unlockScroll();
+}
+async function nbToastLogClear() {
+  if (!window._nbToastLog.length) return;
+  const ok = await _nbAskConfirm('Clear all messages?', 'They will be removed from this list. New ones will show up here again.', 'Clear all', 'Cancel');
+  if (ok !== true) return;
+  window._nbToastLog.length = 0;
+  _nbToastLogRender();
 }
 
 // Lets the person know when the connection returns, so a sheet or screen that just refreshed itself (Publish to Web /
@@ -38415,7 +38968,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   // [2026-11-03 08:38 | floating-nav] [2026-11-04 17:52 | floating-nav] changed: Floating page arrows is on by default (floatPageNav: true). A phone that already saved the setting keeps its own choice.
   // [2026-11-24 13:45 | eye-care] Eye care is off by default (eyeCare: false).
   // [2026-12-06 06:23 | editor-page-bar] Editor page bar is on by default (edPageBar: true). A phone that already saved its settings gets the default for this one, because it was never saved.
-  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, edPdfBtn: true /* [2026-12-17 | pdf-export] */, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true, fullMsgs: false /* [2026-12-20 08:54 | full-messages] */, appZoom: false /* [2026-12-20 | app-zoom-setting] */ };
+  const DEF = { sort: 'default', images: true, stories: true, myStories: 'first', tips: true, startOn: 'library', confirmDelete: true, resetSource: 'saved', syncEvery: 20, reduceMotion: null, glassMode: true, pauseSweep: true, eyeCare: false, mediaSwipe: true, chartsSwipe: true, /* [2026-12-07 23:40 | charts-swipe] */ floatPageNav: true, edPageBar: true, edPdfBtn: true, edShareBtn: true /* [2026-12-17 | pdf-export] */, tbAdd: 'scroll', tbFmt: 'scroll', /* [2026-12-13 07:41 | toolbar-menu] */ storySwipe: true, autoplayEmbed: false, hideDashes: false, hideLibCount: false, hideMdCount: false, maskUsername: false, msgAlways: false, nudges: true, fullMsgs: false /* [2026-12-20 08:54 | full-messages] */, appZoom: false /* [2026-12-20 | app-zoom-setting] */ };
   let S = null, lastPoll = 0;
   function load() {
     try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
@@ -38438,7 +38991,7 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
   window._nbTbPush = function () {
     try {
       const fr = document.getElementById('markup-iframe');
-      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'nb-tb', add: window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', fmt: window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', bar: window._nbSt('edPageBar') !== false, pdf: window._nbSt('edPdfBtn') !== false }, '*');
+      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'nb-tb', add: window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', fmt: window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', bar: window._nbSt('edPageBar') !== false, pdf: window._nbSt('edPdfBtn') !== false, share: window._nbSt('edShareBtn') !== false }, '*');
     } catch (e) {}
   };
   window.addEventListener('message', function (e) {
@@ -38528,6 +39081,8 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
     ['Accessibility', [
       // [2026-12-20 23:11 | full-messages] changed: the Show messages in full line is reworded to WORK LOG GUIDE 4B (friendly, plain, short, no example in it).
       { t: 'sw', k: 'fullMsgs', l: 'Show messages in full', s: 'Little messages that pop up at the bottom of the screen say more and stay a bit longer. Turn off to keep them short.' },
+      // [2026-12-22 00:07 | toast-log] a row that opens Recent messages. Under Accessibility, beside Show messages in full.
+      { t: 'link', l: 'Recent messages', s: 'Read the little messages that popped up, in case one went too fast.', go: () => nbToastLogOpen() },
       // [2026-12-20 | app-zoom-setting] Android app only (a browser always zooms). Kept on this phone. Off by default.
       { t: 'sw', k: 'appZoom', l: 'Pinch to zoom', s: 'Lets you pinch to zoom the app screens. Off keeps them fixed, like an ordinary app. Pinching to zoom inside a note works with this on or off.', show: () => { try { return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)); } catch (e) { return false; } } }]],
     ['Viewer', [
@@ -38570,6 +39125,8 @@ document.getElementById('dark-btn').addEventListener('click', function (e) { e.p
       { t: 'sw', k: 'edPageBar', l: 'Editor page bar', s: 'Show a see-through bar at the bottom of the editor with Statistics, Search, and Find and replace. Off hides it. The bar fades away when you stop scrolling.', after: () => { window._nbTbPush(); } },
       // [2026-12-17 | pdf-export] Kept on this phone. The editor reads it when it opens; changing it here updates an editor that is already open (nbEdPdfSync).
       { t: 'sw', k: 'edPdfBtn', l: 'PDF button', s: 'Show a round button beside Preview that saves your note as a PDF. It only appears while you are previewing. Off hides it.' /* [2026-12-17 07:41 | pdf-name] reworded: the paper choices are on the PDF sheet itself and in About, so they are not repeated here */, after: () => { window._nbTbPush(); } },
+      // [2026-12-22 00:52 | share-image]
+      { t: 'sw', k: 'edShareBtn', l: 'Image button', s: 'Show a round button in Preview that saves part of your note as a square picture, ready to share. Off hides it.', after: () => { window._nbTbPush(); } },
       // [2026-12-13 07:41 | toolbar-menu] Two separate choices, kept on this phone, so the bars can match or differ. The editor reads them when it opens; changing one here updates an editor that is already open (nbTbSync).
       { t: 'chips', k: 'tbAdd', l: 'Block toolbar', s: 'Scrolling is a row you swipe sideways. Menu shows one button on the right, with its name, and opens a list of every block so you can pick one without scrolling.', o: [['scroll', 'Scrolling'], ['menu', 'Menu']], get: () => window._nbSt('tbAdd') === 'menu' ? 'menu' : 'scroll', set: v => { put('tbAdd', v); window._nbTbPush(); } },
       { t: 'chips', k: 'tbFmt', l: 'Format toolbar', s: 'The bar that appears when you select text. Menu shows the format that is on, or the one you used last, and opens a list of every format with its name.', o: [['scroll', 'Scrolling'], ['menu', 'Menu']], get: () => window._nbSt('tbFmt') === 'menu' ? 'menu' : 'scroll', set: v => { put('tbFmt', v); window._nbTbPush(); } }]],
@@ -39994,6 +40551,7 @@ const NB_BACK_LAYERS = [
   { id: 'privacy-overlay', close: () => closePrivacy() },
   { id: 'cterms-overlay', close: () => closeConsumerTerms() },
   { id: 'about-overlay', close: () => closeAbout() },
+  { id: 'tlog-overlay', close: () => nbToastLogClose() }, // [2026-12-22 00:07 | toast-log] z-index 600, under the confirm dialog (720), so Back closes the confirm first
   { id: 'einfo-overlay', close: () => closeEditorInfo() },
   { id: 'terms-overlay', close: (AppPlugin) => { try { AppPlugin.exitApp(); } catch (e) {} } },
   { id: 'account-overlay', close: () => closeLogoutConfirm() },
@@ -45424,6 +45982,18 @@ function _nbOpenSaved(uri, name, mime, blobUrl) {
   try { const cap = window.Capacitor && window.Capacitor.Plugins; if (uri && cap && cap.Share) { cap.Share.share({ title: name, url: uri }).catch(() => {}); return; } } catch (e) {}
   if (blobUrl) { try { window.open(blobUrl, '_blank'); } catch (e) {} }
 }
+// [2026-12-22 00:52 | share-image] what the editor's Save as an image needs from the app: the open note's words and link, and the Publish sheet.
+window.nbShareCardInfo = function () {
+  const id = _nbGetEditingId(), n = id ? _pubFindNote(id) : null;
+  return { url: n && n.publishedSlug ? _pubUrlFor(n.publishedSlug) : '', title: (n && n.title) || 'Untitled note', desc: (n && n.desc) || '' };
+};
+window.nbShareCardPublish = function () {
+  const id = _nbGetEditingId();
+  if (!id || !_pubFindNote(id)) return false;
+  nbOpenPublishSheet(id);
+  return true;
+};
+window.nbShareCardSheetOpen = function () { return document.getElementById('publish-overlay').classList.contains('open'); };
 window.nbSaveFile = async function (blob, fileName, mime, sub) {
   const cap = window.Capacitor && window.Capacitor.Plugins;
   try {
@@ -45432,7 +46002,7 @@ window.nbSaveFile = async function (blob, fileName, mime, sub) {
       const result = await cap.Filesystem.writeFile({ path: fileName, data: base64, directory: 'CACHE' });
       if (window.NbFiles && window.NbFiles.saveToDownloads) {
         const r = String(_nbNativeSave(result.uri, fileName, mime, sub));
-        if (r === 'OK') { showToast('Saved to Downloads/Bluebook' + (sub ? '/' + sub : ''), mime === 'application/pdf' ? { action: { label: 'Open', onClick: () => _nbOpenSaved(result.uri, fileName, mime, null) } } : undefined); return true; }
+        if (r === 'OK') { showToast('Saved to Downloads/Bluebook' + (sub ? '/' + sub : ''), (mime === 'image/png' || mime === 'application/pdf') ? { action: { label: 'Open', onClick: () => _nbOpenSaved(result.uri, fileName, mime, null) }, action2: cap.Share ? { label: 'Share', onClick: () => { cap.Share.share({ title: fileName, url: result.uri }).catch(e => _nbLog('share file', e)); } } : null } : undefined); return true; }
         _nbLog('native save to downloads', r);
       }
       if (cap.Share) { await cap.Share.share({ title: fileName, url: result.uri }); return true; }
@@ -45446,8 +46016,8 @@ window.nbSaveFile = async function (blob, fileName, mime, sub) {
     a.href = url; a.download = fileName;
     a.setAttribute('data-noteinfra', '1');
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), mime === 'application/pdf' ? 180000 : 4000); // a PDF's address stays valid while its Open button can still be tapped
-    showToast('PDF saved', mime === 'application/pdf' ? { action: { label: 'Open', onClick: () => _nbOpenSaved(null, fileName, mime, url) } } : undefined);
+    setTimeout(() => URL.revokeObjectURL(url), 180000); // a PDF's address stays valid while its Open button can still be tapped
+    showToast(mime === 'image/png' ? 'Image saved' : 'PDF saved', { action: { label: 'Open', onClick: () => _nbOpenSaved(null, fileName, mime, url) } });
     return true;
   } catch (e) {
     _nbLog('save file', e);
@@ -64199,6 +64769,8 @@ var el=document.getElementById('nb-onboard-carousel');if(el)el.classList.add('ca
     if (window.innerWidth - X > 24) return;
     // Block drag/resize handles in the editor own their own drag, even in the edge zone.
     if (inner && e.target && e.target.closest && e.target.closest('.blk-handle, .blk-resize, .blk-h-grip')) return;
+    // [2026-12-22 | image-save] no swipe while the Save as an image box is up: its resize handle sits at the right edge
+    if (inner && e.target && e.target.ownerDocument.body.classList.contains('cv-sharing')) return;
     if (canScrollRight(e.target)) return;
     EG = { t0: Date.now(), x: X, y: t.clientY, px: X, pt: Date.now(), dx: 0, v: 0, drag: false };
   }
